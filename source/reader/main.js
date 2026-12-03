@@ -12,9 +12,10 @@ import { mountPythonEditors } from './python-editor.js';
 import { demoMarkup } from './village-demos.js';
 import { villageLessons } from './village-lessons.js';
 import { crossfade, mountCourseTrail, reduceMotion } from './motion.js';
-import { mountStepPlayers, stepPlayer } from './step-player.js';
+import { mountStepPlayers } from './step-player.js';
 
 const app = document.querySelector('#app');
+const phone = matchMedia('(max-width: 48rem)');
 const art = { village: villageArt, meadows: meadowsArt, foothills: foothillsArt };
 const stops = __SAMPLE_STOPS__;
 const practicePreview = __PRACTICE_PREVIEW__;
@@ -41,12 +42,12 @@ const villageIntro = village.intro.split(/ (?=Before you touch a single algorith
 const readStorageKey = 'interview-grind-reader:read-lessons';
 const readLessons = loadReadLessons();
 let displayedStop;
-let unmountSteps = () => {};
+let steps;
 let unmountEditors = () => {};
 let trail;
 let routeTransition;
 let routeVersion = 0;
-let renderedHash;
+let renderedRoute;
 
 const icon = (svg) => `<span class="icon" aria-hidden="true">${svg}</span>`;
 
@@ -115,7 +116,10 @@ function courseIndex(stop) {
               </a></li>`).join('')}
             </ol>
           </li>`).join('')}
-        </ol><a class="chapter-group-link chapter-problems" data-trail-stop href="#/${village.id}/problems">Problems</a>` : ''}
+        </ol><a class="chapter-group-link chapter-problems" data-trail-stop href="#/${village.id}/problems">Problems</a>` : item === stop ? `<ol class="chapter-lessons" aria-label="${stop.name} sections" role="list">
+          <li><a href="#/${stop.id}/concepts">Concepts</a></li>
+          ${stop.problem ? `<li><a href="#/${stop.id}/problems">Problems</a></li>` : ''}
+        </ol>` : ''}
       </li>`).join('')}
     </ol>
   </nav>`;
@@ -130,27 +134,20 @@ function escapeCode(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-function valueCells(value) {
-  const cell = (item) => `<span class="value-cell">${item}</span>`;
-  return escapeCode(value).replace(/\[([^\[\]]*)\]|"[^"]*"|\b(?:true|false|True|False|None)\b/g, (match, items) =>
-    items === undefined ? cell(match) : `[${items.replace(/[^,\s]+/g, cell)}]`);
-}
-
 function villageCopy(concept, { intro, passages, prompts, drill }, optional) {
-  const panels = (passages ?? []).map(({ title, text, walkthrough }, index) => `<section data-step-panel class="concept-passage${walkthrough ? ' with-walkthrough' : ''}" aria-labelledby="${concept.id}-idea-${index}">
-    <div class="concept-copy">
-      <h4 id="${concept.id}-idea-${index}">${title}</h4>
-      <p>${text}</p>
-    </div>
-    ${walkthrough ? demoMarkup(concept.demo) : ''}
-    ${pythonExample(concept.id, index, walkthrough)}
-  </section>`);
-  (prompts ?? []).forEach(({ text }, index) => panels.push(`<ol data-step-panel class="practice-prompts" start="${index + 1}"><li><p>${text}</p></li></ol>`));
-  if (drill) panels.push(`<p data-step-panel class="lesson-drill">${drill}</p>`);
   return `
     ${optional ? '<p class="optional-drill">This drill is optional.</p>' : ''}
     <p class="concept-intro">${intro}</p>
-    ${stepPlayer(panels)}`;
+    ${(passages ?? []).map(({ title, text, walkthrough }, index) => `<section class="concept-passage${walkthrough ? ' with-walkthrough' : ''}" aria-labelledby="${concept.id}-idea-${index}">
+      <div class="concept-copy">
+        <h4 id="${concept.id}-idea-${index}">${title}</h4>
+        <p>${text}</p>
+      </div>
+      ${walkthrough ? demoMarkup(concept.demo) : ''}
+      ${pythonExample(concept.id, index, walkthrough)}
+    </section>`).join('')}
+    ${prompts ? `<ol class="practice-prompts">${prompts.map(({ text }) => `<li><p>${text}</p></li>`).join('')}</ol>` : ''}
+    ${drill ? `<p class="lesson-drill">${drill}</p>` : ''}`;
 }
 
 function pythonExample(lessonId, index, walkthrough) {
@@ -160,7 +157,7 @@ function pythonExample(lessonId, index, walkthrough) {
     <div class="python-code" data-python-lesson="${lessonId}" data-python-example="${index}"></div>
     <div class="python-output">
       <p>${walkthrough ? 'Final output' : 'Output'}</p>
-      <div class="python-values">${output.split('\n').map((line) => `<pre data-output-line><samp>${valueCells(line)}</samp></pre>`).join('')}</div>
+      <div class="python-values">${output.split('\n').map((line) => `<pre data-output-line><samp>${escapeCode(line)}</samp></pre>`).join('')}</div>
     </div>
   </figure>`;
 }
@@ -170,8 +167,6 @@ function conceptCard(stop, concept, optional = false) {
   const copy = isVillage ? villageLessons[concept.id] : undefined;
   const title = isVillage ? villageTitles[concept.id] ?? concept.title : concept.title;
   const read = isVillage && readLessons.has(concept.id);
-  const prose = copy ? '' : stepPlayer([...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(concept.text)]
-    .map(({ segment }) => `<div data-step-panel class="concept-copy"><p>${segment}</p></div>`));
   return `<article class="lesson-card" data-concept-id="${concept.id}"${read ? ' data-read' : ''}>
     <div class="card-head">
       <h3 id="${concept.id}" tabindex="-1">${title}</h3>
@@ -180,21 +175,12 @@ function conceptCard(stop, concept, optional = false) {
         <span class="card-tag">Concept</span>
       </div>
     </div>
-    ${copy ? villageCopy(concept, copy, optional) : `${prose}${isVillage ? '' : prerequisiteLink()}`}
-    ${isVillage ? `<footer class="lesson-footer"><button class="read-button" type="button" data-read-lesson="${concept.id}" aria-label="Mark as ${read ? 'unread' : 'read'} (${title})">Mark as ${read ? 'unread' : 'read'}</button></footer>` : ''}
+    ${copy ? villageCopy(concept, copy, optional) : `<p class="concept-copy">${concept.text}</p>${prerequisiteLink()}`}
+    ${isVillage ? `<footer class="lesson-footer"><button class="button read-button" type="button" data-read-lesson="${concept.id}" aria-label="Mark as ${read ? 'unread' : 'read'} (${title})">Mark as ${read ? 'unread' : 'read'}</button></footer>` : ''}
   </article>`;
 }
 
 function problemCard(problem, preview = false) {
-  const examples = problem.examples.map(({ input, output }) => `<dl class="example" data-step-panel>
-    <div class="example-input"><dt>Input</dt><dd><code>${valueCells(input)}</code></dd></div>
-    <div class="example-output"><dt>Output</dt><dd>
-      <code data-example-result hidden>${valueCells(output)}</code>
-      <span class="example-ghost" data-example-preview aria-hidden="true"></span>
-    </dd></div>
-  </dl>`);
-  const hints = preview ? problem.help.map((hint, index) =>
-    `<ol data-step-panel data-hint-step class="problem-hints" aria-label="Hints" start="${index + 1}"><li>${hint}</li></ol>`) : [];
   return `<article class="lesson-card problem-card">
     <div class="card-head">
       <h3>#${problem.num} ${problem.title}</h3>
@@ -202,10 +188,18 @@ function problemCard(problem, preview = false) {
     </div>
     <p class="problem-meta"><span class="difficulty">${problem.diff}</span>${preview ? '' : ` <span>${problem.xp} XP</span>`}</p>
     <p>${problem.desc}</p>
-    ${stepPlayer([...examples, ...hints])}
+    <div class="problem-examples">
+      ${problem.examples.map(({ input, output }) => `<dl class="example">
+        <div><dt>Input</dt><dd><code>${escapeCode(input)}</code></dd></div>
+        <div><dt>Output</dt><dd><code>${escapeCode(output)}</code></dd></div>
+      </dl>`).join('')}
+    </div>
+    ${preview ? `<ol class="problem-hints" aria-label="Hints" hidden>
+      ${problem.help.map((hint) => `<li hidden>${hint}</li>`).join('')}
+    </ol>` : ''}
     <div class="problem-foot">
       ${preview ? `<a class="problem-link" href="https://leetcode.com/problems/${problem.slug}/">Solve on LeetCode</a>` : prerequisiteLink()}
-      <button type="button" class="demo-button" ${preview ? 'data-reveal-hint' : 'disabled'}>Reveal a hint</button>
+      <button type="button" class="button button-primary" ${preview ? 'data-reveal-hint aria-expanded="false"' : 'disabled'}>Reveal a hint</button>
     </div>
   </article>`;
 }
@@ -222,99 +216,112 @@ function problemSection(stop) {
 }
 
 function villageGroups() {
-  return villageSections.map(({ id, title, concepts, optional }) => `<section class="lesson-section village-section" id="panel-${id}" aria-labelledby="${id}" hidden>
+  return villageSections.map(({ id, title, concepts, optional }) => `<section class="lesson-section village-section" id="panel-${id}" aria-labelledby="${id}">
     <h2 id="${id}" tabindex="-1">${title}</h2>
     ${concepts.map((concept) => conceptCard(village, concept, optional)).join('')}
   </section>`).join('');
 }
 
+function nextLesson(stop) {
+  const next = stops[stops.indexOf(stop) + 1];
+  return `<footer class="lesson-bridge">
+    <a href="#/${next?.id ?? ''}">
+      ${next ? `<img src="${art[next.id]}" alt="">` : icon(book)}
+      <span>${next ? `<span class="bridge-label">Next chapter</span><strong>${next.name}</strong>` : '<strong>Return to the track</strong>'}</span>
+      ${icon(chevron)}
+    </a>
+  </footer>`;
+}
+
 function lesson(stop) {
   const isVillage = stop === village;
-  return `<div class="wrap lesson${isVillage ? ' village-reader' : ''}">
+  const intro = isVillage ? villageIntro : [stop.intro];
+  return `<div class="wrap lesson">
     <a class="back-link" href="#/">${icon(back)} Back to track</a>
     <div class="workspace">
-      ${courseIndex(stop)}
+      <aside class="course-shell">
+        <details class="course-disclosure" ${phone.matches ? '' : 'open'}>
+          <summary>Course index</summary>
+          ${courseIndex(stop)}
+        </details>
+      </aside>
       <div class="reader">
-        <header class="lesson-header ${isVillage ? 'village-header' : ''}">
+        <header class="lesson-header">
           <div class="lesson-heading">
-            <div>
-              <p class="eyebrow">${isVillage ? 'Python refresher' : stop.topic}</p>
-              <h1 id="lesson-title" tabindex="-1">${stop.name}</h1>
-            </div>
-            ${isVillage ? '' : `<img src="${art[stop.id]}" alt="">`}
+            <p class="eyebrow">${isVillage ? 'Python refresher' : stop.topic}</p>
+            <h1 id="lesson-title" tabindex="-1">${stop.name}</h1>
           </div>
-          ${isVillage ? `<div class="chapter-intro">${villageIntro.map((paragraph) => `<p class="intro">${paragraph}</p>`).join('')}</div>` : `<p class="intro">${stop.intro}</p>`}
-          ${isVillage ? `<div class="village-landmark" aria-hidden="true"><img src="${art[stop.id]}" alt=""></div>` : ''}
-          ${isVillage ? '' : `<nav class="section-links" aria-label="In this stop">
-            <a href="#/${stop.id}/concepts">Concepts</a>
-            ${stop.problem ? `<a href="#/${stop.id}/problems">Problems</a>` : ''}
-          </nav>`}
+          <div class="chapter-intro">${intro.map((paragraph) => `<p class="intro">${paragraph}</p>`).join('')}</div>
+          <div class="chapter-landmark" aria-hidden="true"><img src="${art[stop.id]}" alt=""></div>
+          <nav class="section-links" aria-label="In this stop">
+            ${isVillage ? villageSections.map(({ id, title }) => `<a href="#/${stop.id}/${id}">${title}</a>`).join('') : `<a href="#/${stop.id}/concepts">Concepts</a>`}
+            ${isVillage || stop.problem ? `<a href="#/${stop.id}/problems">Problems</a>` : ''}
+          </nav>
         </header>
         ${isVillage ? villageGroups() : `<section class="lesson-section" aria-labelledby="concepts">
           <h2 id="concepts" tabindex="-1">Concepts</h2>
           ${stop.concepts.map((concept) => conceptCard(stop, concept)).join('')}
         </section>`}
         ${problemSection(stop)}
-        ${stop === village ? '' : '<p class="reader-note">This sample shows the introduction and a few cards from this stop. It does not save study progress.</p>'}
+        ${nextLesson(stop)}
       </div>
     </div>
   </div>`;
 }
 
-function selectVillageGroup(destinationId) {
-  const active = villageSections.find(({ id, concepts }) => id === destinationId || concepts.some(({ id }) => id === destinationId)) ?? villageSections[0];
-  const problems = destinationId === 'problems';
-  const activeConcept = active.concepts.find(({ id }) => id === destinationId) ?? active.concepts[0];
-  for (const { id } of villageSections) {
-    document.getElementById(`panel-${id}`).hidden = problems || id !== active.id;
-  }
-  for (const card of app.querySelectorAll('.village-section [data-concept-id]')) {
-    card.hidden = card.dataset.conceptId !== activeConcept.id;
-  }
-  document.getElementById('problems').closest('.lesson-section').hidden = !problems;
-  app.querySelector('.chapter-group[data-open]')?.removeAttribute('data-open');
-  const activeLink = app.querySelector(`.chapter-group-link[href="#/${village.id}/${active.id}"]`);
-  if (!problems) activeLink.closest('.chapter-group').setAttribute('data-open', '');
-  const stopLink = app.querySelector(`[data-trail-stop][href="#/${village.id}/${CSS.escape(destinationId)}"]`) ?? activeLink;
-  trail.select(stopLink);
-  return stopLink;
+function readRoute() {
+  const [, id, section, suffix, step] = location.hash.split('/');
+  const stop = stops.find((item) => item.id === id);
+  return {
+    stop,
+    section: stop === village && section === 'concepts' ? 'foundations' : section,
+    step: suffix === 'step' && /^[1-9]\d*$/.test(step) ? Number(step) : 1,
+    hasStep: suffix === 'step',
+  };
 }
 
-function render(hash, keepPosition = false) {
-  const [, id, section] = hash.split('/');
-  const stop = stops.find((item) => item.id === id);
+function writeStep(lessonId, frame, mode) {
+  const hash = `#/${displayedStop.id}/${lessonId}/step/${frame}`;
+  if (location.hash !== hash) history[mode === 'auto' ? 'replaceState' : 'pushState'](null, '', hash);
+  const route = readRoute();
+  renderedRoute = route;
+  selectIndex(route);
+}
+
+function selectIndex({ stop, section }) {
+  app.querySelector('.course-index [aria-current="location"]')?.removeAttribute('aria-current');
+  const links = [...app.querySelectorAll('.course-index a')];
+  const link = links.find((item) => item.getAttribute('href') === `#/${stop.id}/${section}`);
+  link?.setAttribute('aria-current', 'location');
+  if (trail) trail.select(link?.hasAttribute('data-trail-stop') ? link : links.find((item) => item.hasAttribute('data-trail-stop')));
+}
+
+function render(route, stepOnly = false) {
+  const { stop, section, step, hasStep } = route;
   const previous = displayedStop;
   if (previous !== stop || !app.hasChildNodes()) {
     trail?.destroy();
-    unmountSteps();
+    steps?.destroy();
     unmountEditors();
     app.innerHTML = stop ? lesson(stop) : overview();
     unmountEditors = mountPythonEditors(app);
-    unmountSteps = mountStepPlayers(app);
+    steps = mountStepPlayers(app, writeStep);
     trail = stop === village ? mountCourseTrail(app.querySelector('.course-index')) : undefined;
     displayedStop = stop;
     document.title = `${stop ? `${stop.name} · ` : ''}The Interview Grind`;
   }
 
-  renderedHash = hash;
+  renderedRoute = route;
   if (stop) {
-    const destinationId = stop === village && section === 'concepts' ? 'foundations' : section;
-    app.querySelector('.course-index [aria-current="location"]')?.removeAttribute('aria-current');
-    const destinationPath = `#/${stop.id}/${destinationId}`;
-    const currentLink = stop === village ? selectVillageGroup(destinationId) :
-      app.querySelector(`.course-index a[href="${CSS.escape(destinationPath)}"]`);
-    currentLink?.setAttribute('aria-current', 'location');
-    const destination = document.getElementById(destinationId) ?? document.getElementById('lesson-title');
-    if (keepPosition) {
-      const bounds = destination.getBoundingClientRect();
-      const visible = bounds.top >= 0 && bounds.bottom <= innerHeight;
-      if (visible) destination.focus({ preventScroll: true });
-      else currentLink?.focus({ preventScroll: true });
-    } else {
-      destination.focus({ preventScroll: true });
-      if (destination.id === 'lesson-title') window.scrollTo(0, 0);
-      else (destination.closest('.lesson-card, .village-section') ?? destination).scrollIntoView({ block: 'start' });
-    }
+    steps.restore(section, step);
+    selectIndex(route);
+    if (stepOnly) return;
+    const destination = [...app.querySelectorAll('h2[id], h3[id]')].find((heading) => heading.id === section) ??
+      app.querySelector('#lesson-title');
+    destination.focus({ preventScroll: true });
+    if (hasStep && steps.scrollTo(section)) return;
+    if (destination.id === 'lesson-title') window.scrollTo(0, 0);
+    else (destination.closest('.lesson-card') ?? destination).scrollIntoView({ block: 'start' });
   } else if (previous) {
     const tile = document.getElementById(`tile-${previous.id}`);
     tile.focus({ preventScroll: true });
@@ -324,28 +331,27 @@ function render(hash, keepPosition = false) {
 }
 
 function navigate() {
-  const hash = location.hash;
+  const route = readRoute();
   const version = ++routeVersion;
   routeTransition?.skipTransition();
-  const [, stop, section] = hash.split('/');
-  const keepPosition = displayedStop === village && stop === village.id &&
-    villageSections.some(({ id, concepts }) => id === section || concepts.some(({ id }) => id === section));
+  const sameStop = displayedStop === route.stop;
+  const stepOnly = sameStop && renderedRoute?.section === route.section && (route.hasStep || renderedRoute?.hasStep);
   const update = () => {
-    if (version === routeVersion) render(hash, keepPosition);
+    if (version === routeVersion) render(route, stepOnly);
   };
-  if (hash === renderedHash || reduceMotion()) {
+  if (stepOnly || reduceMotion()) {
     update();
     return;
   }
+  steps?.pause();
   if (!document.startViewTransition) {
-    crossfade(keepPosition ? app.querySelector('.reader') : app, update);
+    crossfade(sameStop ? app.querySelector('.reader') ?? app : app, update);
     return;
   }
 
-  document.documentElement.toggleAttribute('data-reader-transition', keepPosition);
+  document.documentElement.toggleAttribute('data-reader-transition', sameStop && Boolean(route.stop));
   const transition = document.startViewTransition(update);
   routeTransition = transition;
-  // A later navigation can skip this snapshot while the current DOM update completes.
   transition.ready.catch(() => {});
   transition.finished.then(() => {
     if (routeTransition !== transition) return;
@@ -355,6 +361,20 @@ function navigate() {
 }
 
 app.addEventListener('click', (event) => {
+  const hintButton = event.target.closest('[data-reveal-hint]');
+  if (hintButton) {
+    const hints = hintButton.closest('.problem-card').querySelector('.problem-hints');
+    const hiddenHint = hints.querySelector('li[hidden]');
+    if (!hiddenHint) return;
+    hints.hidden = false;
+    hiddenHint.hidden = false;
+    hintButton.setAttribute('aria-expanded', 'true');
+    const remaining = hints.querySelectorAll('li[hidden]').length;
+    hintButton.textContent = ['All hints revealed', 'Reveal the approach', 'Reveal the idea'][remaining];
+    hintButton.setAttribute('aria-disabled', String(remaining === 0));
+    return;
+  }
+
   const readButton = event.target.closest('[data-read-lesson]');
   if (readButton) {
     const { readLesson } = readButton.dataset;
@@ -378,5 +398,9 @@ app.addEventListener('click', (event) => {
   }
 });
 
+phone.addEventListener('change', () => {
+  const index = app.querySelector('.course-disclosure');
+  if (index) index.open = !phone.matches;
+});
 window.addEventListener('hashchange', navigate);
-render(location.hash);
+render(readRoute());

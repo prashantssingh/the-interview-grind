@@ -1,224 +1,377 @@
-import { crossfade, reduceMotion } from './motion.js';
+import { reduceMotion } from './motion.js';
 import { setActivePythonLine } from './python-editor.js';
-import { demoFrames, showDemoFrame } from './village-demos.js';
+import { walkthroughs } from './village-demos.js';
 
-export function stepPlayer(panels) {
-  return `<div class="step-player" data-step-player>
-    <div class="step-navigation">
-      <button type="button" class="demo-secondary" data-step-back aria-disabled="true">Back</button>
-      <ol class="step-timeline" aria-label="Steps" role="list"></ol>
-      <button type="button" class="demo-button" data-step-next>Next</button>
-      ${panels.some((panel) => panel.includes('data-demo=')) ? '<button type="button" class="demo-secondary step-playback" data-step-play hidden>Play</button>' : ''}
-    </div>
-    <p class="sr-only" data-step-status role="status" aria-atomic="true"></p>
-    <div class="step-content">${panels.join('')}</div>
-  </div>`;
-}
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const arrivalMotion = { duration: 240, easing: 'ease-out' };
+const linger = 1050;
 
-function collectSteps(content) {
-  return [...content.children].flatMap((panel) => {
-    const demo = panel.querySelector('[data-demo]');
-    const python = panel.querySelector('[data-python-example]');
-    const lines = [...panel.querySelectorAll('[data-output-line]')];
-    const result = panel.querySelector('[data-example-result]');
-    if (demo) {
-      return Array.from({ length: demoFrames(demo) }, (_, frame) => ({
-        panel, demo, python, lines, frame,
-      }));
-    }
-    if (python) return lines.map((_, line) => ({ panel, python, lines, line }));
-    if (result) return [false, true].map((reveal) => ({ panel, result, reveal }));
-    return [{ panel }];
-  });
-}
-
-function showStep(step) {
-  const { panel, demo, frame, python, lines, line, result, reveal } = step;
-  panel.hidden = false;
-  if (demo) showDemoFrame(demo, frame);
-  if (python) {
-    const final = demo && frame === demoFrames(demo) - 1;
-    const currentLine = demo ? (final ? lines.length - 1 : -1) : line;
-    lines.forEach((output, index) => {
-      const pending = index > currentLine;
-      output.toggleAttribute('data-output-hidden', pending);
-      output.setAttribute('aria-hidden', String(pending));
-    });
-    panel.querySelector('.python-output').toggleAttribute('data-pending', currentLine < 0);
-    panel.querySelector('.python-output').toggleAttribute('data-has-more', !demo && line < lines.length - 1);
-    setActivePythonLine(python, currentLine, Boolean(demo));
-  }
-  if (result) {
-    result.hidden = !reveal;
-    panel.querySelector('[data-example-preview]').hidden = reveal;
-    panel.dataset.exampleState = reveal ? 'output' : 'input';
-  }
-}
-
-function mountPlayer(player) {
-  const content = player.querySelector('.step-content');
+function mountPlayer(player, onStep) {
+  const config = walkthroughs[player.dataset.demo];
+  const card = player.closest('[data-concept-id]');
+  const passage = player.closest('.concept-passage');
+  const python = passage.querySelector('[data-python-example]');
+  const output = passage.querySelector('.python-output');
+  const stage = player.querySelector('.demo-stage');
+  const visual = player.querySelector('.demo-visual');
+  const destination = player.querySelector('[data-destination]');
+  const caption = player.querySelector('.demo-caption');
+  const source = player.querySelector('[data-source]');
+  const progress = player.querySelector('[data-progress]');
+  const flight = player.querySelector('.demo-flight');
+  const pending = player.querySelector('.demo-pending');
+  const trace = [...player.querySelectorAll('.demo-trace li')];
+  const markers = [...player.querySelectorAll('[data-step]')];
   const back = player.querySelector('[data-step-back]');
   const next = player.querySelector('[data-step-next]');
-  const timeline = player.querySelector('.step-timeline');
-  const status = player.querySelector('[data-step-status]');
   const play = player.querySelector('[data-step-play]');
-  const revealHint = player.closest('.lesson-card').querySelector('[data-reveal-hint]');
-  const steps = collectSteps(content);
-  const firstHint = steps.findIndex(({ panel }) => panel.hasAttribute('data-hint-step'));
-  let lastAvailable = firstHint < 0 ? steps.length - 1 : firstHint - 1;
-  const markers = steps.map((_, index) => {
-    const marker = document.createElement('li');
-    marker.textContent = index + 1;
-    timeline.append(marker);
-    return marker;
-  });
+  const status = player.querySelector('[data-step-status]');
+  const last = config.values.length;
+  const dictionary = player.dataset.demo === 'count';
   let position = 0;
+  let goal = 0;
   let playing = false;
-  let visible = false;
   let timer;
+  let transit;
+  let watchFrame;
+  let feedback = [];
+  let feedbackPending = false;
 
-  function syncPlayback() {
-    if (!play) return;
-    const { demo } = steps[position];
-    play.hidden = !demo;
-    if (!demo) return;
-    const atLastFrame = steps[position + 1]?.demo !== demo;
-    play.textContent = reduceMotion() ? 'Restart' : playing ? 'Pause' : atLastFrame ? 'Replay' : 'Play';
-    play.setAttribute('aria-disabled', String(reduceMotion() && steps[position].frame === 0));
+  function inView() {
+    const bounds = visual.getBoundingClientRect();
+    const visible = Math.min(innerHeight, bounds.bottom) - Math.max(0, bounds.top);
+    return !document.hidden && bounds.height > 0 && visible >= bounds.height / 2;
   }
 
   function syncControls() {
-    back.setAttribute('aria-disabled', String(position === 0));
-    next.setAttribute('aria-disabled', String(position === lastAvailable));
+    const cursor = transit?.to ?? position;
+    back.setAttribute('aria-disabled', String(cursor === 0));
+    next.setAttribute('aria-disabled', String(cursor === last));
+    play.textContent = reduceMotion() ? 'Restart' : playing ? 'Pause' : position === last ? 'Replay' : 'Play';
+    play.setAttribute('aria-disabled', String(reduceMotion() && position === 0));
     markers.forEach((marker, index) => {
-      const state = index < position ? 'Done' : index === position ? 'Current' : 'Upcoming';
-      marker.hidden = index > lastAvailable;
-      marker.dataset.stepState = state;
-      marker.setAttribute('aria-label', `Step ${index + 1}, ${state.toLowerCase()}`);
+      marker.toggleAttribute('data-step-done', index < position);
       if (index === position) marker.setAttribute('aria-current', 'step');
       else marker.removeAttribute('aria-current');
     });
-    const step = steps[position];
-    const detail = step.demo?.querySelector('.demo-caption').textContent ??
-      step.panel.querySelector('h4, .problem-hints li')?.textContent;
-    status.textContent = `Step ${position + 1} of ${lastAvailable + 1}${detail ? `. ${detail}` : ''}`;
-    syncPlayback();
   }
 
-  function change(index) {
-    if (index < 0 || index > lastAvailable || index === position) return;
-    const previous = steps[position];
-    const forward = index > position;
-    position = index;
-    crossfade(content, () => {
-      const active = steps[position];
-      if (previous.panel !== active.panel) {
-        if (previous.panel.contains(document.activeElement)) {
-          (forward ? next : back).focus({ preventScroll: true });
+  function swapNumber(element, number, animated) {
+    const previous = element.textContent;
+    if (previous === String(number)) return;
+    element.textContent = number;
+    if (!animated) return;
+    if (previous) {
+      const leaving = document.createElement('span');
+      leaving.className = 'number-leaving';
+      leaving.setAttribute('aria-hidden', 'true');
+      leaving.textContent = previous;
+      element.parentElement.append(leaving);
+      const animation = leaving.animate([
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(-.65em)' },
+      ], arrivalMotion);
+      animation.onfinish = animation.oncancel = () => leaving.remove();
+      feedback.push(animation);
+    }
+    feedback.push(element.animate([
+      { opacity: .2, transform: 'translateY(.55em)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], arrivalMotion));
+  }
+
+  function showFrame(animated = false) {
+    feedback.forEach((animation) => animation.cancel());
+    feedback = [];
+    const frame = config.frame(position);
+    const existing = new Map([...destination.children].map((item) => [item.dataset.key, item]));
+    for (const { key, value, slice } of frame.items) {
+      let item = existing.get(key);
+      if (!item) {
+        item = document.createElement(dictionary ? 'div' : 'span');
+        item.dataset.key = key;
+        if (dictionary) {
+          item.className = 'dc-row';
+          const label = document.createElement('span');
+          label.textContent = key;
+          const tally = document.createElement('span');
+          tally.className = 'demo-number';
+          const digit = document.createElement('span');
+          digit.className = 'dc-val';
+          tally.append(digit);
+          item.append(label, tally);
         }
-        previous.panel.hidden = true;
+        destination.append(item);
       }
-      showStep(active);
+      item.classList.toggle('demo-changed', key === frame.active);
+      item.classList.toggle('demo-in-slice', Boolean(slice));
+      if (dictionary) swapNumber(item.querySelector('.dc-val'), value, animated);
+      else if (!item.textContent) item.textContent = value;
+      existing.delete(key);
+    }
+    for (const item of existing.values()) item.remove();
+
+    swapNumber(progress, position, animated);
+    source.textContent = config.values[position - 1] ?? '—';
+    caption.textContent = frame.caption;
+    trace.forEach((line, index) => {
+      if (index === frame.trace) line.setAttribute('aria-current', 'true');
+      else line.removeAttribute('aria-current');
     });
+    setActivePythonLine(python, frame.editorLine);
+    output.toggleAttribute('data-pending', position !== last);
+    output.querySelector('.python-values').setAttribute('aria-hidden', String(position !== last));
+    status.textContent = `Step ${position + 1} of ${last + 1}. ${frame.caption}`;
+    syncControls();
+
+    if (!animated) return;
+    feedback.push(caption.animate([
+      { opacity: 0, transform: 'translateY(.3rem)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], arrivalMotion));
+    feedback.push(trace[frame.trace].animate([
+      { opacity: .45 }, { opacity: 1 },
+    ], arrivalMotion));
+    if (position === last) feedback.push(output.querySelector('.python-values').animate([
+      { opacity: 0, transform: 'translateY(.25rem)' }, { opacity: 1, transform: 'translateY(0)' },
+    ], arrivalMotion));
+  }
+
+  function slot(frame) {
+    const bounds = destination.getBoundingClientRect();
+    const origin = visual.getBoundingClientRect();
+    const style = getComputedStyle(destination);
+    const index = frame.items.findIndex(({ key }) => key === frame.active);
+    const x = bounds.left - origin.left;
+    const y = bounds.top - origin.top;
+    if (dictionary) {
+      const height = parseFloat(style.gridAutoRows);
+      return { x, y: y + index * (height + parseFloat(style.rowGap)), width: bounds.width, height };
+    }
+    const width = parseFloat(style.gridTemplateColumns);
+    return { x: x + index * (width + parseFloat(style.columnGap)), y, width, height: source.offsetHeight };
+  }
+
+  function clearTransit() {
+    if (transit) {
+      transit.animation.onfinish = null;
+      transit.animation.cancel();
+      transit = undefined;
+    }
+    flight.hidden = true;
+    pending.hidden = true;
+  }
+
+  function finishTransit() {
+    if (!transit || !inView() || transit.paused) return;
+    const { to, mode } = transit;
+    clearTransit();
+    position = to;
+    if (mode === 'auto') goal = position;
+    if (playing && position === last) playing = false;
+    showFrame(true);
+    if (mode === 'auto' || position === goal) onStep(card.dataset.conceptId, position + 1, mode);
+    feedbackPending = true;
+    reconcile();
+  }
+
+  function travel(to, mode) {
+    const forward = to > position;
+    const target = slot(config.frame(Math.max(to, position)));
+    const visualBounds = visual.getBoundingClientRect();
+    const sourceBounds = source.getBoundingClientRect();
+    const startX = sourceBounds.left - visualBounds.left;
+    const startY = sourceBounds.top - visualBounds.top;
+    const endX = target.x + (dictionary ? target.width - sourceBounds.width : (target.width - sourceBounds.width) / 2);
+    const endY = target.y + (target.height - sourceBounds.height) / 2;
+    const sourcePoint = `translate(${startX}px, ${startY}px)`;
+    const targetPoint = `translate(${endX}px, ${endY}px)`;
+
+    flight.textContent = config.values[Math.max(to, position) - 1];
+    flight.hidden = false;
+    pending.style.cssText = `left:${target.x}px;top:${target.y}px;width:${target.width}px;height:${target.height}px`;
+    pending.hidden = false;
+    const start = forward ? sourcePoint : targetPoint;
+    const end = forward ? targetPoint : sourcePoint;
+    const animation = flight.animate([
+      { transform: start, opacity: .42 },
+      { transform: start, opacity: .76, offset: .18 },
+      { transform: end, opacity: 1 },
+    ], { duration: 620, easing: 'cubic-bezier(.3, .65, .25, 1)', fill: 'both' });
+    transit = { animation, to, mode, paused: false, arrived: false };
+    animation.onfinish = () => {
+      transit.arrived = true;
+      finishTransit();
+    };
     syncControls();
   }
 
-  function schedule() {
+  function reconcile() {
     clearTimeout(timer);
-    if (!playing || !visible || document.hidden || reduceMotion()) return;
+    const visible = inView();
+    for (const animation of feedback) {
+      if (animation.playState === 'finished') continue;
+      if (visible) animation.play();
+      else animation.pause();
+    }
+    if (transit) {
+      if (!visible || transit.paused) transit.animation.pause();
+      else if (transit.arrived) finishTransit();
+      else transit.animation.play();
+      return;
+    }
+    if (!visible || reduceMotion()) return;
+    if (!playing && goal === position) return;
+    const auto = playing && goal === position;
+    const target = auto ? position + 1 : position + Math.sign(goal - position);
+    const delay = auto ? linger : feedbackPending ? 300 : 0;
     timer = setTimeout(() => {
-      const demo = steps[position].demo;
-      if (steps[position + 2]?.demo !== demo) playing = false;
-      change(position + 1);
-      schedule();
-    }, 1050);
+      if (!inView()) return;
+      feedbackPending = false;
+      travel(target, auto ? 'auto' : 'manual');
+    }, delay);
   }
 
-  function stopPlayback() {
-    playing = false;
+  function showStage() {
+    if (!inView() && !document.hidden) visual.scrollIntoView({ block: 'center' });
+  }
+
+  function restore(frame) {
     clearTimeout(timer);
-    syncPlayback();
+    clearTransit();
+    playing = false;
+    feedbackPending = false;
+    position = Number.isSafeInteger(frame) ? Math.max(0, Math.min(last, frame - 1)) : 0;
+    goal = position;
+    showFrame();
+  }
+
+  function go(target) {
+    if (target < 0 || target > last) return;
+    if (target === position && !transit) return;
+    playing = false;
+    clearTransit();
+    goal = target;
+    showStage();
+    if (reduceMotion()) {
+      restore(target + 1);
+      onStep(card.dataset.conceptId, target + 1, 'manual');
+    } else {
+      syncControls();
+      reconcile();
+    }
   }
 
   function move(direction) {
-    const target = position + direction;
-    if (target < 0 || target > lastAvailable) return;
-    stopPlayback();
-    change(target);
+    go((transit?.to ?? position) + direction);
+  }
+
+  function togglePlayback() {
+    if (reduceMotion()) {
+      if (position) go(0);
+      return;
+    }
+    if (playing) {
+      playing = false;
+      if (transit) transit.paused = true;
+      goal = position;
+    } else {
+      if (position === last) {
+        restore(1);
+        onStep(card.dataset.conceptId, 1, 'manual');
+      }
+      playing = true;
+      if (transit) transit.paused = false;
+      showStage();
+    }
+    syncControls();
+    reconcile();
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    clearTransit();
+    playing = false;
+    goal = position;
+    syncControls();
+  }
+
+  function onPreference() {
+    if (reduceMotion()) {
+      const target = transit?.to ?? goal;
+      const changed = target !== position;
+      restore(target + 1);
+      if (changed) onStep(card.dataset.conceptId, target + 1, 'manual');
+    } else syncControls();
+  }
+
+  function watchVisibility() {
+    if (watchFrame) return;
+    watchFrame = requestAnimationFrame(() => {
+      watchFrame = undefined;
+      reconcile();
+    });
   }
 
   back.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
-  revealHint?.addEventListener('click', () => {
-    if (lastAvailable === steps.length - 1) return;
-    lastAvailable += 1;
-    change(lastAvailable);
-    revealHint.textContent = ['Reveal the idea', 'Reveal the approach', 'All hints revealed'][lastAvailable - firstHint];
-    revealHint.setAttribute('aria-disabled', String(lastAvailable === steps.length - 1));
-  });
-  play?.addEventListener('click', () => {
-    if (play.getAttribute('aria-disabled') === 'true') return;
-    if (playing) {
-      stopPlayback();
-      return;
-    }
-    const { demo } = steps[position];
-    if (reduceMotion() || steps[position + 1]?.demo !== demo) change(steps.findIndex((step) => step.demo === demo));
-    playing = !reduceMotion();
-    syncPlayback();
-    schedule();
-  });
+  play.addEventListener('click', togglePlayback);
+  markers.forEach((marker, index) => marker.addEventListener('click', () => go(index)));
+  const observer = new IntersectionObserver(watchVisibility, { threshold: [.5] });
+  observer.observe(visual);
+  document.addEventListener('visibilitychange', reconcile);
+  motionPreference.addEventListener('change', onPreference);
+  showFrame();
 
-  let observer;
-  if (play) {
-    observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .5;
-      schedule();
-    }, { threshold: .5 });
-    observer.observe(content.querySelector('.demo-visual'));
-    document.addEventListener('visibilitychange', schedule);
-  }
-
-  steps.forEach(({ panel }) => { panel.hidden = true; });
-  showStep(steps[0]);
-  syncControls();
-  return { player, move, destroy() {
-    stopPlayback();
-    observer?.disconnect();
-    document.removeEventListener('visibilitychange', schedule);
-  } };
+  return {
+    card, visual, stage, move, restore, stop,
+    destroy() {
+      stop();
+      feedback.forEach((animation) => animation.cancel());
+      observer.disconnect();
+      cancelAnimationFrame(watchFrame);
+      document.removeEventListener('visibilitychange', reconcile);
+      motionPreference.removeEventListener('change', onPreference);
+    },
+  };
 }
 
-export function mountStepPlayers(root) {
-  const players = [...root.querySelectorAll('[data-step-player]')].map(mountPlayer);
-  const byCard = new Map(players.map((entry) => [entry.player.closest('.lesson-card'), entry]));
+export function mountStepPlayers(root, onStep) {
+  const players = [...root.querySelectorAll('[data-demo]')].map((element) => mountPlayer(element, onStep));
+  const byLesson = new Map(players.map((player) => [player.card.dataset.conceptId, player]));
+  const pause = () => players.forEach((player) => player.stop());
 
   function onKey(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
         !['ArrowLeft', 'ArrowRight'].includes(event.key) ||
-        event.target.closest?.('input, textarea, select, [role="textbox"]:not([aria-readonly="true"])') || event.target.isContentEditable) return;
-
-    const focused = byCard.get(event.target.closest?.('.lesson-card'));
-    const candidates = focused ? [focused] : players;
-    let selected;
-    let best = 0;
-    for (const entry of candidates) {
-      const rect = entry.player.getBoundingClientRect();
-      const visible = Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top);
-      if (visible > best) {
-        best = visible;
-        selected = entry;
-      }
-    }
-    selected ??= focused ?? candidates.find(({ player }) => player.getClientRects().length > 0);
+        event.target.closest?.('input, textarea, select, .cm-editor, [contenteditable]')) return;
+    const lesson = event.target.closest?.('[data-concept-id]')?.dataset.conceptId;
+    const focused = byLesson.get(lesson);
+    const visible = players.find(({ visual }) => {
+      const rect = visual.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight;
+    });
+    const selected = lesson ? focused : visible;
     if (!selected) return;
     event.preventDefault();
     selected.move(event.key === 'ArrowRight' ? 1 : -1);
   }
 
   window.addEventListener('keydown', onKey);
-  return () => {
-    window.removeEventListener('keydown', onKey);
-    players.forEach((player) => player.destroy());
+  return {
+    pause,
+    restore(lesson, step) {
+      pause();
+      byLesson.get(lesson)?.restore(step);
+    },
+    scrollTo(lesson) {
+      const player = byLesson.get(lesson);
+      if (player) player.stage.scrollIntoView({ block: 'center' });
+      return Boolean(player);
+    },
+    destroy() {
+      window.removeEventListener('keydown', onKey);
+      players.forEach((player) => player.destroy());
+    },
   };
 }
