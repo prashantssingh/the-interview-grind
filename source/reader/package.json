@@ -1,11 +1,11 @@
 {
-  "name": "interview-grind-landmark-preview",
+  "name": "interview-grind-reader",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "postbuild": "node -e \"require('node:fs').copyFileSync('dist/index.html', '../prototype.html')\""
+    "postbuild": "node -e \"require('node:fs').copyFileSync('dist/index.html', '../../interview-grind-reader.html')\""
   },
   "devDependencies": {
     "lucide-static": "^1.0.0",

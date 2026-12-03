@@ -1,22 +1,10 @@
 # AGENTS.md — The Interview Grind
 
-The complete record of this project: what it is, what was built, every decision that shaped it, and the rules any future work on it must follow. If you are an agent picking this up cold, read this whole file before touching anything.
+## Current product
 
-For the next agent, the [current handoff](tasks/landmark-navigation/README.md#current-handoff) identifies the live prototype, the decisions from Prashant's latest review, the source and build workflow, and the work still awaiting direction. Use it to resolve chronology when an earlier design note describes a retired layout.
+The Interview Grind is a Python interview-prep guide. The active product is the Vite landmark reader in [source/reader](source/reader/). It contains Python Village and previews of Hashing Meadows and Two Pointer Foothills. [README.md](README.md) gives the run commands and output paths. [DESIGN.md](DESIGN.md) is the standing design and motion specification. [PLAN.md](PLAN.md) is the work queue.
 
-## What this is
-
-**The Interview Grind** is a single-page, game-styled study track that walks Prashant through Python LeetCode interview preparation as a journey along a road: nine named stops on a vertical map, each stop teaching its concepts first and then setting its problems, with XP, ranks, a travelling avatar, and a final boss.
-
-- It is one track inside a planned larger page, **The Winter Arc**, which will eventually hold many tracks as territories on one world map. The Winter Arc hub has NOT been built yet; this track is its first territory. (Decided Dec 2, 2026.)
-- The track lives as a hosted page (artifact slug `python-level-up-track` — the slug is historical and was never renamed) and as a standalone single-file HTML export.
-- It serves the Senior SWE Interview Refresh goal (goal ID `goal_d711b607d063`, workspace `~/workspace/goals/senior-swe-interview-refresh/`).
-
-## Naming history
-
-1. Built Nov 28, 2026 as the **Python Level-Up Track**.
-2. Renamed Nov 30–Dec 2 at Prashant's instruction ("I don't like python level up, it's more like interview prep") to **Python Interview Prep — Winter Arc Edition**, packaged as "Track 01 · The Winter Arc".
-3. Renamed Dec 2, 2026 to its final name, **The Interview Grind**, chosen by Prashant from a list of LeetCode-flavoured names. "The Winter Arc" was reassigned at the same time: it is the name of the future multi-track umbrella page, not of this track.
+The game-styled [source/index.html](source/index.html) and [the-interview-grind.html](the-interview-grind.html) are the frozen original. Treat both as read-only reference files. The frozen curriculum and original landmark artwork are shared inputs.
 
 ## The content (frozen — do not change without his explicit instruction)
 
@@ -55,6 +43,24 @@ The curriculum was frozen on Nov 28, 2026 and has been preserved exactly through
 
 140 XP sit beyond the top threshold, so Rank S is reached before the road ends.
 
+## Working rules
+
+- Follow the user's requested scope and use the latest recorded decision when comparing dated history.
+- Check every affected standing requirement in [DESIGN.md](DESIGN.md). Surface unresolved conflicts before building.
+- When direction is open, build a representative sample and ask before expanding it. During collected review, wait for the build signal.
+- Build and verify both reader editions. Personally inspect full-size desktop and phone captures. Use an independent skeptical review and report what it caught.
+- Keep the course content frozen. Flag changes that require a curriculum edit or an edit to either original HTML edition.
+
+## History
+
+The sections below record past versions and approvals. Use DESIGN.md and PLAN.md for active instructions.
+
+## Naming history
+
+1. Built Nov 28, 2026 as the **Python Level-Up Track**.
+2. Renamed Nov 30–Dec 2 at Prashant's instruction ("I don't like python level up, it's more like interview prep") to **Python Interview Prep — Winter Arc Edition**, packaged as "Track 01 · The Winter Arc".
+3. Renamed Dec 2, 2026 to its final name, **The Interview Grind**, chosen by Prashant from a list of LeetCode-flavoured names. "The Winter Arc" was reassigned at the same time: it is the name of the future multi-track umbrella page, not of this track.
+
 ## How the page works
 
 - **Map:** a vertical road on the artwork's teal terrain, feathering into the page's indigo at its edges. A calm, near-straight dirt track runs door to door (out of each landmark's door/gate to the next), with soft irregular edges, stepping stones and footprints. Stop names sit beneath their landmarks and never touch the track.
@@ -72,7 +78,7 @@ The curriculum was frozen on Nov 28, 2026 and has been preserved exactly through
 
 ## Design law (the standing specs — every line is a preserve-requirement)
 
-The full sheet lives at `~/workspace/design-samples/standing-specs.md` and travels with every build brief. The essentials:
+These were the frozen original’s design rules. The active landmark reader rules are in [DESIGN.md](DESIGN.md).
 
 - **Theme:** the content page is Twilight Summit — deep indigo (#131A30 family), parchment panels (#ECE3CE), ceremonial gold (#E3B341), XP royal blue #5B8CFF. The page hard-sets its own dark colour scheme and is immune to the host app's light theme. The Twilight indigo belongs to the CONTENT PAGE ONLY — the map artwork keeps its original colours and is never graded or recoloured.
 - **Artwork:** flat retro pixel style, from the approved iteration-12 panorama (`~/workspace/design-samples/media-generation-iteration-12-hover-current-0-f49f36a9-d500-4485-9d38-437beb5b4a80.webp`). Landmarks are transparent cut-outs extracted from that artwork (Option A), never redrawn, never stock-looking. One landmark per stop, lots of air, legible at phone size.
@@ -80,16 +86,6 @@ The full sheet lives at `~/workspace/design-samples/standing-specs.md` and trave
 - **Typography:** Nunito Sans everywhere; pixel lettering only inside artwork. No duplicated labels.
 - **No boundaries:** never wrap an enlarged or highlighted element in a background, border, tab, or container. Scale the thing itself and let it overflow; a soft glow directly behind the art is the only addition allowed.
 - **No clutter:** borrow the adventure flow, not the density — one landmark per region, generous air.
-
-## Process rules (learned the hard way — these bind any future work)
-
-- **Spec-sheet rule (Nov 29, 2026):** every build brief carries the whole standing-spec sheet as its preserve-list; the pre-delivery check walks EVERY line against fresh captures, not just the changed area; a fix that breaks another spec fails, however good the fix is. If a new instruction conflicts with the sheet, flag the conflict to Prashant BEFORE building — never trade one of his specs for another in silence. (His words: "You do one task and fucking up other specs. I need you to stop making me repeat myself.")
-- **Scope rule (Nov 29, 2026):** change ONLY what he asked to change. A frustrated general remark is not license to rebuild or discard a version he liked. When direction is open, SAMPLE the work and ASK before building the whole thing.
-- **Prototype-first (Nov 28, 2026):** "Before making all at one, give me a piece to drive the decision." The 3-stop prototype (artifact slug `level-up-map-interaction-prototype`) drove every design decision for the full build.
-- **Verification (Nov 29, 2026):** a review pass alone is not sufficient — the delivering agent must personally view full-size captures of the actual page (initial and opened states, phone width) before delivering. Root cause found that day: his app renders in a LIGHT host theme, so captures must reflect that, or the page must (as shipped) hard-lock its own scheme.
-- **Superagent gate (Nov 28, 2026, standing):** every work product passes a fresh, skeptical Superagent review before delivery; the delivery message states what it caught. (Instagram dumps are the sole exception — ask him first.)
-- **Collect mode:** when he is dropping review points one by one, take notes silently and build the whole batch only on his signal.
-- **No stick figures, no abrupt jumps:** transitions smooth and eased; the traveller is a proper retro sprite.
 
 ## Build history
 
@@ -128,7 +124,7 @@ Note: the avatar and the animations have no image or video files anywhere, becau
 
 ## MVP map navigation — Dec 2, 2026
 
-The [map navigation packet](tasks/map-navigation/README.md) records the approved implementation sequence. Start with Task 01, opening Algorithmic Mountains at its introduction and focusing its heading. Prashant can try the reproduced case and accept the landing before work on the ribbon or prerequisite links begins.
+The retired map navigation packet recorded the implementation sequence below, beginning with Algorithmic Mountains.
 
 1. Open a landmark at its introduction.
 2. Switch stops and return to the map.
@@ -136,11 +132,11 @@ The [map navigation packet](tasks/map-navigation/README.md) records the approved
 4. Land prerequisite links on the named card.
 5. Verify the complete nine-stop journey.
 
-Implement one ticket at a time and wait for Prashant’s acceptance after each delivery. Verify both HTML editions, personally inspect fresh desktop and phone captures, address a fresh independent review, and record each completed change here. Use the standing requirements in this file. The separate standing-spec sheet at `~/workspace/design-samples/standing-specs.md` was unavailable in this checkout.
+This packet used individual acceptance gates, browser captures of both original editions, and independent review. The active standing rules are in [DESIGN.md](DESIGN.md).
 
 **Task 01 — Delivered for acceptance on Dec 2, 2026.** Selecting a full-map landmark by artwork, name, or keyboard opens the matching stop, scrolls to the top of its open view, and focuses its introduction heading. The welcome and ribbon stay visible above the introduction. Keyboard focus is marked by a gold underline. The independent review caught the profile chip covering part of the welcome and a focus outline spanning the panel. The final landing resolves both. The review reproduced the tight phone ribbon labels on the original page and confirmed identical label positions in the revised one.
 
-Chrome checks passed for Mountains artwork, name, and keyboard activation, Python Village keyboard activation, and reduced-motion landing. Both HTML editions were tested at 1365 × 900 and 390 × 844 with a light host preference. Browsing preserved XP and card locks. The editions are byte-identical and the embedded curriculum matches the original. The delivering agent inspected the map and opened-state captures at both widths. [Desktop capture](tasks/map-navigation/captures/01-mountains-desktop.png) · [Phone capture](tasks/map-navigation/captures/01-mountains-phone.png)
+Chrome checks passed for Mountains artwork, name, and keyboard activation, Python Village keyboard activation, and reduced-motion landing. Both HTML editions were tested at 1365 × 900 and 390 × 844 with a light host preference. Browsing preserved XP and card locks. The editions are byte-identical and the embedded curriculum matches the original. The delivering agent inspected the map and opened-state captures at both widths. [Desktop capture](archive/map-navigation/01-mountains-desktop.png) · [Phone capture](archive/map-navigation/01-mountains-phone.png)
 
 ## Road layering — Dec 2, 2026
 
@@ -152,27 +148,27 @@ Prashant asked to use the empty space at the sides of the map and make it clear 
 
 The ribbon now says **Return to the map** and its background acts as a keyboard-accessible return control. The compass's **Full map** action shares the same handler. Returning clears the open panel, focuses the landmark just left, and scrolls it into view after the map expands. The map and ribbon are inert while hidden, and the shared panel timer prevents an old close callback from clearing a newly opened panel.
 
-**Verification pending.** JavaScript syntax, `git diff --check`, and byte-for-byte equality of the HTML editions passed. Automatic approval review declined to run the local browser check because the session had reached its usage limit. The independent reviewer also hit that limit. Next, inspect fresh desktop and phone captures for road continuity and name clearance. In both HTML editions, open Mountains, use the ribbon to return, and verify that the landmark is visible and focused. Repeat with keyboard and the compass. Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory source` from the repository root and visit `http://127.0.0.1:8000/`. Open `./the-interview-grind.html` directly to check the standalone.
+**Verification pending.** JavaScript syntax, `git diff --check`, and byte-for-byte equality of the HTML editions passed. Automatic approval review declined to run the local browser check because the session had reached its usage limit. The independent reviewer also hit that limit. The recorded outstanding checks concerned road continuity, name clearance, and the ribbon, keyboard, and compass return paths in the frozen editions.
 
-The five-ticket MVP packet is still in [tasks/map-navigation](tasks/map-navigation/README.md). Task 01 was delivered for acceptance. This follow-up covers the requested return path. Task 02's ribbon switching and reselecting behavior still need their own implementation and acceptance.
+The five-ticket MVP packet has been retired. Its verification captures are in [archive/map-navigation](archive/map-navigation/). Task 01 was delivered for acceptance. This follow-up covers the requested return path. Task 02's ribbon switching and reselecting behavior still need their own implementation and acceptance.
 
 ## Learning track and landmark navigation — Dec 2, 2026
 
 Prashant approved a separate three-stop sample inspired by the course index and focused reader in Algo Lab. The full direction replaces the road and ribbon with clickable landmark tiles in curriculum order and removes the travelling avatar, rank dances, and decorative game controls. The tiles may use card surfaces. The reader opens at the selected stop’s introduction and keeps Concepts before Problems. The desktop reader can show a chapter index alongside the content. Phones use a single reading column and a clear return to the track.
 
-The frozen curriculum, examples, hints, takeaways, 1,460 XP, rank thresholds, prerequisite chain, boss treatment, teaching demos, original landmark artwork, Nunito Sans, Twilight Summit palette, and narrator voice carry forward. The finished page must work as a static site and as a single offline HTML file, with both HTML editions synchronized. The [landmark navigation packet](tasks/landmark-navigation/README.md) supersedes the remaining map-navigation tickets for this direction. Build and review only the separate prototype before asking for acceptance of the full rebuild.
+The frozen curriculum, examples, hints, takeaways, 1,460 XP, rank thresholds, prerequisite chain, boss treatment, teaching demos, original landmark artwork, Nunito Sans, Twilight Summit palette, and narrator voice carry forward. The finished page must work as a static site and as a single offline HTML file, with both HTML editions synchronized. The landmark prototype superseded the remaining map navigation tickets. At the time, only the separate sample had been approved for implementation.
 
-**Prototype delivered for acceptance on Dec 2, 2026.** The private preview includes Python Village, Hashing Meadows, and Two Pointer Foothills, with the original introductions and sample learning cards. The prototype has a desktop course index, a phone reading column, and a learner-paced Lists demo. It does not save study progress. The two full HTML editions and curriculum JSON match their pre-prototype hashes. [Private preview](https://interview-grind-landmark-preview.rupal10godbole.chatgpt.site) · [Offline prototype](tasks/landmark-navigation/prototype.html)
+**Prototype delivered for acceptance on Dec 2, 2026.** The private preview includes Python Village, Hashing Meadows, and Two Pointer Foothills, with the original introductions and sample learning cards. The prototype has a desktop course index, a phone reading column, and a learner-paced Lists demo. It does not save study progress. The two full HTML editions and curriculum JSON match their pre-prototype hashes. [Private preview](https://interview-grind-landmark-preview.rupal10godbole.chatgpt.site) · [Offline prototype](interview-grind-reader.html)
 
-Chrome checks passed for the static and offline sample at 1440, 390, and 320 CSS pixels, including tile activation, focused headings, section and prerequisite links, history, return focus, and demo replay. Desktop and phone captures were inspected. Independent review caught a long concept title pushing its tag to the left on phones. The final phone capture shows the tag at the upper right. The full rebuild awaits acceptance. [Desktop](tasks/landmark-navigation/captures/foothills-desktop.png) · [Phone](tasks/landmark-navigation/captures/foothills-phone.png)
+Chrome checks passed for the static and offline sample at 1440, 390, and 320 CSS pixels, including tile activation, focused headings, section and prerequisite links, history, return focus, and demo replay. Desktop and phone captures were inspected. Independent review caught a long concept title pushing its tag to the left on phones. The final phone capture shows the tag at the upper right. The full rebuild awaits acceptance. [Desktop](archive/landmark-navigation/foothills-desktop.png) · [Phone](archive/landmark-navigation/foothills-phone.png)
 
 ## Content and teaching priorities — Dec 2, 2026
 
-Prashant clarified that The Interview Grind is a guide website. The [website build plan](tasks/landmark-navigation/README.md) starts with the existing Python Village lessons and recent interview problems, then brings the remaining chapters and existing teaching animations into the landmark reader. The plan is ready for ticket selection.
+Prashant clarified that The Interview Grind is a guide website. The former website plan put the existing Python Village lessons and a recent-problems entry point first, followed by the remaining chapters and their animations.
 
 **Website Ticket 1 — Ready for review on Dec 2, 2026.** Python Village in the landmark reader now opens all nine stored lessons in order. The course index links to each heading, seven runnable Python examples sit beside their explanations, and the drills remain optional. The existing list walk and dictionary count build from empty, pause when scrolled away, and replay. Readers using reduced motion can advance them one step at a time. The full track and curriculum files retain their pre-ticket hashes.
 
-Desktop Chrome checks covered the static and offline builds, direct links and focus, optional drills, playback, and replay. The independent review caught the sample chapters advertising full chapter totals, so the overview now labels those tiles as chapter previews. The delivering agent inspected fresh desktop captures of the overview, chapter, and both demos. [Open the local preview](tasks/landmark-navigation/prototype.html)
+Desktop Chrome checks covered the static and offline builds, direct links and focus, optional drills, playback, and replay. The independent review caught the sample chapters advertising full chapter totals, so the overview now labels those tiles as chapter previews. The delivering agent inspected fresh desktop captures of the overview, chapter, and both demos. [Open the local preview](interview-grind-reader.html)
 
 ## Desktop reader design direction — Dec 2, 2026
 

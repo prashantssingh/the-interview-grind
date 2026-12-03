@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
-const curriculum = JSON.parse(readFileSync(new URL('../../../content/track-content.json', import.meta.url)));
+const curriculum = JSON.parse(readFileSync(new URL('../../content/track-content.json', import.meta.url)));
 const previewNumbers = new Set([242, 557, 88]);
 const practicePreview = curriculum.stops.slice(1, 3).flatMap(({ problems }) => problems.filter(({ num }) => previewNumbers.has(num)));
 const sampleStops = curriculum.stops.slice(0, 3).map(({ id, name, levelTag, intro, concepts, problems }) => {

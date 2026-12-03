@@ -1,7 +1,7 @@
 import './style.css';
-import villageArt from '../../../source/assets/cut-village.png?inline';
-import meadowsArt from '../../../source/assets/cut-meadows.png?inline';
-import foothillsArt from '../../../source/assets/cut-foothills.png?inline';
+import villageArt from '../assets/cut-village.png?inline';
+import meadowsArt from '../assets/cut-meadows.png?inline';
+import foothillsArt from '../assets/cut-foothills.png?inline';
 import book from 'lucide-static/icons/book-open.svg?raw';
 import back from 'lucide-static/icons/arrow-left.svg?raw';
 import chevron from 'lucide-static/icons/chevron-right.svg?raw';
