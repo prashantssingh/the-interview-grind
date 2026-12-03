@@ -245,7 +245,7 @@
          block's own margin, never by fattening the banner: the
          popped landmark rises into that margin and stops short of
          the words */
-      .map-box.collapsed { height: 100px; margin-top: 48px; }
+      .map-box.collapsed { height: 114px; margin-top: 48px; }
 
       .landscape {
         position: absolute; inset: 0;
@@ -286,13 +286,11 @@
          a trampled lighter centre, and stepping stones and
          footprints settled into it. It runs door to door: out of
          the village door, in to the Meadows' well and out again,
-         and up to the fortress gate, easing in smooth curves and
-         passing in front of each landmark's doorstep only — never
-         through a body, never behind one. No glow anywhere on it:
-         the light in this scene belongs to the current stop's
-         landmark, never to the road. The phone draws its own track
+         and up to the fortress gate. The road sits above the terrain
+         and below the landmark cut-outs so it meets their entrances
+         without obscuring the artwork. The phone draws its own track
          (the .road-m group), fitted to the phone's own doors */
-      .track-overlay { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+      .track-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
       .road-path { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .road-m { display: none; }
       @media (max-width: 560px) {
@@ -318,42 +316,33 @@
         font: inherit;
       }
       .hotspot:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-      .rs-village { left: 28.5%; top: 0.3%; width: 35%; }
-      .rs-meadows { left: 39.5%; top: 11.4%; width: 29%; }
-      .rs-foothills { left: 29.5%; top: 22.5%; width: 33%; }
-      .rs-chainwood { left: 43.5%; top: 33.6%; width: 21%; }
-      .rs-forest { left: 34%; top: 44.7%; width: 24%; }
-      .rs-isles { left: 38%; top: 55.8%; width: 32%; }
-      .rs-highlands { left: 31.5%; top: 66.9%; width: 29%; }
-      .rs-ridge { left: 41%; top: 78%; width: 26%; }
-      .rs-mountains { left: 27%; top: 89.1%; width: 38%; }
+      .rs-village { left: 10%; top: 0.3%; width: 35%; }
+      .rs-meadows { left: 58.5%; top: 11.4%; width: 29%; }
+      .rs-foothills { left: 10.5%; top: 22.5%; width: 33%; }
+      .rs-chainwood { left: 61.5%; top: 33.6%; width: 21%; }
+      .rs-forest { left: 15.5%; top: 44.7%; width: 24%; }
+      .rs-isles { left: 56%; top: 55.8%; width: 32%; }
+      .rs-highlands { left: 12.5%; top: 66.9%; width: 29%; }
+      .rs-ridge { left: 59%; top: 78%; width: 26%; }
+      .rs-mountains { left: 8.5%; top: 89.1%; width: 38%; }
       .rs-name {
         display: block;
+        width: max-content;
+        max-width: 66%;
         margin-top: 4px;
-        text-align: center;
+        text-align: left;
         font-size: 1.02rem;
         font-weight: 800;
         letter-spacing: 0.01em;
         color: #f0d9a3;
         text-shadow: 0 2px 7px rgba(5, 9, 18, 0.55);
       }
-      /* The Meadows' name rests under the tree's left side, in the
-         open pocket BELOW the track's run into the well: the track
-         passes in front of the well at the name's old height and
-         clipped its final letters, so the band sits a step lower —
-         clear of the incoming run above it and of the descending
-         track to its right, under the tree and on no part of the
-         road. (Geometry verified against the track polygons at
-         desktop and phone widths, with margin to spare.) */
-      .rs-village .rs-name { transform: translateX(-118px); }
-      .rs-meadows .rs-name { transform: translateX(118px); }
-      .rs-foothills .rs-name { transform: translateX(-118px); }
-      .rs-chainwood .rs-name { transform: translateX(118px); }
-      .rs-forest .rs-name { transform: translateX(-118px); }
-      .rs-isles .rs-name { transform: translateX(118px); }
-      .rs-highlands .rs-name { transform: translateX(-118px); }
-      .rs-ridge .rs-name { transform: translateX(118px); }
-      .rs-mountains .rs-name { transform: translateX(-118px); }
+      /* Names sit on the outer side of each stop, clear of the road. */
+      .rs-meadows .rs-name, .rs-chainwood .rs-name,
+      .rs-isles .rs-name, .rs-ridge .rs-name {
+        margin-left: auto;
+        text-align: right;
+      }
       /* CURRENT POSITION: the current stop's own landmark cut-out,
          set gently bobbing above its soft ground shadow. Settled
          stops simply stand on the road. No ring, no circle, no
@@ -405,15 +394,15 @@
       .traveller-pin.show { display: block; }
       .traveller-pin img, .traveller-pin svg { display: block; width: 100%; height: auto; }
       .pin-figure { display: block; }
-      .trav-village { left: 43.5%; top: 5.2%; }
-      .trav-meadows { left: 47.5%; top: 17.3%; }
-      .trav-foothills { left: 43.5%; top: 26.4%; }
-      .trav-chainwood { left: 47.5%; top: 40.6%; }
-      .trav-forest { left: 43.5%; top: 52.1%; }
-      .trav-isles { left: 47.5%; top: 61.1%; }
-      .trav-highlands { left: 43.5%; top: 73.4%; }
-      .trav-ridge { left: 47.5%; top: 85.3%; }
-      .trav-mountains { left: 43.5%; top: 93%; }
+      .trav-village { left: 25%; top: 5.2%; }
+      .trav-meadows { left: 66.5%; top: 17.3%; }
+      .trav-foothills { left: 24.5%; top: 26.4%; }
+      .trav-chainwood { left: 65.5%; top: 40.6%; }
+      .trav-forest { left: 25%; top: 52.1%; }
+      .trav-isles { left: 65.5%; top: 61.1%; }
+      .trav-highlands { left: 24.5%; top: 73.4%; }
+      .trav-ridge { left: 65.5%; top: 85.3%; }
+      .trav-mountains { left: 25%; top: 93%; }
       /* START-HERE TAG: a small parchment tag with a gently bouncing
          chevron, floating just above the current stop's traveller until
          the first stop has been opened. It points; it never rings the
@@ -453,15 +442,15 @@
         0%, 100% { transform: translateY(0); }
         50% { transform: translateY(4px); }
       }
-      .stag-village { left: 40.5%; top: 2.4%; }
-      .stag-meadows { left: 44.5%; top: 14.4%; }
-      .stag-foothills { left: 40.5%; top: 23.6%; }
-      .stag-chainwood { left: 44.5%; top: 37.8%; }
-      .stag-forest { left: 40.5%; top: 49.3%; }
-      .stag-isles { left: 44.5%; top: 58.3%; }
-      .stag-highlands { left: 40.5%; top: 70.6%; }
-      .stag-ridge { left: 44.5%; top: 82.4%; }
-      .stag-mountains { left: 40.5%; top: 90.2%; }
+      .stag-village { left: 22%; top: 2.4%; }
+      .stag-meadows { left: 63.5%; top: 14.4%; }
+      .stag-foothills { left: 21.5%; top: 23.6%; }
+      .stag-chainwood { left: 62.5%; top: 37.8%; }
+      .stag-forest { left: 22%; top: 49.3%; }
+      .stag-isles { left: 62.5%; top: 58.3%; }
+      .stag-highlands { left: 21.5%; top: 70.6%; }
+      .stag-ridge { left: 62.5%; top: 82.4%; }
+      .stag-mountains { left: 22%; top: 90.2%; }
       .done-tick {
         position: absolute;
         top: 8px; right: 8px;
@@ -485,7 +474,7 @@
            floor — never sunk below its bottom edge */
         align-items: stretch;
         gap: 6px;
-        padding: 10px 14px;
+        padding: 10px 14px 24px;
         border-radius: 14px;
         cursor: pointer;
         background: var(--ribbon-bg);
@@ -501,8 +490,29 @@
         pointer-events: auto;
         transition: opacity 0.4s var(--ease) 0.18s, visibility 0s;
       }
+      .ribbon-return {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        border: 0;
+        border-radius: inherit;
+        background: transparent;
+        color: inherit;
+        padding: 0 0 5px;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .ribbon-return:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .ribbon-track {
         position: relative;
+        z-index: 1;
+        pointer-events: none;
         flex: 1;
         min-width: 0;
         display: flex;
@@ -551,6 +561,7 @@
         font: inherit;
         overflow: visible;
       }
+      .map-box.collapsed .milestone { pointer-events: auto; }
       /* Name and XP line live in one fixed-height block, so every
          landmark's base rests at the same height on the dotted line
          — the current stop's block simply leaves its XP row empty,
@@ -666,6 +677,11 @@
         line-height: 1.3;
         margin: 0 0 8px;
         color: var(--ink);
+      }
+      .panel h2:focus-visible {
+        outline: none;
+        text-decoration: underline 2px var(--gold);
+        text-underline-offset: 0.18em;
       }
       .panel .level-tag {
         font-size: 0.85rem;
@@ -1705,39 +1721,35 @@
            larger share of the width so each landmark stays readable,
            and the road's height shrinks to match */
         .map-box { height: 2160px; }
-        .rs-village { left: 17%; width: 54%; }
-        .rs-meadows { left: 31%; width: 50%; }
-        .rs-foothills { left: 17%; width: 54%; }
-        .rs-chainwood { left: 39.5%; width: 33%; }
-        .rs-forest { left: 25%; width: 38%; }
-        .rs-isles { left: 29%; width: 54%; }
-        .rs-highlands { left: 20%; width: 48%; }
-        .rs-ridge { left: 35%; width: 42%; }
-        .rs-mountains { left: 15%; width: 58%; }
+        .rs-village { left: 6%; width: 54%; }
+        .rs-meadows { left: 43%; width: 50%; }
+        .rs-foothills { left: 6%; width: 54%; }
+        .rs-chainwood { left: 51.5%; width: 33%; }
+        .rs-forest { left: 14%; width: 38%; }
+        .rs-isles { left: 41%; width: 54%; }
+        .rs-highlands { left: 9%; width: 48%; }
+        .rs-ridge { left: 47%; width: 42%; }
+        .rs-mountains { left: 4%; width: 58%; }
         .rs-name { font-size: 0.86rem; }
         .traveller-pin { width: 26px; }
-        .trav-village { left: 42%; top: 3%; }
-        .trav-meadows { left: 48%; top: 15.3%; }
-        .trav-foothills { left: 42%; top: 24.7%; }
-        .trav-chainwood { left: 48%; top: 37.9%; }
-        .trav-forest { left: 42%; top: 49.2%; }
-        .trav-isles { left: 48%; top: 59.2%; }
-        .trav-highlands { left: 42%; top: 71.1%; }
-        .trav-ridge { left: 48%; top: 82.6%; }
-        .trav-mountains { left: 42%; top: 91.1%; }
-        .stag-village { left: 39.5%; top: 0.2%; }
-        .stag-meadows { left: 45.5%; top: 12.3%; }
-        .stag-foothills { left: 39.5%; top: 21.7%; }
-        .stag-chainwood { left: 45.5%; top: 34.8%; }
-        .stag-forest { left: 39.5%; top: 46.2%; }
-        .stag-isles { left: 45.5%; top: 56.2%; }
-        .stag-highlands { left: 39.5%; top: 68.1%; }
-        .stag-ridge { left: 45.5%; top: 79.5%; }
-        .stag-mountains { left: 39.5%; top: 88.1%; }
-        .rs-village .rs-name, .rs-foothills .rs-name, .rs-forest .rs-name,
-        .rs-highlands .rs-name, .rs-mountains .rs-name { transform: translateX(-80px); }
-        .rs-meadows .rs-name, .rs-chainwood .rs-name, .rs-isles .rs-name,
-        .rs-ridge .rs-name { transform: translateX(80px); }
+        .trav-village { left: 31%; top: 3%; }
+        .trav-meadows { left: 60%; top: 15.3%; }
+        .trav-foothills { left: 31%; top: 24.7%; }
+        .trav-chainwood { left: 60%; top: 37.9%; }
+        .trav-forest { left: 31%; top: 49.2%; }
+        .trav-isles { left: 60%; top: 59.2%; }
+        .trav-highlands { left: 31%; top: 71.1%; }
+        .trav-ridge { left: 60%; top: 82.6%; }
+        .trav-mountains { left: 31%; top: 91.1%; }
+        .stag-village { left: 28.5%; top: 0.2%; }
+        .stag-meadows { left: 57.5%; top: 12.3%; }
+        .stag-foothills { left: 28.5%; top: 21.7%; }
+        .stag-chainwood { left: 57.5%; top: 34.8%; }
+        .stag-forest { left: 28.5%; top: 46.2%; }
+        .stag-isles { left: 57.5%; top: 56.2%; }
+        .stag-highlands { left: 28.5%; top: 68.1%; }
+        .stag-ridge { left: 57.5%; top: 79.5%; }
+        .stag-mountains { left: 28.5%; top: 88.1%; }
         @keyframes overlay-bob {
           0%, 100% { transform: translateY(-1px); }
           50% { transform: translateY(-3px); }
@@ -1751,8 +1763,8 @@
         .milestone .m-state { font-size: 0.64rem; }
         .milestone .m-icon img:not(.m-trav) { height: 30px; }
         .milestone.is-selected { transform: none; }
-        .ribbon { padding: 8px 10px; }
-        .map-box.collapsed { height: 88px; margin-top: 34px; }
+        .ribbon { padding: 8px 10px 22px; }
+        .map-box.collapsed { height: 102px; margin-top: 34px; }
         /* Phone: the banner slims down too, and the current stop's
            landmark pops out of it just the same — sized to the
            narrower strip, its shine ending above its name and the
@@ -1821,8 +1833,8 @@
                           <stop offset="1" stop-color="#97835f"/>
                         </radialGradient>
                       </defs>
-                      <g class="road-d" filter="url(#wornEdge)"><path d="M 480 184 C 493.3 292.7, 520.0 414.5, 520 510 C 520.0 605.5, 480.0 651.8, 480 757 C 480.0 862.2, 520.0 1025.5, 520 1141 C 520.0 1256.5, 480.0 1357.7, 480 1450 C 480.0 1542.3, 520.0 1598.8, 520 1695 C 520.0 1791.2, 480.0 1918.5, 480 2027 C 480.0 2135.5, 520.0 2257.8, 520 2346 C 520.0 2434.2, 493.3 2486.0, 480 2556" fill="none" stroke="#7d5f36" stroke-width="36" stroke-linecap="round" opacity="0.85"/><path d="M 480 184 C 493.3 292.7, 520.0 414.5, 520 510 C 520.0 605.5, 480.0 651.8, 480 757 C 480.0 862.2, 520.0 1025.5, 520 1141 C 520.0 1256.5, 480.0 1357.7, 480 1450 C 480.0 1542.3, 520.0 1598.8, 520 1695 C 520.0 1791.2, 480.0 1918.5, 480 2027 C 480.0 2135.5, 520.0 2257.8, 520 2346 C 520.0 2434.2, 493.3 2486.0, 480 2556" fill="none" stroke="#e2c78f" stroke-width="27" stroke-linecap="round"/><path d="M 480 184 C 493.3 292.7, 520.0 414.5, 520 510 C 520.0 605.5, 480.0 651.8, 480 757 C 480.0 862.2, 520.0 1025.5, 520 1141 C 520.0 1256.5, 480.0 1357.7, 480 1450 C 480.0 1542.3, 520.0 1598.8, 520 1695 C 520.0 1791.2, 480.0 1918.5, 480 2027 C 480.0 2135.5, 520.0 2257.8, 520 2346 C 520.0 2434.2, 493.3 2486.0, 480 2556" fill="none" stroke="#ecd9a8" stroke-width="18" stroke-linecap="round" opacity="0.85"/><ellipse class="trk-print" cx="502" cy="332" rx="3.2" ry="5" transform="rotate(171 502 332)"/><ellipse class="trk-print" cx="503" cy="339" rx="3.2" ry="5" transform="rotate(171 503 339)"/><ellipse class="trk-stone" cx="523" cy="433" rx="12" ry="7" transform="rotate(84 523 433)"/><ellipse class="trk-stone" cx="490" cy="639" rx="10" ry="7" transform="rotate(105 490 639)"/><ellipse class="trk-stone" cx="493" cy="844" rx="11" ry="7" transform="rotate(83 493 844)"/><ellipse class="trk-print" cx="503" cy="963" rx="3.2" ry="5" transform="rotate(172 503 963)"/><ellipse class="trk-print" cx="504" cy="970" rx="3.2" ry="5" transform="rotate(172 504 970)"/><ellipse class="trk-stone" cx="511" cy="1087" rx="12" ry="7" transform="rotate(85 511 1087)"/><ellipse class="trk-stone" cx="510" cy="1290" rx="10" ry="7" transform="rotate(101 510 1290)"/><ellipse class="trk-print" cx="485" cy="1391" rx="3.2" ry="5" transform="rotate(188 485 1391)"/><ellipse class="trk-print" cx="484" cy="1397" rx="3.2" ry="5" transform="rotate(188 484 1397)"/><ellipse class="trk-print" cx="505" cy="1591" rx="3.2" ry="5" transform="rotate(166 505 1591)"/><ellipse class="trk-print" cx="507" cy="1598" rx="3.2" ry="5" transform="rotate(166 507 1598)"/><ellipse class="trk-print" cx="509" cy="1802" rx="3.2" ry="5" transform="rotate(189 509 1802)"/><ellipse class="trk-print" cx="508" cy="1809" rx="3.2" ry="5" transform="rotate(189 508 1809)"/><ellipse class="trk-stone" cx="484" cy="1907" rx="10" ry="7" transform="rotate(99 484 1907)"/><ellipse class="trk-stone" cx="493" cy="2109" rx="11" ry="7" transform="rotate(82 493 2109)"/><ellipse class="trk-print" cx="502" cy="2208" rx="3.2" ry="5" transform="rotate(170 502 2208)"/><ellipse class="trk-print" cx="504" cy="2215" rx="3.2" ry="5" transform="rotate(170 504 2215)"/><ellipse class="trk-print" cx="512" cy="2425" rx="3.2" ry="5" transform="rotate(191 512 2425)"/><ellipse class="trk-print" cx="511" cy="2431" rx="3.2" ry="5" transform="rotate(191 511 2431)"/></g>
-                      <g class="road-m" filter="url(#wornEdge)"><path d="M 470 102 C 490.0 191.0, 530.0 290.7, 530 369 C 530.0 447.3, 470.0 490.8, 470 572 C 470.0 653.2, 530.0 767.8, 530 856 C 530.0 944.2, 470.0 1024.2, 470 1101 C 470.0 1177.8, 530.0 1238.2, 530 1317 C 530.0 1395.8, 470.0 1489.8, 470 1574 C 470.0 1658.2, 530.0 1750.0, 530 1822 C 530.0 1894.0, 490.0 1944.7, 470 2006" fill="none" stroke="#7d5f36" stroke-width="36" stroke-linecap="round" opacity="0.85"/><path d="M 470 102 C 490.0 191.0, 530.0 290.7, 530 369 C 530.0 447.3, 470.0 490.8, 470 572 C 470.0 653.2, 530.0 767.8, 530 856 C 530.0 944.2, 470.0 1024.2, 470 1101 C 470.0 1177.8, 530.0 1238.2, 530 1317 C 530.0 1395.8, 470.0 1489.8, 470 1574 C 470.0 1658.2, 530.0 1750.0, 530 1822 C 530.0 1894.0, 490.0 1944.7, 470 2006" fill="none" stroke="#e2c78f" stroke-width="27" stroke-linecap="round"/><path d="M 470 102 C 490.0 191.0, 530.0 290.7, 530 369 C 530.0 447.3, 470.0 490.8, 470 572 C 470.0 653.2, 530.0 767.8, 530 856 C 530.0 944.2, 470.0 1024.2, 470 1101 C 470.0 1177.8, 530.0 1238.2, 530 1317 C 530.0 1395.8, 470.0 1489.8, 470 1574 C 470.0 1658.2, 530.0 1750.0, 530 1822 C 530.0 1894.0, 490.0 1944.7, 470 2006" fill="none" stroke="#ecd9a8" stroke-width="18" stroke-linecap="round" opacity="0.85"/><ellipse class="trk-stone" cx="477" cy="158" rx="11" ry="7" transform="rotate(74 477 158)"/><ellipse class="trk-print" cx="514" cy="264" rx="3.2" ry="5" transform="rotate(166 514 264)"/><ellipse class="trk-print" cx="516" cy="271" rx="3.2" ry="5" transform="rotate(166 516 271)"/><ellipse class="trk-print" cx="501" cy="467" rx="3.2" ry="5" transform="rotate(206 501 467)"/><ellipse class="trk-print" cx="498" cy="473" rx="3.2" ry="5" transform="rotate(206 498 473)"/><ellipse class="trk-print" cx="490" cy="679" rx="3.2" ry="5" transform="rotate(164 490 679)"/><ellipse class="trk-print" cx="492" cy="685" rx="3.2" ry="5" transform="rotate(164 492 685)"/><ellipse class="trk-stone" cx="524" cy="769" rx="11" ry="7" transform="rotate(76 524 769)"/><ellipse class="trk-stone" cx="493" cy="980" rx="12" ry="7" transform="rotate(110 493 980)"/><ellipse class="trk-stone" cx="498" cy="1185" rx="10" ry="7" transform="rotate(67 498 1185)"/><ellipse class="trk-stone" cx="510" cy="1389" rx="11" ry="7" transform="rotate(106 510 1389)"/><ellipse class="trk-print" cx="484" cy="1493" rx="3.2" ry="5" transform="rotate(196 484 1493)"/><ellipse class="trk-print" cx="482" cy="1500" rx="3.2" ry="5" transform="rotate(196 482 1500)"/><ellipse class="trk-print" cx="499" cy="1700" rx="3.2" ry="5" transform="rotate(161 499 1700)"/><ellipse class="trk-print" cx="501" cy="1706" rx="3.2" ry="5" transform="rotate(161 501 1706)"/><ellipse class="trk-print" cx="516" cy="1897" rx="3.2" ry="5" transform="rotate(200 516 1897)"/><ellipse class="trk-print" cx="513" cy="1904" rx="3.2" ry="5" transform="rotate(200 513 1904)"/></g>
+                      <g class="road-d" filter="url(#wornEdge)"><path d="M 295 184 C 295 314.4, 710 379.6, 710 510 C 710 608.8, 290 658.2, 290 757 C 290 910.6, 700 987.4, 700 1141 C 700 1264.6, 295 1326.4, 295 1450 C 295 1548, 700 1597, 700 1695 C 700 1827.8, 290 1894.2, 290 2027 C 290 2154.6, 700 2218.4, 700 2346 C 700 2430, 295 2472, 295 2556" fill="none" stroke="#7d5f36" stroke-width="36" stroke-linecap="round" opacity="0.85"/><path d="M 295 184 C 295 314.4, 710 379.6, 710 510 C 710 608.8, 290 658.2, 290 757 C 290 910.6, 700 987.4, 700 1141 C 700 1264.6, 295 1326.4, 295 1450 C 295 1548, 700 1597, 700 1695 C 700 1827.8, 290 1894.2, 290 2027 C 290 2154.6, 700 2218.4, 700 2346 C 700 2430, 295 2472, 295 2556" fill="none" stroke="#e2c78f" stroke-width="27" stroke-linecap="round"/><path d="M 295 184 C 295 314.4, 710 379.6, 710 510 C 710 608.8, 290 658.2, 290 757 C 290 910.6, 700 987.4, 700 1141 C 700 1264.6, 295 1326.4, 295 1450 C 295 1548, 700 1597, 700 1695 C 700 1827.8, 290 1894.2, 290 2027 C 290 2154.6, 700 2218.4, 700 2346 C 700 2430, 295 2472, 295 2556" fill="none" stroke="#ecd9a8" stroke-width="18" stroke-linecap="round" opacity="0.85"/><ellipse class="trk-print" cx="470.9" cy="332" rx="3.2" ry="5" transform="rotate(115.3 470.9 332)"/><ellipse class="trk-print" cx="485.5" cy="339" rx="3.2" ry="5" transform="rotate(115 485.5 339)"/><ellipse class="trk-stone" cx="667.4" cy="433" rx="12" ry="7" transform="rotate(37.4 667.4 433)"/><ellipse class="trk-stone" cx="476.9" cy="639" rx="10" ry="7" transform="rotate(160.5 476.9 639)"/><ellipse class="trk-stone" cx="342.4" cy="844" rx="11" ry="7" transform="rotate(43.3 342.4 844)"/><ellipse class="trk-print" cx="520.2" cy="963" rx="3.2" ry="5" transform="rotate(119.8 520.2 963)"/><ellipse class="trk-print" cx="532.5" cy="970" rx="3.2" ry="5" transform="rotate(120 532.5 970)"/><ellipse class="trk-stone" cx="675.9" cy="1087" rx="12" ry="7" transform="rotate(56.4 675.9 1087)"/><ellipse class="trk-stone" cx="516.8" cy="1290" rx="10" ry="7" transform="rotate(155.5 516.8 1290)"/><ellipse class="trk-print" cx="327.4" cy="1391" rx="3.2" ry="5" transform="rotate(227.6 327.4 1391)"/><ellipse class="trk-print" cx="321" cy="1397" rx="3.2" ry="5" transform="rotate(225.1 321 1397)"/><ellipse class="trk-print" cx="547.6" cy="1591" rx="3.2" ry="5" transform="rotate(110.9 547.6 1591)"/><ellipse class="trk-print" cx="566.1" cy="1598" rx="3.2" ry="5" transform="rotate(111.1 566.1 1598)"/><ellipse class="trk-print" cx="608.2" cy="1802" rx="3.2" ry="5" transform="rotate(238.9 608.2 1802)"/><ellipse class="trk-print" cx="596.4" cy="1809" rx="3.2" ry="5" transform="rotate(239.9 596.4 1809)"/><ellipse class="trk-stone" cx="396.7" cy="1907" rx="10" ry="7" transform="rotate(151.1 396.7 1907)"/><ellipse class="trk-stone" cx="355.6" cy="2109" rx="11" ry="7" transform="rotate(34.6 355.6 2109)"/><ellipse class="trk-print" cx="540.1" cy="2208" rx="3.2" ry="5" transform="rotate(116 540.1 2208)"/><ellipse class="trk-print" cx="555.2" cy="2215" rx="3.2" ry="5" transform="rotate(116.5 555.2 2215)"/><ellipse class="trk-print" cx="577.9" cy="2425" rx="3.2" ry="5" transform="rotate(251.1 577.9 2425)"/><ellipse class="trk-print" cx="560.3" cy="2431" rx="3.2" ry="5" transform="rotate(251.1 560.3 2431)"/></g>
+                      <g class="road-m" filter="url(#wornEdge)"><path d="M 360 127.5 C 360 261, 650 327.8, 650 461.2 C 650 562.8, 360 613.5, 360 715 C 360 857, 650 928, 650 1070 C 650 1192.5, 360 1253.8, 360 1376.2 C 360 1484.2, 650 1538.2, 650 1646.2 C 650 1774.8, 360 1839, 360 1967.5 C 360 2091.5, 650 2153.5, 650 2277.5 C 650 2369.5, 360 2415.5, 360 2507.5" fill="none" stroke="#7d5f36" stroke-width="36" stroke-linecap="round" opacity="0.85"/><path d="M 360 127.5 C 360 261, 650 327.8, 650 461.2 C 650 562.8, 360 613.5, 360 715 C 360 857, 650 928, 650 1070 C 650 1192.5, 360 1253.8, 360 1376.2 C 360 1484.2, 650 1538.2, 650 1646.2 C 650 1774.8, 360 1839, 360 1967.5 C 360 2091.5, 650 2153.5, 650 2277.5 C 650 2369.5, 360 2415.5, 360 2507.5" fill="none" stroke="#e2c78f" stroke-width="27" stroke-linecap="round"/><path d="M 360 127.5 C 360 261, 650 327.8, 650 461.2 C 650 562.8, 360 613.5, 360 715 C 360 857, 650 928, 650 1070 C 650 1192.5, 360 1253.8, 360 1376.2 C 360 1484.2, 650 1538.2, 650 1646.2 C 650 1774.8, 360 1839, 360 1967.5 C 360 2091.5, 650 2153.5, 650 2277.5 C 650 2369.5, 360 2415.5, 360 2507.5" fill="none" stroke="#ecd9a8" stroke-width="18" stroke-linecap="round" opacity="0.85"/><ellipse class="trk-stone" cx="380.2" cy="197.5" rx="11" ry="7" transform="rotate(51.2 380.2 197.5)"/><ellipse class="trk-print" cx="555.4" cy="330" rx="3.2" ry="5" transform="rotate(126.8 555.4 330)"/><ellipse class="trk-print" cx="567.2" cy="338.8" rx="3.2" ry="5" transform="rotate(127.5 567.2 338.8)"/><ellipse class="trk-print" cx="513.2" cy="583.8" rx="3.2" ry="5" transform="rotate(242.3 513.2 583.8)"/><ellipse class="trk-print" cx="498.8" cy="591.2" rx="3.2" ry="5" transform="rotate(242.4 498.8 591.2)"/><ellipse class="trk-print" cx="447" cy="848.8" rx="3.2" ry="5" transform="rotate(129.3 447 848.8)"/><ellipse class="trk-print" cx="456.7" cy="856.2" rx="3.2" ry="5" transform="rotate(128.6 456.7 856.2)"/><ellipse class="trk-stone" cx="598.8" cy="961.2" rx="11" ry="7" transform="rotate(43.9 598.8 961.2)"/><ellipse class="trk-stone" cx="494" cy="1225" rx="12" ry="7" transform="rotate(147.4 494 1225)"/><ellipse class="trk-stone" cx="460.6" cy="1481.2" rx="10" ry="7" transform="rotate(30.6 460.6 1481.2)"/><ellipse class="trk-stone" cx="593.1" cy="1736.2" rx="11" ry="7" transform="rotate(137.1 593.1 1736.2)"/><ellipse class="trk-print" cx="422.1" cy="1866.2" rx="3.2" ry="5" transform="rotate(229.7 422.1 1866.2)"/><ellipse class="trk-print" cx="412" cy="1875" rx="3.2" ry="5" transform="rotate(228.3 412 1875)"/><ellipse class="trk-print" cx="508.8" cy="2125" rx="3.2" ry="5" transform="rotate(123.1 508.8 2125)"/><ellipse class="trk-print" cx="520.3" cy="2132.5" rx="3.2" ry="5" transform="rotate(123.3 520.3 2132.5)"/><ellipse class="trk-print" cx="549" cy="2371.2" rx="3.2" ry="5" transform="rotate(243.4 549 2371.2)"/><ellipse class="trk-print" cx="530.9" cy="2380" rx="3.2" ry="5" transform="rotate(243 530.9 2380)"/></g>
                     </svg>
           </div>
           <button class="hotspot rs-village" id="lm-village" data-stop="village" aria-label="Open Python Village">
@@ -1875,8 +1887,9 @@
           </div>
         </div>
 
-        <div class="ribbon" id="ribbon" aria-hidden="true">
+        <div class="ribbon" id="ribbon" aria-hidden="true" inert>
           <div class="ribbon-track" id="ribbonTrack"></div>
+          <button class="ribbon-return" id="ribbonReturn" type="button" aria-controls="landscape">Return to the map</button>
         </div>
       </div>
 
@@ -5481,7 +5494,7 @@
         stop.sideQuests.forEach(function (sq) { xpTotal += sq.xp; if (sideDone[stop.id + ":" + sq.id]) xpEarned += sq.xp; });
         var xpLeft = xpTotal - xpEarned;
         var xpLine = xpLeft > 0 ? (xpLeft + " XP left here") : ("✓ " + xpEarned + " XP earned");
-        var html = "<h2>" + stop.name + "</h2>" +
+        var html = '<h2 tabindex="-1">' + stop.name + "</h2>" +
           '<p class="level-tag">' + stop.levelTag + "</p>" +
           '<p class="intro">' + stop.intro + "</p>" +
           '<p class="stop-xp">' + xpLine + "</p>" +
@@ -5750,23 +5763,42 @@
       }
 
       /* ---------- Map open/close ---------- */
+      var panelTransition;
       function showFullMap() {
         celBackdrop.classList.remove("open");
         sheetBackdrop.classList.remove("open");
         if (!mapBox.classList.contains("collapsed")) return;
+        clearTimeout(panelTransition);
+        var landmark = document.getElementById("lm-" + selectedId);
         mapBox.classList.remove("collapsed");
+        landscape.inert = false;
+        ribbon.inert = true;
         landscape.setAttribute("aria-hidden", "false");
         ribbon.setAttribute("aria-hidden", "true");
+        selectedId = null;
+        positionId = null;
+        renderMarkers();
+        renderProgress(false);
         panel.classList.add("fading");
-        setTimeout(function () {
+        panelTransition = setTimeout(function () {
           panel.classList.remove("visible");
           panel.classList.remove("fading");
           panel.innerHTML = "";
-          selectedId = null;
-          positionId = null;
-          renderMarkers();
-          renderProgress(false);
         }, 260);
+
+        if (!landmark) return;
+        landmark.focus({ preventScroll: true });
+        function scrollToLandmark() {
+          if (document.activeElement === landmark) {
+            landmark.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+          }
+        }
+        // A landmark's percentage position settles when the map reaches full height.
+        var opening = mapBox.getAnimations().find(function (animation) {
+          return animation.transitionProperty === "height";
+        });
+        if (opening) opening.finished.then(scrollToLandmark, function () {});
+        else scrollToLandmark();
       }
 
       function selectStop(id, fromRibbon) {
@@ -5774,38 +5806,42 @@
         if (!stop) return;
         lastClearedKey = null;
         var sameStop = (selectedId === id) && mapBox.classList.contains("collapsed");
+        if (sameStop) return;
+        clearTimeout(panelTransition);
         if (!mapBox.classList.contains("collapsed")) {
           hasOpenedStop = true;
           selectedId = id;
           positionId = id;
           mapBox.classList.add("collapsed");
+          landscape.inert = true;
+          ribbon.inert = false;
           landscape.setAttribute("aria-hidden", "true");
           ribbon.setAttribute("aria-hidden", "false");
           renderMarkers();
           renderProgress(false);
+          panel.classList.remove("visible", "fading");
           fillPanel(stop);
-          setTimeout(function () { panel.classList.add("visible"); }, 180);
+          panelTransition = setTimeout(function () { panel.classList.add("visible"); }, 180);
+          if (!fromRibbon) {
+            panel.querySelector("h2").focus({ preventScroll: true });
+            // Keep the welcome and ribbon in view above the focused introduction.
+            window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+          }
           return;
         }
-        if (sameStop) return;
         selectedId = id;
         positionId = id;
         renderMarkers();
         renderProgress(false);
         panel.classList.add("fading");
-        setTimeout(function () {
+        panelTransition = setTimeout(function () {
           fillPanel(stop);
+          panel.classList.add("visible");
           panel.classList.remove("fading");
         }, 230);
       }
 
-      /* The ribbon itself is the way back to the full map: each stop
-         on it navigates directly (the milestones handle their own
-         clicks), and tapping the strip anywhere else unfolds the map */
-      ribbon.addEventListener("click", function (e) {
-        if (e.target.closest && e.target.closest(".milestone")) return;
-        showFullMap();
-      });
+      document.getElementById("ribbonReturn").addEventListener("click", showFullMap);
       document.getElementById("utilMap").addEventListener("click", showFullMap);
       document.getElementById("utilNotebook").addEventListener("click", showNotebook);
       document.getElementById("utilRanks").addEventListener("click", showRanks);
