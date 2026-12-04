@@ -41,6 +41,8 @@ const villageSections = [
 const villageIntro = village.intro.split(/ (?=Before you touch a single algorithm)/);
 const readStorageKey = 'interview-grind-reader:read-lessons';
 const readLessons = loadReadLessons();
+const revealedHints = new Map();
+const hintLabels = ['All hints revealed', 'Reveal the approach', 'Reveal the idea'];
 let displayedStop;
 let steps;
 let unmountEditors = () => {};
@@ -98,8 +100,8 @@ function overview() {
 }
 
 function courseIndex(stop) {
-  return `<nav class="course-index" aria-label="Course index">
-    ${stop === village ? '<svg class="course-trail" aria-hidden="true"><path/><path/></svg>' : ''}
+  return `<nav class="course-index${stop === village ? ' village-index' : ''}" aria-label="Course index">
+    ${stop === village ? '<svg class="course-trail" aria-hidden="true"><path/><path class="trail-position"/></svg>' : ''}
     <h2>${icon(book)} Course index</h2>
     <ol role="list">
       ${stops.map((item) => `<li>
@@ -181,6 +183,8 @@ function conceptCard(stop, concept, optional = false) {
 }
 
 function problemCard(problem, preview = false) {
+  const revealed = revealedHints.get(String(problem.num)) ?? 0;
+  const remaining = preview ? problem.help.length - revealed : 0;
   return `<article class="lesson-card problem-card">
     <div class="card-head">
       <h3>#${problem.num} ${problem.title}</h3>
@@ -194,12 +198,13 @@ function problemCard(problem, preview = false) {
         <div><dt>Output</dt><dd><code>${escapeCode(output)}</code></dd></div>
       </dl>`).join('')}
     </div>
-    ${preview ? `<ol class="problem-hints" aria-label="Hints" hidden>
-      ${problem.help.map((hint) => `<li hidden>${hint}</li>`).join('')}
+    ${preview ? `<ol class="problem-hints" aria-label="Hints" ${revealed ? '' : 'hidden'}>
+      ${problem.help.map((hint, index) => `<li ${index < revealed ? '' : 'hidden'}>${hint}</li>`).join('')}
     </ol>` : ''}
     <div class="problem-foot">
       ${preview ? `<a class="problem-link" href="https://leetcode.com/problems/${problem.slug}/">Solve on LeetCode</a>` : prerequisiteLink()}
-      <button type="button" class="button button-primary" ${preview ? 'data-reveal-hint aria-expanded="false"' : 'disabled'}>Reveal a hint</button>
+      ${preview ? `<button type="button" class="button button-primary" data-reveal-hint="${problem.num}"
+        aria-expanded="${revealed > 0}"${remaining === 0 ? ' aria-disabled="true"' : ''}>${revealed ? hintLabels[remaining] : 'Reveal a hint'}</button>` : '<button type="button" class="button button-primary" disabled>Reveal a hint</button>'}
     </div>
   </article>`;
 }
@@ -215,11 +220,11 @@ function problemSection(stop) {
   </section>`;
 }
 
-function villageGroups() {
-  return villageSections.map(({ id, title, concepts, optional }) => `<section class="lesson-section village-section" id="panel-${id}" aria-labelledby="${id}">
+function villageGroup({ id, title, concepts, optional }) {
+  return `<section class="lesson-section village-section" id="panel-${id}" aria-labelledby="${id}">
     <h2 id="${id}" tabindex="-1">${title}</h2>
     ${concepts.map((concept) => conceptCard(village, concept, optional)).join('')}
-  </section>`).join('');
+  </section>`;
 }
 
 function nextLesson(stop) {
@@ -233,9 +238,34 @@ function nextLesson(stop) {
   </footer>`;
 }
 
-function lesson(stop) {
+function readerContent(stop, page) {
   const isVillage = stop === village;
   const intro = isVillage ? villageIntro : [stop.intro];
+  const header = `<header class="lesson-header${isVillage ? ' village-intro' : ''}">
+    <div class="lesson-heading">
+      <p class="eyebrow">${isVillage ? 'Python refresher' : stop.topic}</p>
+      <h1 id="lesson-title" tabindex="-1">${stop.name}</h1>
+    </div>
+    <div class="chapter-intro">${intro.map((paragraph) => `<p class="intro">${paragraph}</p>`).join('')}</div>
+    <div class="chapter-landmark" aria-hidden="true"><img src="${art[stop.id]}" alt=""></div>
+    ${isVillage ? '' : `<nav class="section-links" aria-label="In this stop">
+      <a href="#/${stop.id}/concepts">Concepts</a>
+      ${stop.problem ? `<a href="#/${stop.id}/problems">Problems</a>` : ''}
+    </nav>`}
+  </header>`;
+
+  if (isVillage) {
+    if (page === 'problems') return header + problemSection(stop) + nextLesson(stop);
+    return header + villageGroup(villageSections.find(({ id }) => id === page));
+  }
+
+  return `${header}<section class="lesson-section" aria-labelledby="concepts">
+    <h2 id="concepts" tabindex="-1">Concepts</h2>
+    ${stop.concepts.map((concept) => conceptCard(stop, concept)).join('')}
+  </section>${problemSection(stop)}${nextLesson(stop)}`;
+}
+
+function lesson(stop, page) {
   return `<div class="wrap lesson">
     <a class="back-link" href="#/">${icon(back)} Back to track</a>
     <div class="workspace">
@@ -245,36 +275,24 @@ function lesson(stop) {
           ${courseIndex(stop)}
         </details>
       </aside>
-      <div class="reader">
-        <header class="lesson-header">
-          <div class="lesson-heading">
-            <p class="eyebrow">${isVillage ? 'Python refresher' : stop.topic}</p>
-            <h1 id="lesson-title" tabindex="-1">${stop.name}</h1>
-          </div>
-          <div class="chapter-intro">${intro.map((paragraph) => `<p class="intro">${paragraph}</p>`).join('')}</div>
-          <div class="chapter-landmark" aria-hidden="true"><img src="${art[stop.id]}" alt=""></div>
-          <nav class="section-links" aria-label="In this stop">
-            ${isVillage ? villageSections.map(({ id, title }) => `<a href="#/${stop.id}/${id}">${title}</a>`).join('') : `<a href="#/${stop.id}/concepts">Concepts</a>`}
-            ${isVillage || stop.problem ? `<a href="#/${stop.id}/problems">Problems</a>` : ''}
-          </nav>
-        </header>
-        ${isVillage ? villageGroups() : `<section class="lesson-section" aria-labelledby="concepts">
-          <h2 id="concepts" tabindex="-1">Concepts</h2>
-          ${stop.concepts.map((concept) => conceptCard(stop, concept)).join('')}
-        </section>`}
-        ${problemSection(stop)}
-        ${nextLesson(stop)}
-      </div>
+      <div class="reader">${readerContent(stop, page)}</div>
     </div>
   </div>`;
 }
 
 function readRoute() {
-  const [, id, section, suffix, step] = location.hash.split('/');
+  const [, id, anchor, suffix, step] = location.hash.split('/');
   const stop = stops.find((item) => item.id === id);
+  const [foundations] = villageSections;
+  const section = stop === village && (!anchor || anchor === 'concepts') ? foundations.id : anchor;
+  const group = stop === village ? villageSections.find(({ id, concepts }) =>
+    id === section || concepts.some((concept) => concept.id === section)) : undefined;
+  const page = stop === village ? (section === 'problems' ? section : group?.id ?? foundations.id) : undefined;
   return {
     stop,
-    section: stop === village && section === 'concepts' ? 'foundations' : section,
+    section,
+    page,
+    indexSection: group && section === group.id ? group.concepts[0].id : section,
     step: suffix === 'step' && /^[1-9]\d*$/.test(step) ? Number(step) : 1,
     hasStep: suffix === 'step',
   };
@@ -288,27 +306,32 @@ function writeStep(lessonId, frame, mode) {
   selectIndex(route);
 }
 
-function selectIndex({ stop, section }) {
+function selectIndex({ stop, indexSection }) {
   app.querySelector('.course-index [aria-current="location"]')?.removeAttribute('aria-current');
   const links = [...app.querySelectorAll('.course-index a')];
-  const link = links.find((item) => item.getAttribute('href') === `#/${stop.id}/${section}`);
+  const link = links.find((item) => item.getAttribute('href') === `#/${stop.id}/${indexSection}`);
   link?.setAttribute('aria-current', 'location');
-  if (trail) trail.select(link?.hasAttribute('data-trail-stop') ? link : links.find((item) => item.hasAttribute('data-trail-stop')));
+  trail?.select(link);
 }
 
 function render(route, stepOnly = false) {
-  const { stop, section, step, hasStep } = route;
+  const { stop, section, page, step, hasStep } = route;
   const previous = displayedStop;
-  if (previous !== stop || !app.hasChildNodes()) {
-    trail?.destroy();
+  const newShell = previous !== stop || !app.hasChildNodes();
+  if (newShell || page !== renderedRoute?.page) {
     steps?.destroy();
     unmountEditors();
-    app.innerHTML = stop ? lesson(stop) : overview();
+    if (newShell) {
+      trail?.destroy();
+      revealedHints.clear();
+      app.innerHTML = stop ? lesson(stop, page) : overview();
+      trail = stop === village ? mountCourseTrail(app.querySelector('.course-index')) : undefined;
+      displayedStop = stop;
+    } else {
+      app.querySelector('.reader').innerHTML = readerContent(stop, page);
+    }
     unmountEditors = mountPythonEditors(app);
     steps = mountStepPlayers(app, writeStep);
-    trail = stop === village ? mountCourseTrail(app.querySelector('.course-index')) : undefined;
-    displayedStop = stop;
-    document.title = `${stop ? `${stop.name} · ` : ''}The Interview Grind`;
   }
 
   renderedRoute = route;
@@ -318,11 +341,15 @@ function render(route, stepOnly = false) {
     if (stepOnly) return;
     const destination = [...app.querySelectorAll('h2[id], h3[id]')].find((heading) => heading.id === section) ??
       app.querySelector('#lesson-title');
+    const pageHeading = page && document.getElementById(page);
+    document.title = [pageHeading?.textContent, stop.name, 'The Interview Grind'].filter(Boolean).join(' · ');
     destination.focus({ preventScroll: true });
     if (hasStep && steps.scrollTo(section)) return;
-    if (destination.id === 'lesson-title') window.scrollTo(0, 0);
+    if (destination.id === 'lesson-title' || destination === pageHeading) window.scrollTo(0, 0);
     else (destination.closest('.lesson-card') ?? destination).scrollIntoView({ block: 'start' });
-  } else if (previous) {
+  } else {
+    document.title = 'The Interview Grind';
+    if (!previous) return;
     const tile = document.getElementById(`tile-${previous.id}`);
     tile.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -370,7 +397,8 @@ app.addEventListener('click', (event) => {
     hiddenHint.hidden = false;
     hintButton.setAttribute('aria-expanded', 'true');
     const remaining = hints.querySelectorAll('li[hidden]').length;
-    hintButton.textContent = ['All hints revealed', 'Reveal the approach', 'Reveal the idea'][remaining];
+    revealedHints.set(hintButton.dataset.revealHint, hints.children.length - remaining);
+    hintButton.textContent = hintLabels[remaining];
     hintButton.setAttribute('aria-disabled', String(remaining === 0));
     return;
   }
@@ -392,6 +420,8 @@ app.addEventListener('click', (event) => {
 
   const link = event.target.closest('a[href^="#/"]');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const disclosure = link.closest('.course-disclosure');
+  if (displayedStop === village && phone.matches && disclosure) disclosure.open = false;
   if (link.hash === location.hash) {
     event.preventDefault();
     navigate();

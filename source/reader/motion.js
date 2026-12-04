@@ -90,6 +90,11 @@ export function mountCourseTrail(index) {
       for (const stop of stops) {
         stop.toggleAttribute('data-trail-visited', stop !== current && visited.has(stop));
       }
+      highlight.classList.toggle('is-current', Boolean(link));
+      if (!link) {
+        travel?.cancel();
+        return;
+      }
       const offset = geometry();
       const start = previous && getComputedStyle(highlight).strokeDashoffset;
       travel?.cancel();
