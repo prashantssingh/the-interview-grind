@@ -1,21 +1,19 @@
 # The Interview Grind
 
-## Active product
+## Reader scope
 
-The Interview Grind is a Python interview-prep guide. The reader in the root [src/](src/) directory covers all nine chapters and targets desktop browsers only. Expo builds the static website and single-file offline edition. [README.md](README.md) has the run and build commands. [DESIGN.md](DESIGN.md) records the active design decisions. [PLAN.md](PLAN.md) is the current work queue. Use [TASK_TEMPLATE.md](TASK_TEMPLATE.md) to define a bounded change.
+The desktop Python interview-prep reader lives in [src/](src/). Expo builds the static site and the single-file offline edition from the same source. [README.md](README.md) has the build commands, [DESIGN.md](DESIGN.md) defines the reader, and [PLAN.md](PLAN.md) tracks open work. Use [TASK_TEMPLATE.md](TASK_TEMPLATE.md) to scope changes.
 
 ## Protected inputs
 
-- [src/data/track-content.json](src/data/track-content.json) is the frozen curriculum. Preserve its lesson and problem order, IDs, wording, examples, hints, takeaways, XP values, and rank thresholds unless Prashant explicitly requests a content edit.
-- [src/web/public/fonts](src/web/public/fonts/) contains the approved Nunito Sans fonts.
-- [src/web/public/landmarks](src/web/public/landmarks/) contains the approved artwork for the overview and chapter headers.
-- [source/index.html](source/index.html) and [the-interview-grind.html](the-interview-grind.html) are frozen references to the original game-styled page. Do not edit them as part of reader work.
-- The curriculum covers nine stops in road order, 25 concept cards, 81 problem cards, and 1,460 total XP. The six rank thresholds are defined in the curriculum JSON.
+- Treat [track-content.json](src/data/track-content.json) as frozen. Preserve its order, IDs, copy, examples, hints, takeaways, and legacy scoring metadata unless Prashant requests a content edit.
+- Use the bundled [Nunito Sans fonts](src/web/public/fonts/) and approved [landmark art](src/web/public/landmarks/).
+- Treat [source/index.html](source/index.html) and [the-interview-grind.html](the-interview-grind.html) as read-only references to the original game.
 
 ## Working agreement
 
-- Work on the named task and preserve nearby behavior. Check the applicable parts of DESIGN.md before editing. If an instruction conflicts with a standing requirement, surface the concrete conflict before building.
-- For an open visual or interaction direction, make one representative change and show it before applying the pattern widely. During collected review, wait for the build signal.
-- The desktop-only scope applies to design, implementation, optimization, testing, captures, and release builds.
-- Build the static and single-file offline reader editions together. Verify the behavior affected by the task and inspect representative desktop captures when layout changes. Use a fresh skeptical review before delivery and report what it caught. Keep verification proportional to the risk and the task brief.
-- Respect the task's explicit verification budget where it does not conflict with a required check. Report any check that could not be performed.
+- Read the applicable design decisions before editing. Surface concrete conflicts with the current brief before building.
+- Change shared reader components for shared behavior. The reader uses No-Accent Minimal, one transport per walkthrough, and per-card read folds for progress. See [DESIGN.md](DESIGN.md) for the visual and interaction details.
+- For an open visual direction, show one representative change first. Wait for the build signal during collected review.
+- Keep reader design, tests, captures, and release builds desktop-only. Build both editions for reader changes. Verify the affected behavior and inspect representative desktop captures for layout changes.
+- Keep captures outside the repository. Review the result with fresh eyes, report what the review caught, and identify required checks that could not run. Respect the task's verification budget and any required checks.

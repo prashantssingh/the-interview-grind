@@ -3,25 +3,18 @@
 The nine chapters appear in study order. Each chapter introduces its ideas first, shows them in Python, and ends with problems to try. Code, inputs, outputs, and problem titles retain their original notation.
 
 ## How the reader moves
-Choose a chapter on the overview to open its introduction. The course index jumps to concepts and problems. Python Village groups its lessons under Foundations, Toolkit, and Practice, with a separate Problems page. A link at the end leads to the next chapter. The last chapter links back to the overview.
-A walkthrough starts at its first step. Use Next or Back to trace the example, Play to advance automatically, and Replay to start again. The highlighted code line, live values, and explanation follow the current step. Use the example tabs to compare implementations. Open Why for the reasoning and reveal problem nudges one at a time.
 
-## Rank thresholds
-- E — Novice at 0 XP
-- D — Apprentice at 220 XP
-- C — Adept at 500 XP
-- B — Specialist at 800 XP
-- A — Expert at 1050 XP
-- S — Interview-Ready at 1320 XP
+Choose a chapter on the overview to open its introduction. The Course index opens sections and lessons. Python Village groups its lessons under Foundations, Toolkit, and Practice, with a separate Problems page. The other chapters put concepts and problems in one stream. The link at the end leads to the next chapter or returns to the overview.
+
+Use Back, Play, and Next in the walkthrough transport. The output stays empty until the final step, and the step label and segments show progress. Static examples show their output immediately. Use the tabs to compare implementations and open Why or a problem nudge for help.
+
+Choose Mark as read to fold a passage or problem into a title bar. Select the bar or Undo to reopen it. The reader remembers folded cards and their saved demo steps across visits.
 
 ## 1. Python Village
-Level 0 · Pre-Training Dojo
+Python refresher
 Think of this whole track as a walk across a country you have not visited in a while. You studied Python once before, so you know how to read the map, but your hands have forgotten some of the roads, and the only honest way to teach them again is to walk, one stretch of country at a time, with every technique waiting for you at the exact moment a problem asks for it rather than piled up in front of you. The country rises as you cross it, from the flat, friendly ground here in the village to the Algorithmic Mountains at the far end, where the design problems live. Before you touch a single algorithm, you need your hands to remember Python, because an interview is a terrible place to be negotiating with your own syntax. So we are going to spend a little time here in the village, drilling the small moves you will repeat hundreds of times on the road ahead, until they feel less like things you know and more like things you simply do. Two of these dojos cover lists and strings, and because you have already studied both of them once, you should treat them as a speed-run: skim the notes, do the drills, and keep moving. One dojo a day is plenty here, and when the fluency test at the bottom of this stop feels easy, you will know the village has done its job.
-This is where your hands get fluent again — loops, strings, and lists moving under your fingers without thought, so that everything further up the road has solid ground to stand on.
-Python Village is yours. You came here to get the language moving under your fingers again, and you leave with loops, strings, and lists answering without hesitation — which is exactly the fluency every harder mile of this road quietly assumes you have.
 
 ### Lists, at speed
-**XP:** 0
 This first dojo is a review of slicing, copying, and the handful of list operations you will type more than any others, so work through it until your fingers know the moves without asking your brain. Writing `a[::-1]` builds a reversed copy while `a` itself stays unchanged, and `b = a[:]` makes a true shallow copy, where `b = a` would only write a second name tag for the same list. Remember that `a.sort()` sorts in place and returns `None` — never write `x = a.sort()` — while `sorted(a)` hands you a new list, and that `append` and `pop` from the end are both constant-time stack moves, where `pop(0)` costs linear time because everything behind it shifts over. Slicing itself follows one rhythm: in `s[1:4]` against the string `"python"` you get `"yth"`, because the start is included and the end is not, and `s[-3:]` gives you `"hon"`, because negative indexes count back from the end.
 Lists earn their keep in interviews as both sequences and stacks. Start by asking whether an operation changes the original list.
 
@@ -131,7 +124,6 @@ Output:
 ```
 
 ### The grid that shares its rows
-**XP:** 0
 Here is where almost everyone trips. When you build a grid by writing `grid = [[0]*3]*3`, you have not made three rows at all — you have made three references to the very same row, and the moment you set `grid[0][0] = 9`, every row changes at once and your answer quietly rots. The safe habit is to build each row separately, with `[[0]*3 for _ in range(3)]`, and it is worth burning that into your hands now, because this exact bug ambushes people later on the road when the grids get bigger.
 A grid can look right when you print it and still surprise you when you write to one cell.
 
@@ -175,7 +167,6 @@ Output:
 
 
 ### Strings, at speed
-**XP:** 0
 Strings are immutable in Python, which means you never edit one in place — you build a fresh string from the pieces — and this dojo walks you through the small toolkit that makes that feel natural. The chain `s.strip().lower().split(",")` cleans a messy string and cuts it in one breath, `"".join(reversed(s))` reverses by rebuilding, and `s.isalpha()` and `s.isdigit()` validate without any ceremony. The pair `ord('a')` and `chr(97)` translate between a character and its code, which becomes the key to every array-of-twenty-six trick further up the road. For a quick drill, take a string and reverse only its vowels — first in your head, then on paper, then in code — and if all three attempts feel comfortable, this dojo has given you what it came to give you.
 Python strings are immutable. When you clean or rearrange characters, you get a new string back.
 
@@ -275,7 +266,6 @@ python
 ```
 
 ### The quiet trap of mutable default arguments
-**XP:** 0
 Here is a quiet trap worth meeting now. When you write `def f(x, acc=[])`, Python creates that list exactly once, when the function is defined, and every call that follows shares the same list, so state leaks from one call into the next in a way that can take an hour to debug. The safe pattern is to write `acc=None` and create the list inside the function, and the same warning applies to mutable class attributes, which are shared across every instance whether you meant them to be or not. You will meet this trap again in the design problems near the summit, and it will be much kinder to you there if you have already met it here.
 A default argument can carry state from one call to the next. That is easy to miss in an interview.
 
@@ -324,7 +314,6 @@ Second call: [2]
 
 
 ### Hashing, the hardest-working idea on the road
-**XP:** 0
 Almost every Easy problem on this track is secretly a counting problem, and counting in Python means dictionaries, sets, and the two collections helpers you will use constantly, so this dojo introduces them properly. `Counter("banana")` hands you the frequency map `{'a': 3, 'n': 2, 'b': 1}` in a single call, and `most_common(2)` reads its leaders straight back off it. A `defaultdict(list)` lets you append to a key you have never seen without the KeyError dance, and a set answers `x in seen` in constant time, which will become your most-used trick of all. Here is the shape to remember, because you will see it again in the very next stop: count every character of a string with `Counter(s)`, then scan the string once more looking for the first character whose count is one, and you have found the first non-repeating character in two clean passes. That two-pass rhythm — count first, decide second — is the heartbeat of the whole hashing family.
 Use a dictionary when the answer depends on what you have seen and how often it showed up.
 
@@ -416,7 +405,6 @@ False
 7. Finish count — The last “a” raises its count to 3. The dictionary now holds the counts for all six characters.
 
 ### Comprehensions, enumerate, zip, and sorting with keys
-**XP:** 0
 These four tools are how Python solutions stay short without becoming cryptic, and interviewers quietly read them as a fluency signal, so it is worth being able to write each one without pausing. A comprehension like `[x*x for x in nums if x % 2 == 0]` builds a filtered, transformed list in one readable line; `enumerate` walks values with their positions attached, sparing you a hand-kept counter; `zip` walks two sequences in lockstep; and sorting with a key — `words.sort(key=lambda w: (-len(w), w))` — orders by several criteria at once, longest first and alphabetical within a length. When all four come out of your hands without hesitation, the village has very little left to teach you.
 These four tools keep common interview loops short and readable.
 
@@ -530,7 +518,6 @@ Output:
 ```
 
 ### A small gift Python hands you
-**XP:** 0
 Python integers never overflow, which means `2**1000` simply works, and a whole class of edge cases that Java and C++ candidates have to defend against in interviews quietly does not exist for you. It is worth mentioning out loud when it becomes relevant, and then moving on. While we are collecting small gifts, remember that `a, b = b, a` swaps two values without a temporary variable, and that `divmod(17, 5)` hands you the quotient and the remainder together, as `(3, 2)`.
 Python handles several small bookkeeping tasks for you. Use these shortcuts when they make your intent clearer.
 
@@ -584,7 +571,6 @@ Output:
 
 
 ### Side quest: the twenty-minute fluency test
-**XP:** 15
 Close the notes and write four things from memory: a frequency counter, a string reversal, a way of removing duplicates from a list while keeping the original order, and a sort that uses two keys. If all four come out clean, then you are ready to leave the village — and if one of them snags, repeat only that dojo and test yourself again, because there is no shame in a second lap around a small field.
 Close the notes and try these four tasks from memory.
 
@@ -599,7 +585,6 @@ Close the notes and try these four tasks from memory.
 If one task snags, revisit just that lesson and try it again.
 
 ### Boss check: leaving Python Village
-**XP:** 25
 Before you walk out of the village, explain three things out loud as if you were teaching them to a friend: why `b = a` is not a copy of a list, why `sort()` returns `None` instead of the sorted list, and when a set will serve you better than a list for lookups. If you can say all three without hesitating, then the gate is open and the meadows are waiting.
 Explain these three ideas aloud as if you were teaching a friend.
 
@@ -615,7 +600,7 @@ When you can explain all three comfortably, you are ready to head into the meado
 
 #### #1 Two Sum
 
-Easy · 0 XP
+Easy
 
 Given a list of integers and a target, return the positions of two different entries that add up to the target. Exactly one pair works.
 
@@ -633,7 +618,7 @@ The Hashing lesson also previews **#242 Valid Anagram**, documented below.
 ### Practice previews
 
 #### #242 Valid Anagram
-Easy · 0 XP
+Easy
 You are given two strings, and you must decide whether the second is an anagram of the first — that is, whether it uses exactly the same letters, each exactly as many times, merely in a different order. You return true if it does, and false if it does not.
 
 **Example 1**
@@ -657,7 +642,7 @@ You are starting here because comparing two frequency maps is the single most re
 [Solve on LeetCode](https://leetcode.com/problems/valid-anagram/)
 
 #### #557 Reverse Words in a String III
-Easy · 0 XP
+Easy
 You are given a sentence made of words separated by single spaces, and you must reverse the characters inside every word while leaving the words themselves in their original order and the spaces untouched.
 
 **Example 1**
@@ -681,7 +666,7 @@ This is a fluency drill disguised as a problem, and it keeps your string handlin
 [Solve on LeetCode](https://leetcode.com/problems/reverse-words-in-a-string-iii/)
 
 #### #88 Merge Sorted Array
-Easy · 0 XP
+Easy
 You are given two sorted lists of numbers, the first with enough empty slots at its end to hold the second, together with the counts of real values in each. You must merge the second list into the first so that the first list ends up fully sorted, doing the work inside the first list itself.
 
 **Example 1**
@@ -707,13 +692,10 @@ Merging in place is a rite of passage, and this problem teaches the trick of fil
 **Where to go next:** Hashing Meadows
 
 ## 2. Hashing Meadows
-Level 1 · Strings & Hashing
+Strings & Hashing
 Welcome to the friendliest country on LeetCode. Almost nothing here asks you to know an algorithm yet, because nearly every problem in the meadows is solved by counting things carefully and comparing what you counted, and that is exactly the skill your hashing dojo was preparing you for. Take your time on this stop, because this is where the ball starts rolling. When counting and comparing begin to feel automatic, you will have built the foundation that half of the rest of this road quietly stands on.
-Open country, and the hash map in your hand — counting, remembering, and grouping, the hardest-working tool on this whole road.
-Hashing Meadows are behind you, and the hash map has stopped being a tool you reach for and become a reflex you think with. Counting, grouping, and remembering are the three moves you proved out here, and there is hardly a problem further up this road that does not lean on at least one of them.
 
 ### Comparing things almost carefully enough
-**XP:** 0
 Here is where almost everyone trips. The cleanest anagram check in Python is a single line, because `Counter(a) == Counter(b)` compares two frequency maps directly, and there is no reason to hand-roll a pair of dictionaries when the standard library already did the work. Remember too that dictionary equality ignores the order in which keys were inserted, while `list(d)` preserves that order, so you should always know which of the two your problem is actually asking about. And when a problem asks you to map characters onto each other, as the isomorphic strings problem will in a moment, one map is not enough, because you need the mapping to hold in both directions or a collision will slip quietly past your tests.
 
 #### Count before you compare
@@ -787,7 +769,6 @@ True
 ```
 
 ### A tool worth knowing about before you need it
-**XP:** 0
 When a follow-up question asks you to delete or replace a whole set of characters at once, `str.translate` together with `str.maketrans` can do the whole job in a single pass at C speed. You will not need it every week, but on the day a problem asks you to strip every vowel or every punctuation mark, you will be glad it is already in your pocket.
 
 #### Remove a group of characters
@@ -829,7 +810,7 @@ When the same rule applies to every occurrence of a character, a translation tab
 ### Problems
 
 #### #242 Valid Anagram
-Easy · 10 XP
+Easy
 You are given two strings, and you must decide whether the second is an anagram of the first — that is, whether it uses exactly the same letters, each exactly as many times, merely in a different order. You return true if it does, and false if it does not.
 
 **Example 1**
@@ -855,7 +836,7 @@ You are starting here because comparing two frequency maps is the single most re
 [Solve on LeetCode](https://leetcode.com/problems/valid-anagram/)
 
 #### #205 Isomorphic Strings
-Easy · 10 XP
+Easy
 You are given two strings of the same length, and you must decide whether the characters of the first can be mapped one-to-one onto the characters of the second — every occurrence of a character replaced by the same partner character, no two characters sharing a partner, and no character mapping to itself in a way that breaks the pattern. You return true when such a mapping exists.
 
 **Example 1**
@@ -888,7 +869,7 @@ This one teaches you that a mapping has to hold in both directions before you ca
 [Solve on LeetCode](https://leetcode.com/problems/isomorphic-strings/)
 
 #### #13 Roman to Integer
-Easy · 10 XP
+Easy
 You are given a string of Roman numerals — built from I, V, X, L, C, D and M, with the usual subtractive pairs like IV and IX — and you must return the integer it represents.
 
 **Example 1**
@@ -921,7 +902,7 @@ Roman numerals show up just often enough in screening rounds that parsing them c
 [Solve on LeetCode](https://leetcode.com/problems/roman-to-integer/)
 
 #### #557 Reverse Words in a String III
-Easy · 10 XP
+Easy
 You are given a sentence made of words separated by single spaces, and you must reverse the characters inside every word while leaving the words themselves in their original order and the spaces untouched.
 
 **Example 1**
@@ -947,7 +928,7 @@ This is a fluency drill disguised as a problem, and it keeps your string handlin
 [Solve on LeetCode](https://leetcode.com/problems/reverse-words-in-a-string-iii/)
 
 #### #1160 Find Words That Can Be Formed by Characters
-Easy · 10 XP
+Easy
 You are given a string of characters you own, and a list of words. A word can be formed if every character it needs can be taken from your string, with each of your characters used at most once per word. You must return the total length of all the words that can be formed this way.
 
 **Example 1**
@@ -973,7 +954,7 @@ This problem teaches you to treat a frequency map like a budget, and that way of
 [Solve on LeetCode](https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/)
 
 #### #202 Happy Number
-Easy · 10 XP
+Easy
 You are given a positive number, and you replace it, again and again, with the sum of the squares of its digits. If that process eventually reaches one, the number is happy and you return true; if it falls into a loop that never reaches one, you return false.
 
 **Example 1**
@@ -999,7 +980,7 @@ Your first cycle detector lives here, and learning to spot a loop early is a ski
 [Solve on LeetCode](https://leetcode.com/problems/happy-number/)
 
 #### #49 Group Anagrams
-Medium · 20 XP
+Medium
 You are given a list of words, and you must gather them into groups so that every word in a group is an anagram of the others in it. You return the groups themselves, as a list of lists, and neither the order of the groups nor the order of the words inside them matters.
 
 **Example 1**
@@ -1032,7 +1013,7 @@ This is the boss of the meadows because grouping by a canonical key is an idea y
 [Solve on LeetCode](https://leetcode.com/problems/group-anagrams/)
 
 #### #151 Reverse Words in a String
-Medium · 20 XP
+Medium
 You are given a string that may carry leading, trailing and repeated spaces between its words, and you must return the words in reverse order, joined by single spaces, with no extra space anywhere.
 
 **Example 1**
@@ -1065,7 +1046,7 @@ This problem checks whether your string handling stays clean when the input is m
 [Solve on LeetCode](https://leetcode.com/problems/reverse-words-in-a-string/)
 
 #### #5 Longest Palindromic Substring
-Medium · 20 XP
+Medium
 You are given a string, and you must find the longest substring within it that reads the same forwards and backwards — the longest palindromic substring — and return that substring itself.
 
 **Example 1**
@@ -1091,7 +1072,7 @@ Palindromes are a recurring interview theme, and this is the friendliest door in
 [Solve on LeetCode](https://leetcode.com/problems/longest-palindromic-substring/)
 
 #### #166 Fraction to Recurring Decimal
-Medium · 20 XP
+Medium
 You are given a numerator and a denominator, and you must return their fraction as a string. If the decimal part repeats forever, the repeating part is written once, wrapped in parentheses, exactly where the repetition begins.
 
 **Example 1**
@@ -1124,7 +1105,7 @@ This one is pure hashing wearing a maths costume, and it shows how a map can det
 [Solve on LeetCode](https://leetcode.com/problems/fraction-to-recurring-decimal/)
 
 #### #454 4Sum II
-Medium · 20 XP
+Medium
 You are given four lists of numbers, all the same length, and you must count how many ways of picking one number from each list produce four numbers that add up to exactly zero.
 
 **Example 1**
@@ -1150,7 +1131,7 @@ This problem teaches the meet-in-the-middle instinct, which turns an impossible 
 [Solve on LeetCode](https://leetcode.com/problems/4sum-ii/)
 
 #### #3 Longest Substring Without Repeating Characters
-Medium · 20 XP
+Medium
 You are given a string, and you must find the length of the longest substring within it that contains no repeated character — a stretch where every character appears at most once.
 
 **Example 1**
@@ -1183,7 +1164,7 @@ This is the sliding-window archetype, and it has been one of the most reported p
 [Solve on LeetCode](https://leetcode.com/problems/longest-substring-without-repeating-characters/)
 
 #### #705 Design HashSet
-Easy · 10 XP
+Easy
 You are asked to design a hash set of your own — a small structure that can add a key, remove a key, and say whether a key is present — without using any built-in hash table library. Keys are numbers within a known range, and every operation should stay fast.
 
 **Example 1**
@@ -1205,13 +1186,10 @@ Building a hash set yourself, just once, is how you stop treating the built-in s
 **Where to go next:** Two Pointer Foothills
 
 ## 3. Two Pointer Foothills
-Level 2 · Arrays & Two Pointers
+Arrays & Two Pointers
 The ground lifts here, and the problems change character with it. Instead of counting things, you are now moving through arrays with intent: editing them in place, rotating them, merging them, and walking two pointers toward each other until they meet in the middle with the answer between them. This family is the single most tested one in phone screens, so it deserves your full attention. The good news is that nearly every problem on this stop is the same small idea wearing a different coat, and once your hands learn the two-pointer rhythm, you will start recognising it everywhere.
-The first real climbs, where the problems stop being about counting things and start being about moving through arrays with intent.
-The Foothills are climbed. Editing in place, rotating without spare memory, and walking two pointers toward each other until the answer stands between them — these are the moves phone screens are made of, and they are in your hands now.
 
 ### Editing the ground while you stand on it
-**XP:** 0
 Here is where almost everyone trips. If you modify a list while you are iterating over it, elements will skip past you without a sound, so iterate over a copy, walk the list backwards, or build a new list instead. When a problem asks you to rotate an array by k places, reduce k first with `k %= len(nums)`, because k is allowed to be larger than the array itself and forgetting that is a free bug. And when an interviewer says a solution must work in place, they mean it must use constant extra space, so returning a brand-new list is a silent failure even when every test case passes.
 
 #### Make room for the shifting elements
@@ -1268,7 +1246,6 @@ Output:
 Before editing an array, name which indices remain valid and whether the caller expects the original object to change.
 
 ### Side quest: Product of Array Except Self
-**XP:** 20
 When you feel ready to stretch, this Medium problem asks you to produce, for every position in an array, the product of everything except the value sitting there, and it forbids division so that you have to think in prefix and suffix products instead. It stayed an evergreen at Meta and Google through 2025 and 2026, and you can open it on LeetCode whenever you are ready: <a href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank" rel="noopener">Product of Array Except Self on LeetCode</a>.
 
 #### Meet in the middle of two running products
@@ -1316,7 +1293,7 @@ Give each running product a clear boundary. The current element belongs to neith
 ### Problems
 
 #### #88 Merge Sorted Array
-Easy · 10 XP
+Easy
 You are given two sorted lists of numbers, the first with enough empty slots at its end to hold the second, together with the counts of real values in each. You must merge the second list into the first so that the first list ends up fully sorted, doing the work inside the first list itself.
 
 **Example 1**
@@ -1342,7 +1319,7 @@ Merging in place is a rite of passage, and this problem teaches the trick of fil
 [Solve on LeetCode](https://leetcode.com/problems/merge-sorted-array/)
 
 #### #189 Rotate Array
-Easy · 10 XP
+Easy
 You are given a list of numbers and a number k, and you must rotate the list to the right by k steps, so that each element moves k places toward the end and the ones that fall off the end reappear at the front. The rotation should happen inside the list itself.
 
 **Example 1**
@@ -1368,7 +1345,7 @@ Rotation problems punish people who reach for extra memory, and this one shows h
 [Solve on LeetCode](https://leetcode.com/problems/rotate-array/)
 
 #### #169 Majority Element
-Easy · 10 XP
+Easy
 You are given a list of numbers, and one of them — the majority element — appears more than half the time. You must find and return that element, and the problem promises it always exists.
 
 **Example 1**
@@ -1394,7 +1371,7 @@ This problem hands you one of the most elegant algorithms in the whole catalogue
 [Solve on LeetCode](https://leetcode.com/problems/majority-element/)
 
 #### #448 Find All Numbers Disappeared in an Array
-Easy · 10 XP
+Easy
 You are given a list of n numbers, each between one and n inclusive, where some numbers appear twice and others never appear at all. You must return every number in that range that does not appear in the list.
 
 **Example 1**
@@ -1420,7 +1397,7 @@ This one teaches you to use the array itself as its own hash set, which is a spa
 [Solve on LeetCode](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/)
 
 #### #605 Can Place Flowers
-Easy · 10 XP
+Easy
 You are given a flowerbed, a row of plots where one means planted and zero means empty, together with a number n. Flowers cannot be planted in adjacent plots, and you must decide whether n new flowers can be planted in the bed without breaking that rule.
 
 **Example 1**
@@ -1446,7 +1423,7 @@ Greedy neighbour-checking is a small skill, but this problem isolates it so clea
 [Solve on LeetCode](https://leetcode.com/problems/can-place-flowers/)
 
 #### #665 Non-decreasing Array
-Easy · 10 XP
+Easy
 You are given a list of numbers, and you may change at most one element to any value you like. You must decide whether that single change is enough to make the whole list non-decreasing — each element no smaller than the one before it.
 
 **Example 1**
@@ -1472,7 +1449,7 @@ This problem is about judgement rather than machinery, because the hard part is 
 [Solve on LeetCode](https://leetcode.com/problems/non-decreasing-array/)
 
 #### #674 Longest Continuous Increasing Subsequence
-Easy · 10 XP
+Easy
 You are given an unsorted list of numbers, and you must find the length of the longest stretch of consecutive elements — neighbours in the list, not in value — where each element is strictly greater than the one before it.
 
 **Example 1**
@@ -1498,7 +1475,7 @@ Treat this as a warm-up lap for the longest-subsequence thinking that waits near
 [Solve on LeetCode](https://leetcode.com/problems/longest-continuous-increasing-subsequence/)
 
 #### #11 Container With Most Water
-Medium · 20 XP
+Medium
 You are given a row of vertical lines of different heights, and any two of them, together with the ground, form a container that holds water. The amount is set by the shorter of the two lines and the distance between them, and you must find the most water any pair of lines can hold.
 
 **Example 1**
@@ -1524,7 +1501,7 @@ This is the two-pointer problem interviewers reach for when they want to watch y
 [Solve on LeetCode](https://leetcode.com/problems/container-with-most-water/)
 
 #### #75 Sort Colors
-Medium · 20 XP
+Medium
 You are given a list whose values are only zero, one and two — standing for red, white and blue — and you must sort the list so that all the zeros come first, then all the ones, then all the twos, rearranging it inside itself in a single pass.
 
 **Example 1**
@@ -1550,7 +1527,7 @@ The Dutch flag partition is a classic three-way dance, and learning it here make
 [Solve on LeetCode](https://leetcode.com/problems/sort-colors/)
 
 #### #179 Largest Number
-Medium · 20 XP
+Medium
 You are given a list of non-negative integers, and you must arrange them, as strings end to end, so that the joined result forms the largest possible number. You return that arrangement as a string.
 
 **Example 1**
@@ -1576,7 +1553,7 @@ Sorting with a custom comparator is a Python skill in its own right, and this pr
 [Solve on LeetCode](https://leetcode.com/problems/largest-number/)
 
 #### #48 Rotate Image
-Medium · 20 XP
+Medium
 You are given a square grid of numbers, an image, and you must rotate it ninety degrees clockwise, turning it inside the grid itself rather than building a second grid to hold the answer.
 
 **Example 1**
@@ -1602,7 +1579,7 @@ This is where the grid lesson from Python Village collects its debt, because rot
 [Solve on LeetCode](https://leetcode.com/problems/rotate-image/)
 
 #### #15 3Sum
-Medium · 20 XP
+Medium
 You are given a list of numbers, and you must find every triplet of values at three different positions that adds up to exactly zero. The answer must not contain duplicate triplets, even when the list itself contains duplicate values.
 
 **Example 1**
@@ -1635,7 +1612,7 @@ Output: [[0,0,0]]
 [Solve on LeetCode](https://leetcode.com/problems/3sum/)
 
 #### #53 Maximum Subarray
-Medium · 20 XP
+Medium
 You are given a list of numbers, and you must find the contiguous subarray — a run of neighbouring elements, at least one long — whose elements add up to the largest possible sum, and return that sum.
 
 **Example 1**
@@ -1668,7 +1645,7 @@ This is your first dynamic program whether anyone calls it that or not, and Kada
 [Solve on LeetCode](https://leetcode.com/problems/maximum-subarray/)
 
 #### #128 Longest Consecutive Sequence
-Medium · 20 XP
+Medium
 You are given an unsorted list of numbers, and you must find the length of the longest run of numbers that follow one another consecutively — like one, two, three, four — wherever those numbers happen to sit in the list. The run's numbers do not need to be neighbours in the list, only neighbours in value, and the problem asks for a solution whose work grows in proportion to the size of the list.
 
 **Example 1**
@@ -1696,13 +1673,10 @@ This problem teaches the sequence-head trick, which is one of those ideas that f
 **Where to go next:** The Chainwood
 
 ## 4. The Chainwood
-Level 3 · Stacks & Linked Lists
+Stacks & Linked Lists
 The trees close in a little here. Stacks will teach you that any problem about matching or nesting usually collapses into a single honest pass, and linked lists will teach you something different and just as valuable, which is pointer discipline: the habit of slowing down, drawing the arrows, and never letting go of a node you still need. Nothing on this stop is truly hard once it is drawn on paper, and nearly everything on this stop is miserable when it is only held in your head. So keep a notebook beside you in the Chainwood, because drawing the chain before you rewire it is not a crutch here, it is the technique.
-Wooded hills where the path narrows — stacks that collapse matching problems into one honest pass, and linked lists that teach your hands pointer discipline.
-You walked out of the Chainwood without losing the chain once. The dummy head, the saved pointer, the tortoise and the hare — pointer discipline is a habit now, and the forest ahead will quietly depend on it.
 
 ### Letting go of the chain
-**XP:** 0
 Here is where almost everyone trips. Whenever the head of a list might itself change, give yourself a dummy head node to hold on to, because that one small habit deletes about half of the edge cases you would otherwise be juggling. Before you rewire any node's `next` pointer, save the old one somewhere safe, because losing the rest of the list that way is the most common way beginners wipe out in this forest. And when you meet Floyd's cycle trick, remember its rhythm: the slow pointer moves one step while the fast pointer moves two, and if they ever land on the same node, you have proven there is a cycle — after which resetting one pointer to the head and walking both at the same speed leads you straight to the cycle's entry.
 
 #### Save the next link before you rewire
@@ -1759,7 +1733,6 @@ Output:
 Keep a reference to every piece you still need, and compare pointer identity when the question is about the chain.
 
 ### Your list is already a stack
-**XP:** 0
 A plain Python list is a perfectly good stack, because appending and popping from the end both run in amortised constant time, so you never need to import anything for stack work. What you must not do is pop from index zero inside a loop, because that costs linear time on every single call as the whole list shifts over. When a problem truly needs a queue, reach for `collections.deque`, whose `popleft()` gives you the constant-time removal that a list cannot.
 
 #### Use the end that matches the job
@@ -1799,7 +1772,7 @@ Use a list for last-in, first-out work and a deque when you need efficient acces
 ### Problems
 
 #### #20 Valid Parentheses
-Easy · 10 XP
+Easy
 You are given a string made only of the six bracket characters — round, square and curly, opening and closing — and you must decide whether it is valid: every opening bracket closed by the same type, in the correct order, with nothing left open and nothing closed early.
 
 **Example 1**
@@ -1839,7 +1812,7 @@ This is the stack archetype, and if you learn only one stack problem by heart, i
 [Solve on LeetCode](https://leetcode.com/problems/valid-parentheses/)
 
 #### #155 Min Stack
-Easy · 10 XP
+Easy
 You are asked to design a stack that supports the usual push, pop and top operations, and one more besides: retrieving the smallest element currently in the stack — and every operation, including that retrieval, must run in constant time.
 
 **Example 1**
@@ -1859,7 +1832,7 @@ Design etiquette starts here, because this problem teaches you to carry auxiliar
 [Solve on LeetCode](https://leetcode.com/problems/min-stack/)
 
 #### #21 Merge Two Sorted Lists
-Easy · 10 XP
+Easy
 You are given the heads of two sorted linked lists, and you must splice them into one single sorted list, reusing their nodes, and return the head of the merged list.
 
 **Example 1**
@@ -1892,7 +1865,7 @@ This is the dummy head's first appearance, and the calm it brings to linked-list
 [Solve on LeetCode](https://leetcode.com/problems/merge-two-sorted-lists/)
 
 #### #141 Linked List Cycle
-Easy · 10 XP
+Easy
 You are given the head of a linked list, and you must decide whether the list contains a cycle — whether some node can be reached again by endlessly following next pointers — returning true if it does and false if the list simply ends.
 
 **Example 1**
@@ -1925,7 +1898,7 @@ Floyd's tortoise and hare is one of the great party tricks of algorithms, and th
 [Solve on LeetCode](https://leetcode.com/problems/linked-list-cycle/)
 
 #### #24 Swap Nodes in Pairs
-Medium · 20 XP
+Medium
 You are given the head of a linked list, and you must swap every two adjacent nodes — the first with the second, the third with the fourth, and so on — changing the nodes' links rather than their values, and return the new head. A final unpaired node stays where it is.
 
 **Example 1**
@@ -1958,7 +1931,7 @@ Swapping pairs is pointer judo in miniature, and it teaches your hands the rotat
 [Solve on LeetCode](https://leetcode.com/problems/swap-nodes-in-pairs/)
 
 #### #142 Linked List Cycle II
-Medium · 20 XP
+Medium
 You are given the head of a linked list that may contain a cycle, and this time detecting the cycle is not enough: you must return the exact node where the cycle begins, or report that there is no cycle at all.
 
 **Example 1**
@@ -1991,7 +1964,7 @@ This sequel asks the question everyone forgets to ask, which is not whether a cy
 [Solve on LeetCode](https://leetcode.com/problems/linked-list-cycle-ii/)
 
 #### #150 Evaluate Reverse Polish Notation
-Medium · 20 XP
+Medium
 You are given a list of tokens that form an arithmetic expression written in Reverse Polish Notation — numbers, and the operators +, −, * and /, each operator standing after the two values it works on — and you must evaluate the expression and return its result. Division rounds toward zero.
 
 **Example 1**
@@ -2024,7 +1997,7 @@ A small stack machine is hiding inside this problem, and building one teaches yo
 [Solve on LeetCode](https://leetcode.com/problems/evaluate-reverse-polish-notation/)
 
 #### #328 Odd Even Linked List
-Medium · 20 XP
+Medium
 You are given the head of a linked list, and you must reorder it so that every node originally at an odd position comes first, in order, followed by every node originally at an even position, in order — rearranging the links inside the list itself.
 
 **Example 1**
@@ -2050,7 +2023,7 @@ Growing two chains in parallel and stitching them together is a pattern that ret
 [Solve on LeetCode](https://leetcode.com/problems/odd-even-linked-list/)
 
 #### #1171 Remove Zero Sum Consecutive Nodes
-Medium · 20 XP
+Medium
 You are given the head of a linked list, and you must repeatedly remove every consecutive run of nodes whose values sum to zero, until no such run remains anywhere in the list, and return what is left.
 
 **Example 1**
@@ -2083,7 +2056,7 @@ Two topics fuse in this problem, because the prefix-sum idea from arrays turns o
 [Solve on LeetCode](https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/)
 
 #### #739 Daily Temperatures
-Medium · 20 XP
+Medium
 You are given a list of daily temperatures, and for each day you must say how many days you would have to wait until a warmer temperature arrives — or zero, if no warmer day ever comes for that day.
 
 **Example 1**
@@ -2118,13 +2091,10 @@ The monotonic stack is the pattern behind half of all stack Mediums, and this is
 **Where to go next:** The Branching Forest
 
 ## 5. The Branching Forest
-Level 4 · Trees & BST
+Trees & BST
 This is recursion country, and it frightens people far more than it should. Here is the secret that makes the whole forest manageable: every tree problem is really one question, which is what you need to ask your children before you can answer for yourself. Once you can phrase a problem that way, the code tends to write itself, and the forest turns from a maze into a place you can navigate. You will master the depth-first shapes on this stop, and breadth-first search will arrive naturally when level-order problems ask you to visit the forest one storey at a time. Take the recursion slowly at first, because the calm you build here is what the graph country ahead will quietly depend on.
-Recursion country, where every problem is one question — what do you need to ask your children before you can answer for yourself?
-The Branching Forest is mapped. Depth-first shapes, level-order walks, ancestors bubbling up from the leaves — the recursion is calm in your hands now, and the graph country ahead is built on exactly this calm.
 
 ### Trusting recursion without a floor
-**XP:** 0
 Here is where almost everyone trips. Python stops recursion at a depth of about a thousand by default, and a badly skewed tree can walk straight into that ceiling, so it is worth knowing that an iterative version with an explicit stack always exists. Whatever style you choose, write your base case first, every time, because checking `if not node` before you touch `node.left` is what keeps a null child from ending your solution and your interview at the same moment. One more warning belongs here even though its home is the next stop: the shared-row grid bug from Python Village returns when grids arrive, so keep that lesson warm.
 
 #### Give the missing child an answer
@@ -2177,7 +2147,6 @@ Output:
 Say what an empty child contributes before writing the recursive call. Keep an explicit stack handy when the tree can get deep.
 
 ### Side quest: Binary Tree Right Side View
-**XP:** 20
 This Medium problem asks you to stand at the right side of a binary tree and report what you can see, which turns out to be a level-order traversal with a small twist at the end of each level. Reports from Google and Microsoft loops mentioned it constantly through 2025, and you can open it on LeetCode here: <a href="https://leetcode.com/problems/binary-tree-right-side-view/" target="_blank" rel="noopener">Binary Tree Right Side View on LeetCode</a>.
 
 #### Finish one level before starting the next
@@ -2203,7 +2172,7 @@ Keep the boundary between depths clear. A tree’s rightmost child and the right
 ### Problems
 
 #### #226 Invert Binary Tree
-Easy · 10 XP
+Easy
 You are given the root of a binary tree, and you must invert the tree — every node's left and right children swapped, all the way down — and return the root of the inverted tree.
 
 **Example 1**
@@ -2236,7 +2205,7 @@ Inverting a tree is three lines of code, and its real purpose here is to prove t
 [Solve on LeetCode](https://leetcode.com/problems/invert-binary-tree/)
 
 #### #108 Convert Sorted Array to BST
-Easy · 10 XP
+Easy
 You are given a list of integers sorted in strictly increasing order, and you must build a height-balanced binary search tree from it — a tree where the depths of any node's two subtrees never differ by more than one — and return its root.
 
 **Example 1**
@@ -2262,7 +2231,7 @@ This problem smuggles binary search thinking into the forest, because building a
 [Solve on LeetCode](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/)
 
 #### #572 Subtree of Another Tree
-Easy · 10 XP
+Easy
 You are given the roots of two binary trees, and you must decide whether the second tree appears inside the first — whether some node of the first tree roots a subtree identical in structure and values to the whole second tree.
 
 **Example 1**
@@ -2288,7 +2257,7 @@ Subtree questions teach you to run the same check at every node without losing y
 [Solve on LeetCode](https://leetcode.com/problems/subtree-of-another-tree/)
 
 #### #617 Merge Two Binary Trees
-Easy · 10 XP
+Easy
 You are given the roots of two binary trees, and you must merge them into one: where both trees have a node at the same position, the merged node holds the sum of their values; where only one tree has a node, that whole branch is carried over as it is.
 
 **Example 1**
@@ -2314,7 +2283,7 @@ Merging two trees teaches parallel traversal, where two structures are walked in
 [Solve on LeetCode](https://leetcode.com/problems/merge-two-binary-trees/)
 
 #### #589 N-ary Tree Preorder Traversal
-Easy · 10 XP
+Easy
 You are given the root of an N-ary tree — a tree where each node can hold any number of children, kept in a list — and you must return the values of its nodes in preorder: each node visited before its children, and the children visited in their given order.
 
 **Example 1**
@@ -2340,7 +2309,7 @@ This traversal keeps your depth-first rhythm honest when a node can have many ch
 [Solve on LeetCode](https://leetcode.com/problems/n-ary-tree-preorder-traversal/)
 
 #### #669 Trim a BST
-Easy · 10 XP
+Easy
 You are given the root of a binary search tree and a range from low to high, and you must trim the tree so that every remaining value lies inside that range, keeping the tree's relative structure intact, and return the root of the trimmed tree.
 
 **Example 1**
@@ -2366,7 +2335,7 @@ This problem teaches the most valuable tree habit of all, which is letting the s
 [Solve on LeetCode](https://leetcode.com/problems/trim-a-binary-search-tree/)
 
 #### #94 Binary Tree Inorder Traversal
-Medium · 20 XP
+Medium
 You are given the root of a binary tree, and you must return the values of its nodes in inorder — for every node, its entire left subtree first, then the node itself, then its entire right subtree.
 
 **Example 1**
@@ -2399,7 +2368,7 @@ Interviewers will ask for this traversal twice, once recursively and once iterat
 [Solve on LeetCode](https://leetcode.com/problems/binary-tree-inorder-traversal/)
 
 #### #102 Binary Tree Level Order Traversal
-Medium · 20 XP
+Medium
 You are given the root of a binary tree, and you must return its level-order traversal: the values of its nodes grouped level by level, from the top of the tree downward, each level listed from left to right as its own list.
 
 **Example 1**
@@ -2432,7 +2401,7 @@ Level-order traversal is breadth-first search in its most useful form, and half 
 [Solve on LeetCode](https://leetcode.com/problems/binary-tree-level-order-traversal/)
 
 #### #106 Construct Binary Tree from Inorder and Postorder
-Medium · 20 XP
+Medium
 You are given two lists of values — the inorder traversal and the postorder traversal of the same binary tree — and you must rebuild the tree they came from and return its root.
 
 **Example 1**
@@ -2458,7 +2427,7 @@ Rebuilding a tree from its traversals sounds like a parlour trick until you real
 [Solve on LeetCode](https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/)
 
 #### #117 Populating Next Right Pointers II
-Medium · 20 XP
+Medium
 You are given a binary tree of any shape, and you must connect each node's next pointer to the node immediately on its right at the same level, or to nothing if it is the last node of its level.
 
 **Example 1**
@@ -2484,7 +2453,7 @@ Linking each level of a tree from left to right teaches you to think of levels a
 [Solve on LeetCode](https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/)
 
 #### #236 Lowest Common Ancestor of a Binary Tree
-Medium · 20 XP
+Medium
 You are given the root of a binary tree and two nodes within it, and you must find their lowest common ancestor: the deepest node in the tree that has both of them as descendants, where a node counts as a descendant of itself.
 
 **Example 1**
@@ -2510,7 +2479,7 @@ The lowest common ancestor is a favourite because its solution is a beautiful ex
 [Solve on LeetCode](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)
 
 #### #230 Kth Smallest Element in a BST
-Medium · 20 XP
+Medium
 You are given the root of a binary search tree and a number k, and you must return the kth smallest value among all the values in the tree, counting from one.
 
 **Example 1**
@@ -2538,13 +2507,10 @@ This problem rewards a single lovely observation, which is that an inorder walk 
 **Where to go next:** The Flooded Isles
 
 ## 6. The Flooded Isles
-Level 5 · Graphs & Grids
+Graphs & Grids
 Here is the idea that unlocks this whole coastline: a grid is only a graph wearing a costume. Every cell is a node, every neighbour is an edge, and the depth-first and breadth-first searches you learned in the forest work here exactly as they did among the trees, with a visited set standing guard so you never explore the same ground twice. Once that clicks, this stop opens up all at once, and islands, course schedules, minesweepers, and ocean flows all turn out to be cousins. This is also the stop where your earlier lessons come to collect their debts, because the grid traps from Python Village and the recursion habits from the forest both matter here at the same time.
-A rocky coast where a grid turns out to be a graph in costume, and the searches you learned among the trees work here exactly as they did there.
-The Flooded Isles are crossed. Islands, course schedules, minesweepers and ocean flows all turned out to be cousins, and you can see the family resemblance now — that recognition is the real prize of this coast.
 
 ### Visiting the same ground twice
-**XP:** 0
 Here is where almost everyone trips. Mark a cell as visited at the moment you push it onto your stack or queue, and not when you pop it off, because waiting until the pop lets the same cell be enqueued again and again until your solution drowns in duplicates and times out. Keep your bounds checking in one small helper built on `0 <= r < R and 0 <= c < C`, and keep a directions array of `[(1,0),(-1,0),(0,1),(0,-1)]` beside it, so that every flood fill you write on this coast has the same reliable skeleton. Finally, know that marking visited by mutating the grid itself saves memory but destroys your input, so say that trade-off out loud in the interview and be ready to offer the visited-set version, because naming the trade-off is often the point of the question.
 
 #### Mark a neighbor as soon as you schedule it
@@ -2580,7 +2546,7 @@ A visited mark means the work is already scheduled. Put the mark where the work 
 ### Problems
 
 #### #200 Number of Islands
-Medium · 20 XP
+Medium
 You are given a grid of ones and zeros, where one is land and zero is water, and you must count the islands: groups of land cells connected horizontally or vertically, with water — or the edge of the grid — on every other side.
 
 **Example 1**
@@ -2606,7 +2572,7 @@ This is the grid problem, the one every other flood fill is measured against, an
 [Solve on LeetCode](https://leetcode.com/problems/number-of-islands/)
 
 #### #207 Course Schedule
-Medium · 20 XP
+Medium
 You are given a number of courses and a list of prerequisite pairs, where each pair says one course must be completed before another. You must decide whether it is possible to finish all the courses, or whether the requirements chase each other in a circle.
 
 **Example 1**
@@ -2632,7 +2598,7 @@ Course scheduling is your graph literacy certificate, because it asks the most f
 [Solve on LeetCode](https://leetcode.com/problems/course-schedule/)
 
 #### #417 Pacific Atlantic Water Flow
-Medium · 20 XP
+Medium
 You are given a grid of heights forming an island, with the Pacific Ocean touching its top and left edges and the Atlantic touching its bottom and right edges. Water flows from a cell to any neighbouring cell of equal or lower height, and you must return every cell whose water can reach both oceans.
 
 **Example 1**
@@ -2658,7 +2624,7 @@ This problem teaches the reverse-search instinct, which is to start from where t
 [Solve on LeetCode](https://leetcode.com/problems/pacific-atlantic-water-flow/)
 
 #### #529 Minesweeper
-Medium · 20 XP
+Medium
 You are given a Minesweeper board mid-game, and the coordinates of the next click. You must reveal the board as the game would: a clicked mine ends the game, a cell beside mines shows their count, and a cell beside none opens up and spreads to its neighbours, following the game's usual rules.
 
 **Example 1**
@@ -2684,7 +2650,7 @@ Minesweeper is a discipline test, because the search itself is easy and the neig
 [Solve on LeetCode](https://leetcode.com/problems/minesweeper/)
 
 #### #208 Implement Trie (Prefix Tree)
-Medium · 20 XP
+Medium
 You are asked to design a trie — a prefix tree — a structure that can insert a word, search for a complete word, and say whether any stored word begins with a given prefix.
 
 **Example 1**
@@ -2704,7 +2670,7 @@ The trie is the data structure that ends prefix problems, and building one teach
 [Solve on LeetCode](https://leetcode.com/problems/implement-trie-prefix-tree/)
 
 #### #139 Word Break
-Medium · 20 XP
+Medium
 You are given a string and a dictionary of words, and you must decide whether the string can be cut into a sequence of one or more dictionary words, using every character exactly once and reusing dictionary words as often as you like.
 
 **Example 1**
@@ -2739,13 +2705,10 @@ Word Break pairs beautifully with the trie you just built, and it is one of the 
 **Where to go next:** Heap Highlands
 
 ## 7. Heap Highlands
-Level 6 · Heaps, Intervals & Greedy
+Heaps, Intervals & Greedy
 This is top-K country. Whenever a problem asks you for the largest few, the most frequent few, or the closest few, it is asking the same question in a different costume, and the heap is the tool that answers it without the waste of sorting everything you own. Alongside the heaps, this stop teaches you the interval sweep, which is nothing more frightening than sorting meetings by when they start and then walking through them once, merging as you go. These patterns are beloved by interviewers because they separate people who recognise shapes from people who memorise solutions. By the end of this stop, the phrase "K largest" should make your hand reach for a heap before your brain has finished reading the question.
-Top-K country, where only the top of the heap ever shows above the grass, and the interval sweep walks a day of meetings in a single pass.
-The Highlands are behind you. The phrase K largest now makes your hand reach for a heap before your brain finishes reading the question — which is precisely the reflex this stop existed to build.
 
 ### Asking Python for a max-heap it does not have
-**XP:** 0
 Here is where almost everyone trips. The `heapq` module gives you a min-heap and nothing else, so the standard way to get max-heap behaviour is to push negative values and negate them again on the way out. Tuples in a heap compare element by element, which means a pair like `(freq, word)` hands you tie-breaking almost for free — although it will crash if two first elements tie and the second elements cannot be compared, which is why experienced hands add a counter as a final tiebreaker. When you do reach for `heapq.nlargest`, it is fine to name it in an interview, but show the manual heap at least once, because the interviewer is testing whether you understand the tool and not merely whether you can import it. And for streaming problems, keep the heap trimmed to exactly size k, because then the root of the heap is your answer at every moment.
 
 #### Keep just enough values in the heap
@@ -2806,7 +2769,6 @@ draft
 Decide what the root should represent, then give every heap entry a comparison that stays clear when priorities tie.
 
 ### Side quest: Meeting Rooms II
-**XP:** 20
 This Medium problem asks how many rooms a day of meetings truly needs, and it is the interval problem that 2025 and 2026 interview reports named most often for Google and Meta onsite loops. If the interval sweep from this stop felt good in your hands, this is the quest that proves it, and you can open it on LeetCode here: <a href="https://leetcode.com/problems/meeting-rooms-ii/" target="_blank" rel="noopener">Meeting Rooms II on LeetCode</a>.
 
 #### Let one room serve back-to-back meetings
@@ -2837,7 +2799,7 @@ State whether interval endpoints overlap before you count how many rooms are occ
 ### Problems
 
 #### #703 Kth Largest Element in a Stream
-Easy · 10 XP
+Easy
 You are asked to design a structure for a stream of numbers that never stops arriving: it is built with a number k and an initial list, it accepts new values one at a time, and after every arrival it must return the kth largest value seen so far.
 
 **Example 1**
@@ -2857,7 +2819,7 @@ This streaming problem teaches the size-k heap in its purest form, because the d
 [Solve on LeetCode](https://leetcode.com/problems/kth-largest-element-in-a-stream/)
 
 #### #852 Peak Index in a Mountain Array
-Easy · 10 XP
+Easy
 You are given a list of numbers that strictly rises to a single peak and then strictly falls — a mountain — and you must return the index of that peak, the largest value in the list.
 
 **Example 1**
@@ -2890,7 +2852,7 @@ This friendly problem is a bridge to the ridge ahead, because it asks you to bin
 [Solve on LeetCode](https://leetcode.com/problems/peak-index-in-a-mountain-array/)
 
 #### #56 Merge Intervals
-Medium · 20 XP
+Medium
 You are given a collection of intervals, each a start and an end, and you must merge all the intervals that overlap, returning the smallest set of intervals that covers exactly the same ground.
 
 **Example 1**
@@ -2916,7 +2878,7 @@ Merging intervals is non-negotiable interview fare, and the sort-and-sweep rhyth
 [Solve on LeetCode](https://leetcode.com/problems/merge-intervals/)
 
 #### #215 Kth Largest Element in an Array
-Medium · 20 XP
+Medium
 You are given a list of numbers and a number k, and you must return the kth largest element in the list — the element that would sit at that position if the list were sorted from largest to smallest, counting duplicates as separate places.
 
 **Example 1**
@@ -2942,7 +2904,7 @@ This is the top-K archetype in array form, and it gives you two respectable answ
 [Solve on LeetCode](https://leetcode.com/problems/kth-largest-element-in-an-array/)
 
 #### #347 Top K Frequent Elements
-Medium · 20 XP
+Medium
 You are given a list of numbers and a number k, and you must return the k most frequent elements in the list, in any order.
 
 **Example 1**
@@ -2968,7 +2930,7 @@ This problem is asked everywhere, constantly, because it chains counting and sel
 [Solve on LeetCode](https://leetcode.com/problems/top-k-frequent-elements/)
 
 #### #658 Find K Closest Elements
-Medium · 20 XP
+Medium
 You are given a sorted list of numbers, a number k, and a target x, and you must return the k elements of the list that are closest to x, themselves in sorted order.
 
 **Example 1**
@@ -2994,7 +2956,7 @@ Finding the closest elements teaches you to binary search for the position of a 
 [Solve on LeetCode](https://leetcode.com/problems/find-k-closest-elements/)
 
 #### #763 Partition Labels
-Medium · 20 XP
+Medium
 You are given a string, and you must cut it into as many pieces as possible such that every letter appears in at most one piece — a letter that occurs anywhere in one piece may not occur in any other. You return the lengths of the pieces, in order.
 
 **Example 1**
@@ -3020,7 +2982,7 @@ This is one of the most elegant greedy problems in the catalogue, because a sing
 [Solve on LeetCode](https://leetcode.com/problems/partition-labels/)
 
 #### #767 Reorganize String
-Medium · 20 XP
+Medium
 You are given a string, and you must rearrange its characters so that no two identical characters ever stand next to each other, returning any arrangement that works — or an empty string if it cannot be done.
 
 **Example 1**
@@ -3046,7 +3008,7 @@ Reorganising a string is greedy scheduling in miniature, and it teaches the hold
 [Solve on LeetCode](https://leetcode.com/problems/reorganize-string/)
 
 #### #973 K Closest Points to Origin
-Medium · 20 XP
+Medium
 You are given a list of points on a plane and a number k, and you must return the k points closest to the origin, in any order, where distance is the ordinary straight-line distance.
 
 **Example 1**
@@ -3074,13 +3036,10 @@ This is top-K wearing geometry clothes, and recognising the costume quickly is e
 **Where to go next:** Precision Ridge
 
 ## 8. Precision Ridge
-Level 7 · Binary Search, Sliding Window & Bits
+Binary Search, Sliding Window & Bits
 The path narrows here, and the problems reward calm precision over speed. Binary search stops being a thing you improvise and becomes a template you trust, sliding windows turn quadratic substring problems into single honest passes, and bit manipulation rewards the people who stay unhurried while everyone else panics. None of these ideas is deep, but all of them are easy to fumble by one index or one update in the wrong order. That is why this stop exists as its own stretch of road: so that you can make those small mistakes here, in practice, where they are cheap, instead of in a room where they are expensive.
-A narrow ridge where the footing is exact — one binary search template you trust, windows that shrink only while they are invalid, and bits handled calmly.
-You crossed Precision Ridge without a single improvised binary search. One template, trusted every time, windows kept honest, and bits that no longer panic you — the summit is in sight from here.
 
 ### Improvising binary search
-**XP:** 0
 Here is where almost everyone trips. Choose one binary search template and never improvise another, because almost every infinite loop in this family is born when someone writes `lo = mid` without the `+1` that guarantees progress. A steady default is `lo, hi = 0, len(a)-1` with `mid = (lo+hi)//2`, always moving the bound past the middle you just examined. Remember also that the standard library has already solved the most common versions of this problem for you, because `bisect_left` and `bisect_right` answer first-position and last-position questions directly. In sliding windows, the discipline is similar: expand the right edge freely, shrink the left edge only while the window is invalid, and if you are maintaining counts in a map while you shrink, update the counts before you move the pointer, never after.
 
 #### Move the boundary past what you checked
@@ -3151,7 +3110,6 @@ bb
 Give every boundary a precise meaning. Each change should shrink the search or update the window to match its counts.
 
 ### A bit trick that feels like a magic trick
-**XP:** 0
 The expression `n & (n-1)` deletes the lowest set bit from a number, so if you count how many times you can do it before the number reaches zero, you have counted its set bits, which is the beating heart of the Counting Bits problem on this stop. And when clarity matters more than cleverness, remember that `bin(n).count("1")` exists and says exactly what it does, because in an interview a clear line you can explain beats a clever line you cannot.
 
 #### Clear the lowest one bit
@@ -3192,7 +3150,7 @@ Reach for `bit_count()` when you need a count. Keep the lowest-bit trick for alg
 ### Problems
 
 #### #204 Count Primes
-Easy · 10 XP
+Easy
 You are given a number n, and you must count how many prime numbers are strictly smaller than n.
 
 **Example 1**
@@ -3225,7 +3183,7 @@ The sieve is a small masterpiece of an idea, because it answers a question about
 [Solve on LeetCode](https://leetcode.com/problems/count-primes/)
 
 #### #371 Sum of Two Integers
-Easy · 10 XP
+Easy
 You are given two integers, and you must return their sum without using the + or − operators anywhere in your solution.
 
 **Example 1**
@@ -3251,7 +3209,7 @@ Adding without arithmetic operators sounds like a riddle, and it earns its place
 [Solve on LeetCode](https://leetcode.com/problems/sum-of-two-integers/)
 
 #### #33 Search in Rotated Sorted Array
-Medium · 20 XP
+Medium
 You are given a list of distinct numbers that was sorted and then rotated at some unknown pivot — a suffix of it moved to the front — together with a target, and you must return the target's index, or minus one if it is not there. The search must take logarithmic time.
 
 **Example 1**
@@ -3284,7 +3242,7 @@ Searching a rotated array is the binary search problem interviewers use to check
 [Solve on LeetCode](https://leetcode.com/problems/search-in-rotated-sorted-array/)
 
 #### #34 Find First and Last Position in Sorted Array
-Medium · 20 XP
+Medium
 You are given a sorted list of numbers and a target, and you must return the starting and ending positions of the target's run in the list — or minus one twice if the target is absent. The search must take logarithmic time.
 
 **Example 1**
@@ -3317,7 +3275,7 @@ This problem exists to introduce you to two standard library functions that answ
 [Solve on LeetCode](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/)
 
 #### #424 Longest Repeating Character Replacement
-Medium · 20 XP
+Medium
 You are given a string of uppercase letters and a number k, and in one move you may change any character into any other uppercase letter. You may make at most k moves, and you must find the length of the longest substring that can be made of a single repeated character this way.
 
 **Example 1**
@@ -3343,7 +3301,7 @@ This window problem teaches the validity test that most sliding-window questions
 [Solve on LeetCode](https://leetcode.com/problems/longest-repeating-character-replacement/)
 
 #### #525 Contiguous Array
-Medium · 20 XP
+Medium
 You are given a list containing only zeros and ones, and you must find the longest contiguous subarray that contains an equal number of zeros and ones, and return its length.
 
 **Example 1**
@@ -3376,7 +3334,7 @@ Turning a balance problem into a prefix-sum problem is a transformation worth le
 [Solve on LeetCode](https://leetcode.com/problems/contiguous-array/)
 
 #### #338 Counting Bits
-Medium · 20 XP
+Medium
 You are given a number n, and you must return a list of length n plus one where the entry at each index is the number of ones in that index's binary representation.
 
 **Example 1**
@@ -3402,7 +3360,7 @@ This problem rewards pattern-spotting over brute force, which makes it a good te
 [Solve on LeetCode](https://leetcode.com/problems/counting-bits/)
 
 #### #421 Maximum XOR of Two Numbers
-Medium · 20 XP
+Medium
 You are given a list of non-negative integers, and you must find the largest possible result of XOR-ing any two numbers in the list.
 
 **Example 1**
@@ -3428,7 +3386,7 @@ Building an answer one bit at a time, starting from the most significant side, i
 [Solve on LeetCode](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/)
 
 #### #981 Time Based Key-Value Store
-Medium · 20 XP
+Medium
 You are asked to design a key-value store with a sense of time: setting a key stores a value stamped with a timestamp, and getting a key at a given timestamp must return the value that was in force at that moment — the one set at the largest timestamp not later than the one requested.
 
 **Example 1**
@@ -3450,13 +3408,10 @@ This design-flavoured Medium was a favourite of recent seasons because it tests 
 **Where to go next:** Algorithmic Mountains
 
 ## 9. Algorithmic Mountains
-Level 8 · Backtracking, DP & Design
+Backtracking, DP & Design
 You have climbed a long way, and this final ascent asks you to hold three bigger ideas at once. Backtracking teaches you to generate everything, patiently, by choosing, exploring, and then un-choosing so the next path starts clean. Dynamic programming teaches you the opposite kindness, which is to remember everything, so that no subproblem is ever solved twice. And the design problems ask whether you can hold a small system in your head, whole, while someone watches you think. When this stop is behind you, the breadth phase of your preparation is over, and the honest next step is timed mock interviews rather than more lists. So take the summit slowly, enjoy the view back down the road, and then go and prove it under a clock.
-Summit country — backtracking that remembers to undo, dynamic programming that remembers everything, and design problems that ask you to hold a whole small system in your head.
-The Algorithmic Mountains are climbed, and with them the whole road. You designed a small system that stays fast under pressure and faced the steepest wall on the road and went over it — the two proofs interviewers save for candidates they are already taking seriously, and you now hold both of them.
 
 ### Forgetting to undo, and coding DP before saying it
-**XP:** 0
 Here is where almost everyone trips. Backtracking lives or dies on one rhythm — choose, explore, and then un-choose — and forgetting the undo step is the classic silent bug that corrupts every result after the first. For the same reason, always append a copy of your current path, written as `path[:]`, to your results, and never the live list itself, because the live list will keep changing underneath the answers you already stored. With dynamic programming, write the recurrence in plain words before you write any code, because if you cannot say what the best answer ending at position i means, you cannot code it yet, and interviewers can tell the difference instantly. Finally, know that the fast longest-increasing-subsequence solution uses binary search on a tails array and does not actually build the subsequence itself, because interviewers love probing exactly that distinction.
 
 #### Save a snapshot and then undo the choice
@@ -3501,7 +3456,6 @@ Output:
 Name what a partial answer represents. That makes the backtracking undo step and the dynamic-programming recurrence easier to check.
 
 ### Remember like a cache
-**XP:** 0
 A cache is a small shelf for things you have used lately, and this one holds at most three — that limit is its capacity, and it shapes everything the shelf does. When something is used, it moves to the front. Ask for something that is already on the shelf and that is a hit, quick and free; ask for something that is not there and that is a miss, and the thing has to be fetched and shelved. When a miss arrives at a full shelf, whatever has sat untouched at the back for longest — the least recently used — is evicted to make room. Nothing on the shelf is scored or ranked: recency is the whole policy. Hold that picture in mind, and the LRU Cache quest below stops being an abstract design problem and becomes a shelf you can simply watch.
 
 #### Keep the newest use at the front
@@ -3563,7 +3517,6 @@ Output:
 ```
 
 ### The final boss gauntlet: only the Hards that actually come back
-**XP:** 0
 Most Hard problems are a poor use of your time, so this gauntlet keeps only the ones that genuinely recur in top-company loops, and the boss quest at the bottom of this stop is its centrepiece. Its companions are <a href="https://leetcode.com/problems/median-of-two-sorted-arrays/" target="_blank" rel="noopener">Median of Two Sorted Arrays</a>, which is binary search in its final and most elegant form, and <a href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank" rel="noopener">Merge k Sorted Lists</a>, which fuses the Chainwood's linked lists with the Highlands' heaps in a single problem — while LRU Cache, officially a Medium, is treated as a boss on this road because it was the most reported design problem of 2025 and 2026, and it is already waiting in the quest list below. Clear the boss quest and any one of its companions, timed, while talking out loud the whole way, and this track is complete.
 
 #### Give yourself one small check before the timer starts
@@ -3587,7 +3540,7 @@ On a timed problem, say the rule in plain words and check it on a tiny input bef
 ### Problems
 
 #### #242 Valid Anagram — revisit timed
-Easy · 10 XP
+Easy
 You are given two strings, and you must decide whether the second is an anagram of the first — exactly the same letters, each exactly as many times, in a different order. This time the quest is a warm-up lap: solve it in under five minutes, out loud, the way you would in the room.
 
 **Example 1**
@@ -3613,7 +3566,7 @@ You are starting here because comparing two frequency maps is the single most re
 [Solve on LeetCode](https://leetcode.com/problems/valid-anagram/)
 
 #### #46 Permutations
-Medium · 20 XP
+Medium
 You are given a list of distinct numbers, and you must return every possible permutation of them — every ordering of the full list — in any order.
 
 **Example 1**
@@ -3646,7 +3599,7 @@ This is backtracking template number one, and every generate-everything problem 
 [Solve on LeetCode](https://leetcode.com/problems/permutations/)
 
 #### #17 Letter Combinations of a Phone Number
-Medium · 20 XP
+Medium
 You are given a string of digits from two to nine, where each digit stands for the letters printed on an old telephone keypad — two for a, b, c, and so on — and you must return every letter combination the number could represent.
 
 **Example 1**
@@ -3679,7 +3632,7 @@ This problem wraps the same backtracking rhythm in a friendlier costume, which m
 [Solve on LeetCode](https://leetcode.com/problems/letter-combinations-of-a-phone-number/)
 
 #### #22 Generate Parentheses
-Medium · 20 XP
+Medium
 You are given a number n, and you must generate every valid combination of n pairs of parentheses — every string of n opening and n closing brackets where each closing bracket properly matches an earlier opening one and nothing is left open.
 
 **Example 1**
@@ -3705,7 +3658,7 @@ Generating valid parentheses teaches pruning, which is the art of abandoning a b
 [Solve on LeetCode](https://leetcode.com/problems/generate-parentheses/)
 
 #### #300 Longest Increasing Subsequence
-Medium · 20 XP
+Medium
 You are given a list of numbers, and you must return the length of the longest strictly increasing subsequence — a selection of elements that keeps their original order, grows at every step, and need not be contiguous.
 
 **Example 1**
@@ -3738,7 +3691,7 @@ This is the dynamic programming problem that separates two levels of understandi
 [Solve on LeetCode](https://leetcode.com/problems/longest-increasing-subsequence/)
 
 #### #355 Design Twitter
-Medium · 20 XP
+Medium
 You are asked to design a simplified Twitter: users can post tweets, follow and unfollow each other, and request a news feed showing the ten most recent tweets from themselves and everyone they follow, newest first.
 
 **Example 1**
@@ -3758,7 +3711,7 @@ Design Twitter is the design etiquette final, because it asks you to keep severa
 [Solve on LeetCode](https://leetcode.com/problems/design-twitter/)
 
 #### #146 LRU Cache
-Medium · 20 XP
+Medium
 You are asked to build a small cache — a key-and-value store with a fixed capacity — that behaves like a shelf for things you have used lately. Reading a key returns its value, or minus one if the key is not there, and writing a key adds or updates it; both actions mark that key as recently used, and when a write would overflow the capacity, the least recently used key is the one thrown out. Every operation is expected to stay fast, in effectively constant time.
 
 **Example 1**
@@ -3778,7 +3731,7 @@ This is the hot boss of the whole track, because it was the most reported design
 [Solve on LeetCode](https://leetcode.com/problems/lru-cache/)
 
 #### #42 Trapping Rain Water
-Hard · 50 XP · Boss problem
+Hard · Boss problem
 You are given a row of bars of different heights, drawn as an elevation map, and you must work out how much rain water the landscape would hold after a storm. Water settles in the dips between taller bars and spills away at the open edges, and your answer is the total amount trapped across the whole row.
 
 **Example 1**

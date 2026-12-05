@@ -1,17 +1,18 @@
 # Reader verification
 
-The reader covers nine stops, 25 concepts, 81 official problems, and 1,460 available XP. Python Village also has zero-XP previews. For IDs and allocations, see the [curriculum inventory](curriculum-inventory.md).
+The course contains nine stops, 25 concepts, and 81 official problems. The [curriculum inventory](curriculum-inventory.md) records their IDs, order, and preview locations.
 
-## Build and desktop checks
+## Desktop reader changes
 
-- Export the static web reader and regenerate the self-contained HTML with `npm run build`.
-- Check chapter and card order, the indexed links, browser history, the next-chapter bridges, and the Mountains boss card in both web editions.
-- Verify walk-through playback, manual steps, keyboard navigation, replay, tab switching, Why disclosures, staged nudges, and persistent read marks. Run the offline edition with networking disabled.
-- For shared desktop layout changes, check the sidebar and heading clearance, passage and editor geometry, and caption fit at 1440 px and 1280 px. Keep any temporary captures outside the repository.
+- **No-Accent Minimal.** Both editions built. Desktop captures covered Hashing, Idioms, Lists, and Problems. Spot checks covered equal-height tabs, playback, Why, nudges, and Course index selection. The offline file loaded without networking. The review caught transient sidebar selections and a clipped heading in the original captures. The replacement captures showed settled selection and the full passage.
+- **Component scaling.** Both editions built. Native Chrome captures covered Hashing Meadows and Idioms at 100% and 125% zoom. The tiles and transport buttons measured 44 and 55 physical pixels respectively. Hashing tab switching kept equal pane heights, and playback built from empty one tile at a time. The review caught cropping in the original 125% captures. The replacement captures used Chrome’s full viewport.
+- **Transport, read folds, and section icons.** Both editions built, and the offline artifact embedded its scripts, styles, fonts, and landmark art. Hashing checks covered play, forward and back, transport arrow keys, tabs, an empty initial and reset console, and final item order. One passage and one problem folded and reopened with the 200 ms animation. Both read marks survived navigation and reload, and the folded demo restored its saved step. The static Lists passage had no transport, and Frequency maps had one. The review caught a transient sidebar selection in the Lists capture and replaced it with a settled frame. The Hashing reference image was unavailable for direct comparison. The section icon sheet and written brief guided the review.
 
-### Selected review findings
+The old palette values, folder-tab rules, duplicate walkthrough controls, dash placeholders, and reader XP and rank labels each returned zero matches in their scoped source searches. The latest desktop build is ready for visual acceptance.
 
-The visual review found four Python lines running past the editor at the desktop capture width. The examples were shortened without changing their results. The review also found two frozen example errors. #88 drops a duplicate value in its first output. #529 uses an unrevealed board as input but returns reveals that come from the official example’s already-revealed starting board. Both remain visible as stored and are recorded alongside the other discrepancies.
+## Historical problem audit
+
+The sections below record the comparison with LeetCode at the time of the audit. Two known frozen output discrepancies are #88 Merge Sorted Array missing a duplicate `2` and #529 Minesweeper showing an unrevealed input with output based on the official example’s already-revealed board.
 
 ## Python Village previews
 

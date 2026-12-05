@@ -1,35 +1,23 @@
-# Task template
+# Reader task template
 
-Read AGENTS.md, DESIGN.md, and PLAN.md. Work on PLAN ticket [number]
-in src/.
+Read [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md), and [PLAN.md](PLAN.md). Name the task or include its plan ticket when one exists. Reader source is in [src/](src/).
 
-Goal
+## Goal
+
 [One observable outcome for the learner.]
 
-Target
-[Route and component.]
+## Scope
 
-Current issue
-[What happens now, preferably with a screenshot or short recording.]
+[Routes, shared components, and nearby behavior to preserve.]
 
-Desired sequence
-1. [Initial state]
-2. [User action and transition]
-3. [Settled state]
-4. [Back, replay, or return behavior]
+## Expected behavior
 
-Preserve
-[Specific copy, layout, routes, controls, data, and nearby behavior.]
+[Initial state, user action, settled state, and what happens on return.]
 
-Scope limit
-[The representative page or component for this pass.]
-[Explicitly say whether to stop for visual acceptance or propagate
-the pattern after it passes.]
+## Acceptance
 
-Acceptance
-[Two to five checks that would convince you the experience is right.]
-[Which captures or live link you want.]
+[Two to five checks, any reference files, and the requested evidence. State whether to stop for visual acceptance.]
 
-Verification budget
-[For example: one desktop visual review, both builds, and the affected
-desktop interaction checks.]
+## Verification budget
+
+[Build both reader editions and name the affected desktop interactions or captures to check.]
