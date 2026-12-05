@@ -174,9 +174,15 @@ function mountPlayer(player, onStep) {
     if (index < 0) return null;
     const x = bounds.left - origin.left;
     const y = bounds.top - origin.top;
-    const width = parseFloat(style.gridTemplateColumns);
+    const columns = style.gridTemplateColumns.split(' ');
+    const width = parseFloat(columns[0]);
     const height = parseFloat(style.gridAutoRows);
-    return { x: x + index * (width + parseFloat(style.columnGap)), y, width, height };
+    return {
+      x: x + (index % columns.length) * (width + parseFloat(style.columnGap)),
+      y: y + Math.floor(index / columns.length) * (height + parseFloat(style.rowGap)),
+      width,
+      height,
+    };
   }
 
   function clearTransit() {

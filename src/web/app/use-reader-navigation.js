@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useWalkthroughs } from '../features/walkthrough/use-walkthroughs.js';
-import { crossfade, reduceMotion } from './motion.js';
 import { readRoute } from '../../data/route.js';
 
 const trackTitle = 'The Interview Grind';
@@ -51,40 +50,13 @@ export function useReaderNavigation(rootRef) {
 
   useEffect(() => {
     const root = rootRef.current;
-    let routeVersion = 0;
-    let routeTransition;
 
     function navigate() {
       const next = readRoute(location.hash);
-      const version = ++routeVersion;
-      routeTransition?.skipTransition();
       const previous = renderedRoute.current;
-      const sameStop = previous.stop === next.stop;
-      const withinTrace = sameStop && previous.section === next.section && (next.hasStep || previous.hasStep);
-      const update = () => {
-        // The view transition takes its new snapshot after React commits the route.
-        if (version === routeVersion) flushSync(() => setNavigation({ route: next, stepOnly: withinTrace }));
-      };
-
-      if (withinTrace || reduceMotion()) {
-        update();
-        return;
-      }
-      players.current?.pause();
-      if (!document.startViewTransition) {
-        crossfade(sameStop ? root.querySelector('.reader') ?? root : root, update);
-        return;
-      }
-
-      document.documentElement.toggleAttribute('data-reader-transition', sameStop && Boolean(next.stop));
-      const transition = document.startViewTransition(update);
-      routeTransition = transition;
-      transition.ready.catch(() => {});
-      transition.finished.then(() => {
-        if (routeTransition !== transition) return;
-        document.documentElement.removeAttribute('data-reader-transition');
-        routeTransition = undefined;
-      });
+      const withinTrace = previous.stop === next.stop && previous.section === next.section && (next.hasStep || previous.hasStep);
+      if (!withinTrace) players.current?.pause();
+      flushSync(() => setNavigation({ route: next, stepOnly: withinTrace }));
     }
 
     function onLinkClick(event) {
@@ -98,10 +70,6 @@ export function useReaderNavigation(rootRef) {
     root.addEventListener('click', onLinkClick);
     window.addEventListener('hashchange', navigate);
     return () => {
-      ++routeVersion;
-      routeTransition?.skipTransition();
-      routeTransition = undefined;
-      document.documentElement.removeAttribute('data-reader-transition');
       root.removeEventListener('click', onLinkClick);
       window.removeEventListener('hashchange', navigate);
     };

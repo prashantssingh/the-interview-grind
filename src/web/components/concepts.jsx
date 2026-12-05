@@ -44,10 +44,8 @@ function ConceptOpening({ concept, title, intro, diagram, treeExample, read }) {
   return <header className="concept-opening">
     <div className="card-head">
       <h3 id={concept.id} tabIndex={-1}>{title}</h3>
-      <div className="card-labels">
-        {read === undefined ? <span className="problem-xp">{concept.xp} XP</span> :
-          <span className="read-status" hidden={!read}><Icon svg={check} /> Read</span>}
-      </div>
+      {read === undefined ? <span className="xp-label">{concept.xp} XP</span> :
+        <span className="read-status" hidden={!read}><Icon svg={check} /> Read</span>}
     </div>
     {intro && <RichText className="concept-intro">{intro}</RichText>}
     <ConceptDiagram diagram={diagram} treeExample={treeExample} />

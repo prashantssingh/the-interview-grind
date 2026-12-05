@@ -25,26 +25,40 @@ function Nudges({ help, staged }) {
   </>;
 }
 
+function DifficultyStars({ count, id }) {
+  const gradient = `${id}-gold`;
+  return <span className="problem-stars" role="img" aria-label={`Difficulty: ${count} out of 5 stars`}>
+    {Array.from({ length: 5 }, (_, index) => <svg key={index} viewBox="0 0 17 17" aria-hidden="true">
+      {index === 0 && <defs>
+        <linearGradient id={gradient} x2="0%" y2="100%">
+          <stop className="star-highlight" offset="0%" />
+          <stop className="star-midpoint" offset="45%" />
+          <stop className="star-base" offset="100%" />
+        </linearGradient>
+      </defs>}
+      <path className={index < count ? 'star-filled' : 'star-empty'}
+        fill={index < count ? `url(#${gradient})` : undefined} strokeWidth="1.1" strokeLinejoin="round"
+        d="M8.5 1.1 10.8 5.8 16 6.55 12.25 10.2 13.13 15.36 8.5 12.93 3.87 15.36 4.75 10.2 1 6.55 6.2 5.8Z" />
+    </svg>)}
+  </span>;
+}
+
+const starCounts = { Easy: 2, Medium: 3, Hard: 4 };
+
 function ProblemCard({ problem, prefix, firstExample, official }) {
   const { num, title, slug, diff, desc, examples, help, xp, boss } = problem;
   const headingId = `${prefix}-problem-${num}`;
-  return <article className={`problem-card${boss ? ' problem-boss' : ''}`} aria-labelledby={headingId}>
-    <div className="problem-card-head">
-      <div className="problem-heading">
-        {boss && <span className="boss-medallion" aria-hidden="true">★</span>}
-        <div>
-          <p className="lesson-label">{boss ? 'Boss problem' : 'Problem'}</p>
-          <h3 id={headingId} tabIndex={-1}><span>#{num}</span> {title}</h3>
-        </div>
+  return <article className="problem-card" aria-labelledby={headingId}>
+    <header className="problem-card-head">
+      <div className="problem-tag-row">
+        <p className="lesson-label">{boss ? 'Boss problem' : 'Problem'}</p>
+        <DifficultyStars count={boss ? 5 : starCounts[diff]} id={headingId} />
       </div>
-      <div className="problem-badges">
-        <span className="difficulty">{diff}</span>{official && <span className="problem-xp">{xp} XP</span>}
+      <div className="problem-title-row">
+        <h3 id={headingId} tabIndex={-1}><span>#{num}</span> {title}</h3>
+        {official && <span className="xp-label">{xp} XP</span>}
       </div>
-    </div>
-    {boss && <div className="boss-threat">
-      <p className="lesson-label">Threat · max</p>
-      <div className="boss-meter" role="meter" aria-label="Threat" aria-valuemin={0} aria-valuemax={5} aria-valuenow={5} />
-    </div>}
+    </header>
     <RichText className="problem-statement">{desc}</RichText>
     {(firstExample ? examples.slice(0, 1) : examples).map((example, index) => <ProblemExample key={index} {...example} />)}
     <div className="problem-card-footer">

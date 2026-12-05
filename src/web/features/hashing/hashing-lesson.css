@@ -1,28 +1,28 @@
 .hashing-swiss {
   margin-block-start: 17px;
   padding: 12px 14px;
-  border: 1px solid var(--lesson-mint-line);
-  border-radius: 10px;
-  background: #f4f9f5;
+  border: var(--panel-border);
+  border-radius: var(--radius-stage);
+  background: var(--stage);
 }
 
 .hashing-swiss ul { display: flex; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .hashing-swiss li {
   padding: 3px 9px;
-  border: 1.5px solid #9ccdb4;
-  border-radius: 6px;
-  background: #f2fbf6;
-  color: var(--lesson-green);
+  border: var(--panel-border);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  color: var(--muted);
   font-size: 14px;
   font-weight: 850;
 }
 
-.hashing-swiss strong { color: var(--lesson-ink); }
+.hashing-swiss strong { color: var(--text); }
 
 .hashing-practice { margin-block-start: 26px; }
 .hashing-practice > h4 { margin-block-end: 10px; }
 .hashing-more { margin-block: 12px; }
-.hashing-more summary { width: fit-content; padding-block: 5px; color: var(--accent-strong); font-weight: 850; cursor: pointer; }
+.hashing-more summary { width: fit-content; padding-block: 5px; color: var(--text); font-weight: 850; cursor: pointer; }
 .hashing-more .concept-intro { margin-block: 10px; }
 .hashing-extra-problem { margin-block-start: 10px; padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
 .hashing-extra-problem h4 { margin-block-end: 10px; }
