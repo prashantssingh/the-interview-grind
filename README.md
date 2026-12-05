@@ -1,22 +1,25 @@
 # The Interview Grind
 
-A Python interview-prep guide organized around landmark chapters. The current reader contains Python Village and samples from Hashing Meadows and Two Pointer Foothills.
+A desktop-only Python interview-prep guide with nine landmark chapters. The Expo project lives at the repository root, with application code in [src/](src/).
 
-## Run the reader
-
-From the repository root, use Node.js 20.19+ or 22.12+.
+## Run from the repository root
 
 ```sh
-npm --prefix source/reader ci
-npm --prefix source/reader run dev
+npm ci
+npm start
 ```
 
-Vite prints the local preview URL. To build both editions, run `npm --prefix source/reader run build`. Serve `source/reader/dist/` on a static host or open [interview-grind-reader.html](interview-grind-reader.html) directly. Both editions use the same generated HTML.
+Expo starts the desktop web reader.
+
+## Build
+
+`npm run build` exports the static web edition to `dist/` and generates the self-contained [offline reader](interview-grind-reader.html).
 
 ## Repository guide
 
-- [source/reader/](source/reader/) holds the live Vite application.
-- [content/track-content.json](content/track-content.json) holds the frozen nine-stop curriculum and rank ladder.
-- [source/assets/](source/assets/) holds the original landmark cut-outs and Nunito Sans fonts.
-- [DESIGN.md](DESIGN.md) defines the reader's design and motion. [PLAN.md](PLAN.md) defines the work queue. [TASK_TEMPLATE.md](TASK_TEMPLATE.md) is the shared task brief. [AGENTS.md](AGENTS.md) identifies protected inputs and working rules.
-- **Frozen original.** [source/index.html](source/index.html) and [the-interview-grind.html](the-interview-grind.html) preserve the finished game-styled track for reference.
+- [src/index.js](src/index.js) starts Expo. [src/web/](src/web/) holds the desktop screens, navigation, and styles.
+- [src/data/](src/data/) holds the lesson content, examples, and walkthrough frames shared across editions.
+- [src/data/track-content.json](src/data/track-content.json) holds the frozen curriculum and rank ladder. [src/web/public/fonts/](src/web/public/fonts/) holds the locally bundled Nunito Sans web fonts.
+- [Reader verification](docs/verification.md) covers build checks and the problem audit. [Curriculum inventory](docs/curriculum-inventory.md) lists the frozen card IDs and XP.
+- [DESIGN.md](DESIGN.md) defines the reader design. [PLAN.md](PLAN.md) defines the work queue. [AGENTS.md](AGENTS.md) identifies protected inputs.
+- [source/index.html](source/index.html) and [the-interview-grind.html](the-interview-grind.html) preserve the original game-styled track.

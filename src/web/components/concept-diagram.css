@@ -1,0 +1,80 @@
+.concept-diagram {
+  grid-area: diagram;
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--lesson-line);
+  color: var(--muted);
+  font-size: var(--type-sm);
+}
+
+.concept-diagram-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); }
+.concept-diagram-flow code {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--mint-border);
+  border-radius: var(--radius-control);
+  background: var(--mint-tint);
+  color: var(--mint-text);
+  font-weight: 700;
+}
+.concept-diagram-flow > span { color: var(--mint-text); font-size: var(--type-lead); }
+
+.tree-traversal > figcaption {
+  margin-block-end: 8px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 850;
+}
+.tree-walks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.tree-walk { min-width: 0; --walk-ink: #41604e; --node: #e7ece4; }
+.tree-walk + .tree-walk {
+  padding-inline-start: 15px;
+  border-inline-start: 1px solid var(--line);
+  --walk-ink: #76574b;
+  --node: #efe4de;
+}
+.tree-walk h4 { color: var(--walk-ink); font-size: 14px; font-weight: 850; }
+.tree-walk h4 span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.tree-drawing { position: relative; height: clamp(113px, 10vw, 142px); margin-block: 5px 4px; }
+.tree-levels {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 32%, var(--line) 32% 33%, transparent 33% 33.33%);
+}
+.tree-edge {
+  position: absolute;
+  inset: var(--y) auto auto var(--x);
+  width: var(--w);
+  height: var(--h);
+  background: var(--accent-line);
+  clip-path: polygon(0 0, 2px 0, 100% calc(100% - 2px), 100% 100%, calc(100% - 2px) 100%, 0 2px);
+}
+.tree-edge[data-left] { transform: scaleX(-1); }
+.tree-node {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--walk-ink);
+  border-radius: 50%;
+  background: var(--node);
+  color: var(--text);
+  font: 800 13px/1 var(--code-font);
+}
+.tree-node sup {
+  position: absolute;
+  inset: -6px -7px auto auto;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 5px;
+  color: var(--surface);
+  background: var(--walk-ink);
+  font: 800 10px/1 'Nunito Sans', sans-serif;
+}
+.tree-order { color: var(--walk-ink); font: 700 12px/1.45 var(--code-font); }

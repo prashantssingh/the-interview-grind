@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "The Interview Grind",
+    "slug": "the-interview-grind",
+    "version": "1.0.0",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "platforms": [
+      "web"
+    ]
+  }
+}

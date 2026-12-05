@@ -1,7 +1,7 @@
 # Task template
 
 Read AGENTS.md, DESIGN.md, and PLAN.md. Work on PLAN ticket [number]
-in source/reader/.
+in src/.
 
 Goal
 [One observable outcome for the learner.]
@@ -31,5 +31,5 @@ Acceptance
 [Which captures or live link you want.]
 
 Verification budget
-[For example: one desktop visual review, one phone smoke check,
-build, and the affected interaction checks. Avoid repeated broad audits.]
+[For example: one desktop visual review, both builds, and the affected
+desktop interaction checks.]

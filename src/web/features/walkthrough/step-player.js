@@ -1,26 +1,42 @@
-import { reduceMotion } from './motion.js';
-import { setActivePythonLine } from './python-editor.js';
-import { walkthroughs } from './village-demos.js';
+import { motionPreference, reduceMotion } from '../../app/motion.js';
+import { walkthroughs } from '../../../data/walkthroughs/walkthroughs.js';
+import { pythonExamples } from '../../../data/python-examples.js';
 
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const arrivalMotion = { duration: 240, easing: 'ease-out' };
 const linger = 1050;
+
+function showHashingFrame(passage, frame, position, last) {
+  const complete = position === last;
+  const counts = frame.items.map(({ key, value }) => `'${key}': ${value}`).join(', ');
+  const value = `{${counts}}`;
+  const hand = passage.querySelector('#hashing-panel-hand');
+  const counterPanel = passage.querySelector('#hashing-panel-counter');
+  const pending = '- - - - - -';
+  for (const [panel, line, output] of [
+    [hand, frame.trace, value],
+    [counterPanel, complete ? 3 : position ? 1 : 0, pythonExamples['hashing-dojo'][0].output],
+  ]) {
+    panel.querySelectorAll('.lesson-code-lines li').forEach((row, index) => row.toggleAttribute('data-active-line', index === line));
+    panel.querySelector('.lesson-live samp').textContent = `counts = ${value}`;
+    panel.querySelector('.lesson-output').toggleAttribute('data-pending', !complete);
+    panel.querySelector('.lesson-output samp').textContent = complete ? output : pending;
+  }
+  hand.querySelector('.hashing-see-counter').hidden = !complete;
+}
 
 function mountPlayer(player, onStep) {
   const config = walkthroughs[player.dataset.demo];
   const card = player.closest('[data-concept-id]');
   const passage = player.closest('.concept-passage');
-  const python = passage.querySelector('[data-python-example]');
-  const output = passage.querySelector('.python-output');
+  const panels = [...passage.querySelectorAll('.lesson-code-panel')];
   const stage = player.querySelector('.demo-stage');
   const visual = player.querySelector('.demo-visual');
   const destination = player.querySelector('[data-destination]');
   const caption = player.querySelector('.demo-caption');
-  const source = player.querySelector('[data-source]');
+  const sources = [...player.querySelectorAll('[data-source]')];
   const progress = player.querySelector('[data-progress]');
   const flight = player.querySelector('.demo-flight');
   const pending = player.querySelector('.demo-pending');
-  const trace = [...player.querySelectorAll('.demo-trace li')];
   const markers = [...player.querySelectorAll('[data-step]')];
   const back = player.querySelector('[data-step-back]');
   const next = player.querySelector('[data-step-next]');
@@ -28,6 +44,9 @@ function mountPlayer(player, onStep) {
   const status = player.querySelector('[data-step-status]');
   const last = config.values.length;
   const dictionary = player.dataset.demo === 'count';
+  const sourceIndex = config.sourceIndex ?? ((index) => index);
+  const stepNumber = player.querySelector('[data-step-number]');
+  const stepName = player.querySelector('[data-step-name]');
   let position = 0;
   let goal = 0;
   let playing = false;
@@ -47,7 +66,10 @@ function mountPlayer(player, onStep) {
     const cursor = transit?.to ?? position;
     back.setAttribute('aria-disabled', String(cursor === 0));
     next.setAttribute('aria-disabled', String(cursor === last));
-    play.textContent = reduceMotion() ? 'Restart' : playing ? 'Pause' : position === last ? 'Replay' : 'Play';
+    const playLabel = reduceMotion() ? 'Restart' : playing ? 'Pause' : position === last ? 'Replay' : 'Play';
+    play.setAttribute('aria-label', playLabel);
+    stepNumber.textContent = `Step ${position + 1} of ${last + 1}`;
+    stepName.textContent = ` · ${config.labels[position]}`;
     play.setAttribute('aria-disabled', String(reduceMotion() && position === 0));
     markers.forEach((marker, index) => {
       marker.toggleAttribute('data-step-done', index < position);
@@ -107,20 +129,33 @@ function mountPlayer(player, onStep) {
       item.classList.toggle('demo-in-slice', Boolean(slice));
       if (dictionary) swapNumber(item.querySelector('.dc-val'), value, animated);
       else if (!item.textContent) item.textContent = value;
+      if (config.ordered) destination.append(item);
       existing.delete(key);
     }
     for (const item of existing.values()) item.remove();
 
     swapNumber(progress, position, animated);
-    source.textContent = config.values[position - 1] ?? '—';
-    caption.textContent = frame.caption;
-    trace.forEach((line, index) => {
-      if (index === frame.trace) line.setAttribute('aria-current', 'true');
-      else line.removeAttribute('aria-current');
+    const read = new Set(config.values.slice(0, position).map((_, index) => sourceIndex(index)));
+    sources.forEach((source, index) => {
+      source.toggleAttribute('data-read-letter', read.has(index));
+      source.toggleAttribute('data-active-letter', position > 0 && index === sourceIndex(position - 1));
     });
-    setActivePythonLine(python, frame.editorLine);
-    output.toggleAttribute('data-pending', position !== last);
-    output.querySelector('.python-values').setAttribute('aria-hidden', String(position !== last));
+    if (dictionary) {
+      caption.textContent = position ? frame.caption : 'No entries yet. The first character creates the first key.';
+      showHashingFrame(passage, frame, position, last);
+    } else {
+      caption.textContent = frame.caption;
+      panels.forEach((panel, index) => {
+        const active = frame.lines?.[index] ?? frame.line;
+        panel.querySelectorAll('.lesson-code-lines li').forEach((line, number) => {
+          line.toggleAttribute('data-active-line', active === number);
+        });
+        panel.querySelector('.lesson-live samp').textContent = frame.live;
+        const output = panel.querySelector('.lesson-output');
+        output.toggleAttribute('data-pending', position !== last);
+        output.querySelector('samp').setAttribute('aria-hidden', String(position !== last));
+      });
+    }
     status.textContent = `Step ${position + 1} of ${last + 1}. ${frame.caption}`;
     syncControls();
 
@@ -129,12 +164,6 @@ function mountPlayer(player, onStep) {
       { opacity: 0, transform: 'translateY(.3rem)' },
       { opacity: 1, transform: 'translateY(0)' },
     ], arrivalMotion));
-    feedback.push(trace[frame.trace].animate([
-      { opacity: .45 }, { opacity: 1 },
-    ], arrivalMotion));
-    if (position === last) feedback.push(output.querySelector('.python-values').animate([
-      { opacity: 0, transform: 'translateY(.25rem)' }, { opacity: 1, transform: 'translateY(0)' },
-    ], arrivalMotion));
   }
 
   function slot(frame) {
@@ -142,14 +171,12 @@ function mountPlayer(player, onStep) {
     const origin = visual.getBoundingClientRect();
     const style = getComputedStyle(destination);
     const index = frame.items.findIndex(({ key }) => key === frame.active);
+    if (index < 0) return null;
     const x = bounds.left - origin.left;
     const y = bounds.top - origin.top;
-    if (dictionary) {
-      const height = parseFloat(style.gridAutoRows);
-      return { x, y: y + index * (height + parseFloat(style.rowGap)), width: bounds.width, height };
-    }
     const width = parseFloat(style.gridTemplateColumns);
-    return { x: x + index * (width + parseFloat(style.columnGap)), y, width, height: source.offsetHeight };
+    const height = parseFloat(style.gridAutoRows);
+    return { x: x + index * (width + parseFloat(style.columnGap)), y, width, height };
   }
 
   function clearTransit() {
@@ -179,24 +206,27 @@ function mountPlayer(player, onStep) {
     const forward = to > position;
     const target = slot(config.frame(Math.max(to, position)));
     const visualBounds = visual.getBoundingClientRect();
+    const source = sources[sourceIndex(Math.max(to, position) - 1)];
     const sourceBounds = source.getBoundingClientRect();
     const startX = sourceBounds.left - visualBounds.left;
     const startY = sourceBounds.top - visualBounds.top;
-    const endX = target.x + (dictionary ? target.width - sourceBounds.width : (target.width - sourceBounds.width) / 2);
-    const endY = target.y + (target.height - sourceBounds.height) / 2;
+    const endX = target ? target.x + (target.width - sourceBounds.width) / 2 : startX;
+    const endY = target ? target.y + (target.height - sourceBounds.height) / 2 : startY;
     const sourcePoint = `translate(${startX}px, ${startY}px)`;
     const targetPoint = `translate(${endX}px, ${endY}px)`;
 
-    flight.textContent = config.values[Math.max(to, position) - 1];
+    flight.textContent = source.textContent;
     flight.hidden = false;
-    pending.style.cssText = `left:${target.x}px;top:${target.y}px;width:${target.width}px;height:${target.height}px`;
-    pending.hidden = false;
+    if (target) {
+      pending.style.cssText = `left:${target.x}px;top:${target.y}px;width:${target.width}px;height:${target.height}px`;
+      pending.hidden = false;
+    }
     const start = forward ? sourcePoint : targetPoint;
     const end = forward ? targetPoint : sourcePoint;
     const animation = flight.animate([
       { transform: start, opacity: .42 },
       { transform: start, opacity: .76, offset: .18 },
-      { transform: end, opacity: 1 },
+      { transform: end, opacity: target ? 1 : .15 },
     ], { duration: 620, easing: 'cubic-bezier(.3, .65, .25, 1)', fill: 'both' });
     transit = { animation, to, mode, paused: false, arrived: false };
     animation.onfinish = () => {
@@ -313,10 +343,12 @@ function mountPlayer(player, onStep) {
     });
   }
 
-  back.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  play.addEventListener('click', togglePlayback);
-  markers.forEach((marker, index) => marker.addEventListener('click', () => go(index)));
+  const events = new AbortController();
+  const listener = { signal: events.signal };
+  back.addEventListener('click', () => move(-1), listener);
+  next.addEventListener('click', () => move(1), listener);
+  play.addEventListener('click', togglePlayback, listener);
+  markers.forEach((marker, index) => marker.addEventListener('click', () => go(index), listener));
   const observer = new IntersectionObserver(watchVisibility, { threshold: [.5] });
   observer.observe(visual);
   document.addEventListener('visibilitychange', reconcile);
@@ -326,6 +358,7 @@ function mountPlayer(player, onStep) {
   return {
     card, visual, stage, move, restore, stop,
     destroy() {
+      events.abort();
       stop();
       feedback.forEach((animation) => animation.cancel());
       observer.disconnect();
@@ -344,7 +377,7 @@ export function mountStepPlayers(root, onStep) {
   function onKey(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
         !['ArrowLeft', 'ArrowRight'].includes(event.key) ||
-        event.target.closest?.('input, textarea, select, .cm-editor, [contenteditable]')) return;
+        event.target.closest?.('input, textarea, select, [contenteditable], .lesson-dialog')) return;
     const lesson = event.target.closest?.('[data-concept-id]')?.dataset.conceptId;
     const focused = byLesson.get(lesson);
     const visible = players.find(({ visual }) => {

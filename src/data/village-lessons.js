@@ -12,11 +12,13 @@ export const villageLessons = {
       },
       {
         title: 'Stack operations',
-        text: '<strong>Work at the end of a list when you use it as a stack.</strong> Predict what <code>pop()</code> returns after the append. Appending is amortized constant time and removing the last item is constant time. <code>pop(0)</code> shifts the remaining items and costs linear time.',
+        text: '<strong>Work at the end of a list when you use it as a stack.</strong> Predict what <code>pop()</code> returns after the append. Appending is amortized constant time and removing the last item is constant time.',
+        why: ['<code>pop(0)</code> shifts the remaining items and costs linear time.'],
       },
       {
         title: 'Slice boundaries',
-        text: 'Read <code>s[1:4]</code> as positions 1 through 3. A slice <strong>includes the start and excludes the stop</strong>. Use <code>s[-3:]</code> to take the last three characters, then check both results beside the code.',
+        traceText: 'A slice <strong>includes the start and excludes the stop</strong>.',
+        text: 'Read <code>s[1:4]</code> as positions 1 through 3. Use <code>s[-3:]</code> to take the last three characters, then check both results beside the code.',
         walkthrough: true,
       },
     ],
@@ -43,6 +45,7 @@ export const villageLessons = {
       },
       {
         title: 'Rebuild in reverse',
+        demo: 'reverse',
         text: 'Read the characters in reverse order and join them with an empty separator. Compare the two printed lines to see that <strong>the original string stays intact</strong>.',
       },
       {
@@ -61,7 +64,8 @@ export const villageLessons = {
       },
       {
         title: 'A fresh list per call',
-        text: 'Use <code>None</code> as the default and allocate a fresh list inside the function when the caller leaves it out. Check that the second result now holds one item. Apply the same care to mutable class attributes, which can be shared across instances.',
+        text: 'Use <code>None</code> as the default and allocate a fresh list inside the function when the caller leaves it out. Check that the second result now holds one item.',
+        why: ['Apply the same care to mutable class attributes, which can be shared across instances.'],
       },
     ],
   },
@@ -92,6 +96,7 @@ export const villageLessons = {
     passages: [
       {
         title: 'Filter and transform',
+        demo: 'filter',
         text: 'Read the comprehension as two decisions. Keep the even values, then square each one you keep.',
       },
       {
@@ -100,7 +105,8 @@ export const villageLessons = {
       },
       {
         title: 'Walk two sequences together',
-        text: 'Use <code>zip()</code> to pair items at the same position. Follow how each name gets its count. By default, the walk ends when the shorter sequence runs out.',
+        text: 'Use <code>zip()</code> to pair items at the same position. Follow how each name gets its count.',
+        why: ['By default, the walk ends when the shorter sequence runs out.'],
       },
       {
         title: 'Sort by two keys',
