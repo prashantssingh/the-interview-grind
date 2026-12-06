@@ -1,6 +1,6 @@
 import { LessonPassage, Why } from '../../components/lesson-passage.jsx';
 import { ProblemExample, ProblemGrid } from '../../components/problems.jsx';
-import { RichText } from '../../components/ui.jsx';
+import { RichText, SectionHeading } from '../../components/ui.jsx';
 import { anagram, countPassage, scanPassage, swissCounts, twoSum } from '../../../data/hashing-content.js';
 import './hashing-lesson.css';
 
@@ -25,7 +25,7 @@ export function HashingLesson({ copy, children }) {
       <SwissCounts />
     </LessonPassage>
     <section className="hashing-practice" aria-labelledby="hashing-problems">
-      <h4 className="lesson-label" id="hashing-problems">Problems — your turn to solve</h4>
+      <SectionHeading as="h4" className="lesson-label section-label" id="hashing-problems" section="problems">Problems — your turn to solve</SectionHeading>
       <ProblemGrid problems={[twoSum, anagram]} prefix="hashing" firstExampleFor={anagram.num} />
     </section>
     <details className="hashing-more">

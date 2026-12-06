@@ -1,11 +1,55 @@
-.passage-copy, .problem-card {
+.read-card {
+  --read-green: #557C46;
   min-width: 0;
-  padding: 18px;
   border: var(--panel-border);
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--card-shadow);
+  overflow-anchor: none;
+  transition: border-color 200ms ease, background-color 200ms ease;
 }
+.read-card[data-folded] {
+  border-color: var(--read-green);
+  border-block-start-width: 3px;
+  background: var(--stage);
+  box-shadow: 0 1px 2px rgba(20,19,17,.06);
+}
+.read-card-mark {
+  align-self: flex-start;
+  min-block-size: 2.25rem;
+  flex: none;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--label);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--type-sm);
+  font-weight: 900;
+  cursor: pointer;
+  scroll-margin-block-start: var(--space-7);
+  transition: background-color var(--hover-transition);
+}
+.read-card-mark:hover, .read-card-bar:hover { background: var(--wash); color: var(--text); }
+.read-card-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--muted);
+  text-align: start;
+  cursor: pointer;
+  scroll-margin-block-start: var(--space-7);
+}
+.read-card-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+.read-card-check { color: var(--read-green); }
+.read-card-undo { color: var(--quiet); font-size: var(--type-xs); font-weight: 800; }
+.read-card-bar:focus-visible { outline-offset: -4px; }
+
+.passage-copy { min-width: 0; }
 
 .lesson-label {
   color: var(--label);
@@ -121,7 +165,6 @@
   border-block-start: var(--panel-border);
 }
 
-.trace-transport .step-navigation, .trace-transport .step-timeline { flex-wrap: nowrap; margin: 0; }
 .trace-transport .step-navigation { gap: var(--space-2); }
 .trace-transport .button {
   display: grid;
@@ -133,42 +176,35 @@
   border-radius: .5rem;
 }
 
-.step-navigation .button > span { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; }
-.step-navigation svg { display: block; width: 100%; height: 100%; stroke-width: 2.5; }
+.step-navigation .icon, .playback-symbols { display: grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; }
+.step-navigation svg { display: block; width: 100%; height: 100%; stroke-width: 2.25; }
+.trace-transport .button[data-step-play] {
+  display: inline-flex;
+  justify-content: center;
+  gap: var(--space-1);
+  inline-size: 6rem;
+  border-radius: 999px;
+}
+.playback-symbols svg { stroke-width: 1.75; }
 .step-navigation .playback-symbols svg { display: none; }
 .step-navigation [aria-label="Play"] .lucide-play,
 .step-navigation [aria-label="Pause"] .lucide-pause,
 .step-navigation :is([aria-label="Replay"], [aria-label="Restart"]) .lucide-rotate-ccw { display: block; }
-.step-navigation :is(.lucide-play, .lucide-pause) { fill: currentColor; stroke-width: 1; }
-.trace-transport .button[data-step-play]:not([aria-disabled="true"]) { background: var(--text); color: var(--surface); }
+.step-navigation :is(.lucide-play, .lucide-pause) { fill: currentColor; stroke-width: 1.25; }
+.step-navigation .lucide-play { translate: 1px 0; }
+.trace-transport .button[data-step-play]:not([aria-disabled="true"]) { background: var(--text); border-color: var(--text); color: var(--surface); }
 .trace-transport .button[data-step-play]:not([aria-disabled="true"]):hover { background: var(--wash); color: var(--text); }
 .trace-step-label { color: var(--quiet); font-size: var(--type-sm); overflow-wrap: anywhere; }
 .trace-step-label strong { font-weight: 900; }
-.trace-transport .step-timeline { gap: .1875rem; }
-.trace-transport .step-timeline li { flex: 1; min-width: 0; }
-.trace-transport .step-timeline button {
-  display: grid;
-  place-items: center;
-  inline-size: 100%;
-  block-size: 1.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: .375rem;
-  background: none;
-  cursor: pointer;
-}
-
-.trace-transport .step-timeline button::before {
-  content: '';
-  inline-size: 100%;
+.step-segments { display: flex; align-items: center; gap: .1875rem; min-block-size: 1.5rem; }
+.step-segments span {
+  flex: 1;
   block-size: var(--space-1);
   border-radius: .1875rem;
   background: var(--wash);
   transition: background-color var(--hover-transition);
 }
-
-.step-timeline button:hover::before { background: var(--quiet); }
-.step-timeline button:is([data-step-done], [aria-current])::before { background: var(--text); }
+.step-segments [data-step-done] { background: var(--text); }
 
 .lesson-editor {
   display: flex;
@@ -275,7 +311,6 @@
 .hashing-see-counter { align-self: start; margin-block-start: var(--space-2); color: var(--editor-text); font-size: var(--type-xs); font-weight: 800; }
 .lesson-output { margin-block-start: auto; padding-block-start: var(--space-3); }
 .lesson-output pre { min-block-size: 2.5rem; margin: var(--space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.lesson-output[data-pending] pre { color: var(--editor-label); }
 
 .lesson-disclosure { position: relative; }
 .lesson-why { width: fit-content; margin-block-start: var(--space-2); }
@@ -367,8 +402,15 @@
 .lesson-dialog li::before { content: '✓'; position: absolute; inset-inline-start: 0; color: var(--text); font-weight: 900; }
 
 .problem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.problem-card { display: flex; flex-direction: column; min-height: 312px; background: var(--wash); }
-.problem-tag-row, .problem-title-row, .problem-card-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.problem-card {
+  display: flex;
+  flex-direction: column;
+  border-width: 2px;
+  background: var(--wash);
+}
+.problem-card[data-folded] { align-self: start; }
+.problem-card-content { display: flex; flex-direction: column; flex: 1; min-block-size: 308px; padding: 18px; }
+.problem-tag-row, .problem-card-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .problem-tag-row { align-items: center; margin-block-end: var(--space-1); }
 .problem-card-head h3 { font-size: 1.1875rem; font-weight: 850; line-height: 1.25; }
 .problem-card-head h3 span { color: var(--label); }
@@ -388,6 +430,7 @@
 .problem-card-footer { margin-block-start: auto; align-items: center; flex-wrap: wrap; padding-block-start: 13px; }
 .problem-card-footer a { color: var(--text); font-size: 15px; font-weight: 900; text-decoration: none; }
 .problem-card-footer .lesson-dialog { width: min(288px, 35cqw); }
+.problem-card-content > .read-card-mark { margin-block-start: var(--space-3); }
 .problem-card:has(h3[tabindex]) { scroll-margin-top: var(--space-7); }
 .problem-nudges > p + p { margin-block-start: 10px; }
 .nudge-next {
@@ -413,41 +456,33 @@
 }
 
 .reader-lesson + .reader-lesson { margin-block-start: 28px; }
-.reader-lesson .lesson-footer { margin-block-start: 12px; padding: 0; border: 0; }
 
-.concept-passage.lesson-pair {
+.lesson-pair-content {
+  display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   align-items: stretch;
   gap: 10px;
   padding: 10px;
-  border: var(--panel-border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
 }
-
-.concept-passage.lesson-pair > .passage-copy {
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.concept-passage.lesson-pair-single { grid-template-columns: 1fr; }
+.lesson-pair .passage-copy { padding: 8px; }
+.lesson-pair-single { grid-template-columns: 1fr; }
 .lesson-pair + .lesson-pair { margin-block-start: 10px; }
 .lesson-pair .passage-copy { display: flex; flex-direction: column; align-items: start; }
 .lesson-pair .passage-copy > h4:first-child { margin-block-start: 0; }
+.passage-actions { margin-block-start: auto; padding-block-start: var(--space-3); }
 .lesson-pair .passage-copy > .lesson-why .lesson-dialog { inset-block-end: calc(100% - 4px); }
 .lesson-pair .trace-stage { align-self: stretch; }
 @container trace (max-width: 26rem) {
   .trace-transport { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
-  .trace-transport .step-timeline { grid-column: 1 / -1; }
+  .trace-transport .step-segments { grid-column: 1 / -1; }
 }
 @container trace (max-width: 21rem) {
   .trace-result .demo-result { min-block-size: calc(2 * var(--demo-tile-size) + var(--space-2)); }
 }
 .lesson-pair .prerequisite { margin-block-start: 8px; }
 .practice-drill { margin-block-start: 12px; font-weight: 750; }
+.lesson-prompts { padding: 18px; }
+.lesson-prompts > .read-card-mark { margin-block-start: var(--space-3); }
 .lesson-prompts .practice-prompts { margin-block: 12px; }
 
 .lesson-pair .lesson-code-area { display: grid; }
@@ -465,17 +500,13 @@
 
 .lesson-pair .lesson-live { margin-block: var(--space-3); min-block-size: 2.25rem; white-space: pre; overflow: auto; }
 .lesson-pair .lesson-output pre { white-space: pre; overflow-x: auto; }
-.lesson-pair .lesson-output[data-pending][data-trace-output] pre { position: relative; }
-.lesson-pair .lesson-output[data-pending][data-trace-output] samp { visibility: hidden; }
-
-.lesson-pair .lesson-output[data-pending][data-trace-output] pre::before {
-  content: '- - - - - -';
-  position: absolute;
-}
 
 .reader-problems .problem-intro { margin-inline: 0; }
-.xp-label { color: var(--label); white-space: nowrap; font-size: var(--type-sm); font-weight: 850; }
 
 .lesson-section:has(.concept-opening) .reader-lesson + .reader-lesson { margin-block-start: var(--space-5); }
 .concept-opening ~ .practice-drill { margin-block-start: var(--space-4); color: var(--muted); font-weight: 400; }
 .concept-opening ~ .practice-drill strong { margin-inline-end: .25em; color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .read-card { transition: none; }
+}

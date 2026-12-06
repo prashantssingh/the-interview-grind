@@ -1,14 +1,18 @@
 .concept-diagram {
   grid-area: diagram;
   min-width: 0;
+  justify-self: start;
+  max-inline-size: 100%;
   margin: 0;
-  padding-inline-start: 16px;
-  border-inline-start: var(--panel-border);
+  padding: var(--space-3) var(--space-4);
+  border: var(--panel-border);
+  border-radius: var(--radius-stage);
+  background: var(--stage);
   color: var(--muted);
   font-size: var(--type-sm);
 }
 
-.concept-diagram-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); }
+.concept-diagram-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-end: var(--space-1); }
 .concept-diagram-flow code {
   padding: var(--space-2) var(--space-3);
   border: var(--panel-border);
@@ -19,6 +23,56 @@
 }
 .concept-diagram-flow > span { color: var(--text); font-size: var(--type-lead); }
 
+.hashing-diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.letter-counts { border-collapse: separate; border-spacing: var(--space-1); text-align: center; }
+.letter-counts caption, .letter-pairing figcaption {
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: 800;
+  text-align: start;
+}
+.letter-counts caption { margin-inline-start: var(--space-1); }
+.letter-counts th { color: var(--label); font-weight: 800; }
+.letter-counts :is(th, td) { padding: .125rem .375rem; }
+.letter-counts td {
+  min-inline-size: 1.875rem;
+  border: var(--panel-border);
+  border-radius: var(--radius-control);
+  background: var(--wash);
+  color: var(--text);
+  font: 800 var(--type-sm)/1.4 var(--code-font);
+}
+.letter-pairing { margin: 0; padding-inline-start: var(--space-4); border-inline-start: var(--panel-border); }
+.letter-mapping {
+  display: grid;
+  grid-template-columns: 1.875rem 3rem 1.875rem;
+  grid-template-rows: repeat(2, 1.75rem);
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
+  inline-size: max-content;
+  margin-block-start: var(--space-2);
+  text-align: center;
+}
+.letter-mapping code {
+  border: var(--panel-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+}
+.mapping-source { grid-column: 1; }
+.letter-mapping .mapping-target { grid-area: 1 / 3 / 3; background: var(--wash); }
+.letter-mapping svg { grid-area: 1 / 2 / 3; inline-size: 3rem; block-size: 4rem; }
+.hashing-diagrams[data-entered] :is(td, .letter-mapping path) { animation: show-count 360ms ease both; }
+.hashing-diagrams[data-entered] :is(tr:nth-child(2) td, .letter-mapping path:nth-child(2)) { animation-delay: 160ms; }
+@keyframes show-count { from { opacity: .4; translate: 0 .15rem; } }
+
+.tree-traversal { inline-size: min(100%, 39rem); }
 .tree-traversal > figcaption {
   margin-block-end: 8px;
   color: var(--text);
@@ -33,7 +87,7 @@
 }
 .tree-walk h4 { color: var(--label); font-size: 14px; font-weight: 850; }
 .tree-walk h4 span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.tree-drawing { position: relative; height: clamp(113px, 10vw, 142px); margin-block: 5px 4px; }
+.tree-drawing { position: relative; height: clamp(113px, 10vw, 142px); margin-block: var(--space-3) var(--space-2); }
 .tree-levels {
   position: absolute;
   inset: 0;
@@ -76,3 +130,16 @@
   font: 800 10px/1 'Nunito Sans', sans-serif;
 }
 .tree-order { color: var(--label); font: 700 12px/1.45 var(--code-font); }
+.tree-traversal[data-entered] .tree-node sup {
+  animation: mark-visit 350ms ease both;
+  animation-delay: calc(var(--visit) * 110ms);
+}
+@keyframes mark-visit {
+  from { opacity: .5; scale: .8; }
+  45% { scale: 1.15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hashing-diagrams[data-entered] :is(td, .letter-mapping path),
+  .tree-traversal[data-entered] .tree-node sup { animation: none; }
+}

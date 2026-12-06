@@ -1,6 +1,5 @@
 import { motionPreference, reduceMotion } from '../../app/motion.js';
 import { walkthroughs } from '../../../data/walkthroughs/walkthroughs.js';
-import { pythonExamples } from '../../../data/python-examples.js';
 
 const arrivalMotion = { duration: 240, easing: 'ease-out' };
 const linger = 1050;
@@ -11,15 +10,14 @@ function showHashingFrame(passage, frame, position, last) {
   const value = `{${counts}}`;
   const hand = passage.querySelector('#hashing-panel-hand');
   const counterPanel = passage.querySelector('#hashing-panel-counter');
-  const pending = '- - - - - -';
-  for (const [panel, line, output] of [
+  for (const [panel, line, result] of [
     [hand, frame.trace, value],
-    [counterPanel, complete ? 3 : position ? 1 : 0, pythonExamples['hashing-dojo'][0].output],
+    [counterPanel, complete ? 3 : position ? 1 : 0],
   ]) {
     panel.querySelectorAll('.lesson-code-lines li').forEach((row, index) => row.toggleAttribute('data-active-line', index === line));
     panel.querySelector('.lesson-live samp').textContent = `counts = ${value}`;
-    panel.querySelector('.lesson-output').toggleAttribute('data-pending', !complete);
-    panel.querySelector('.lesson-output samp').textContent = complete ? output : pending;
+    const output = panel.querySelector('.lesson-output');
+    output.querySelector('samp').textContent = complete ? result ?? output.dataset.traceOutput : '';
   }
   hand.querySelector('.hashing-see-counter').hidden = !complete;
 }
@@ -27,6 +25,7 @@ function showHashingFrame(passage, frame, position, last) {
 function mountPlayer(player, onStep) {
   const config = walkthroughs[player.dataset.demo];
   const card = player.closest('[data-concept-id]');
+  const readCard = player.closest('[data-read-card]');
   const passage = player.closest('.concept-passage');
   const panels = [...passage.querySelectorAll('.lesson-code-panel')];
   const stage = player.querySelector('.demo-stage');
@@ -37,13 +36,16 @@ function mountPlayer(player, onStep) {
   const progress = player.querySelector('[data-progress]');
   const flight = player.querySelector('.demo-flight');
   const pending = player.querySelector('.demo-pending');
-  const markers = [...player.querySelectorAll('[data-step]')];
+  const segments = [...player.querySelectorAll('[data-step-segment]')];
+  const transport = player.querySelector('.trace-transport');
   const back = player.querySelector('[data-step-back]');
   const next = player.querySelector('[data-step-next]');
   const play = player.querySelector('[data-step-play]');
+  const playText = play.querySelector('[data-play-label]');
   const status = player.querySelector('[data-step-status]');
   const last = config.values.length;
   const dictionary = player.dataset.demo === 'count';
+  const introductionOrder = config.ordered ? new Map([...new Set(config.values)].map((key, index) => [key, index])) : null;
   const sourceIndex = config.sourceIndex ?? ((index) => index);
   const stepNumber = player.querySelector('[data-step-number]');
   const stepName = player.querySelector('[data-step-name]');
@@ -57,6 +59,7 @@ function mountPlayer(player, onStep) {
   let feedbackPending = false;
 
   function inView() {
+    if (readCard.hasAttribute('data-folded')) return false;
     const bounds = visual.getBoundingClientRect();
     const visible = Math.min(innerHeight, bounds.bottom) - Math.max(0, bounds.top);
     return !document.hidden && bounds.height > 0 && visible >= bounds.height / 2;
@@ -68,14 +71,20 @@ function mountPlayer(player, onStep) {
     next.setAttribute('aria-disabled', String(cursor === last));
     const playLabel = reduceMotion() ? 'Restart' : playing ? 'Pause' : position === last ? 'Replay' : 'Play';
     play.setAttribute('aria-label', playLabel);
+    playText.textContent = playLabel;
     stepNumber.textContent = `Step ${position + 1} of ${last + 1}`;
     stepName.textContent = ` · ${config.labels[position]}`;
     play.setAttribute('aria-disabled', String(reduceMotion() && position === 0));
-    markers.forEach((marker, index) => {
-      marker.toggleAttribute('data-step-done', index < position);
-      if (index === position) marker.setAttribute('aria-current', 'step');
-      else marker.removeAttribute('aria-current');
-    });
+    segments.forEach((segment, index) => segment.toggleAttribute('data-step-done', index <= position));
+  }
+
+  function frameAt(step) {
+    const frame = config.frame(step);
+    if (introductionOrder) {
+      // The shelf readout follows Python's recency order. Its tiles keep their relative positions.
+      frame.items.sort((a, b) => introductionOrder.get(a.key) - introductionOrder.get(b.key));
+    }
+    return frame;
   }
 
   function swapNumber(element, number, animated) {
@@ -105,9 +114,10 @@ function mountPlayer(player, onStep) {
   function showFrame(animated = false) {
     feedback.forEach((animation) => animation.cancel());
     feedback = [];
-    const frame = config.frame(position);
+    const frame = frameAt(position);
+    player.dataset.demoFrame = String(position + 1);
     const existing = new Map([...destination.children].map((item) => [item.dataset.key, item]));
-    for (const { key, value, slice } of frame.items) {
+    for (const [index, { key, value, slice }] of frame.items.entries()) {
       let item = existing.get(key);
       if (!item) {
         item = document.createElement(dictionary ? 'div' : 'span');
@@ -123,13 +133,13 @@ function mountPlayer(player, onStep) {
           tally.append(digit);
           item.append(label, tally);
         }
-        destination.append(item);
       }
       item.classList.toggle('demo-changed', key === frame.active);
       item.classList.toggle('demo-in-slice', Boolean(slice));
       if (dictionary) swapNumber(item.querySelector('.dc-val'), value, animated);
       else if (!item.textContent) item.textContent = value;
-      if (config.ordered) destination.append(item);
+      const sibling = destination.children[index] ?? null;
+      if (item !== sibling) destination.insertBefore(item, sibling);
       existing.delete(key);
     }
     for (const item of existing.values()) item.remove();
@@ -152,8 +162,7 @@ function mountPlayer(player, onStep) {
         });
         panel.querySelector('.lesson-live samp').textContent = frame.live;
         const output = panel.querySelector('.lesson-output');
-        output.toggleAttribute('data-pending', position !== last);
-        output.querySelector('samp').setAttribute('aria-hidden', String(position !== last));
+        output.querySelector('samp').textContent = position === last ? output.dataset.traceOutput : '';
       });
     }
     status.textContent = `Step ${position + 1} of ${last + 1}. ${frame.caption}`;
@@ -210,7 +219,7 @@ function mountPlayer(player, onStep) {
 
   function travel(to, mode) {
     const forward = to > position;
-    const target = slot(config.frame(Math.max(to, position)));
+    const target = slot(frameAt(Math.max(to, position)));
     const visualBounds = visual.getBoundingClientRect();
     const source = sources[sourceIndex(Math.max(to, position) - 1)];
     const sourceBounds = source.getBoundingClientRect();
@@ -272,7 +281,7 @@ function mountPlayer(player, onStep) {
     if (!inView() && !document.hidden) visual.scrollIntoView({ block: 'center' });
   }
 
-  function restore(frame) {
+  function restore(frame = Number(readCard.dataset.readFrame)) {
     clearTimeout(timer);
     clearTransit();
     playing = false;
@@ -354,15 +363,25 @@ function mountPlayer(player, onStep) {
   back.addEventListener('click', () => move(-1), listener);
   next.addEventListener('click', () => move(1), listener);
   play.addEventListener('click', togglePlayback, listener);
-  markers.forEach((marker, index) => marker.addEventListener('click', () => go(index), listener));
+  transport.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1);
+  }, listener);
   const observer = new IntersectionObserver(watchVisibility, { threshold: [.5] });
   observer.observe(visual);
   document.addEventListener('visibilitychange', reconcile);
   motionPreference.addEventListener('change', onPreference);
-  showFrame();
+  restore();
 
   return {
-    card, visual, stage, move, restore, stop,
+    card, restore, stop,
+    scrollTo() {
+      if (readCard.hasAttribute('data-folded')) return false;
+      stage.scrollIntoView({ block: 'center' });
+      return true;
+    },
     destroy() {
       events.abort();
       stop();
@@ -380,23 +399,6 @@ export function mountStepPlayers(root, onStep) {
   const byLesson = new Map(players.map((player) => [player.card.dataset.conceptId, player]));
   const pause = () => players.forEach((player) => player.stop());
 
-  function onKey(event) {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        !['ArrowLeft', 'ArrowRight'].includes(event.key) ||
-        event.target.closest?.('input, textarea, select, [contenteditable], .lesson-dialog')) return;
-    const lesson = event.target.closest?.('[data-concept-id]')?.dataset.conceptId;
-    const focused = byLesson.get(lesson);
-    const visible = players.find(({ visual }) => {
-      const rect = visual.getBoundingClientRect();
-      return rect.top >= 0 && rect.bottom <= innerHeight;
-    });
-    const selected = lesson ? focused : visible;
-    if (!selected) return;
-    event.preventDefault();
-    selected.move(event.key === 'ArrowRight' ? 1 : -1);
-  }
-
-  window.addEventListener('keydown', onKey);
   return {
     pause,
     restore(lesson, step) {
@@ -404,12 +406,9 @@ export function mountStepPlayers(root, onStep) {
       byLesson.get(lesson)?.restore(step);
     },
     scrollTo(lesson) {
-      const player = byLesson.get(lesson);
-      if (player) player.stage.scrollIntoView({ block: 'center' });
-      return Boolean(player);
+      return byLesson.get(lesson)?.scrollTo() ?? false;
     },
     destroy() {
-      window.removeEventListener('keydown', onKey);
       players.forEach((player) => player.destroy());
     },
   };

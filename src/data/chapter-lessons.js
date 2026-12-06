@@ -7,7 +7,7 @@ const compare = (hand, python) => [
 export const chapterLessons = {
   'compare-pitfall': {
     indexTitle: 'Frequency maps',
-    diagram: ['"tap"', '↔', '"pat"', 'Same letter counts'],
+    frequencyMaps: { words: ['tap', 'pat'], caption: 'Same letter counts', sources: ['a', 'b'], target: 'x' },
     passages: [
       {
         title: 'Count before you compare',

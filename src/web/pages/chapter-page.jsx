@@ -4,13 +4,14 @@ import chevron from 'lucide-react/dist/esm/icons/chevron-right.js';
 import { ConceptCard } from '../components/concepts.jsx';
 import { CourseIndex } from '../components/course-index.jsx';
 import { LandmarkArt } from '../components/landmark-art.jsx';
+import { openingParagraphs } from '../components/opening-copy.js';
 import { ProblemSection } from '../components/problems.jsx';
 import { Icon, SectionHeading } from '../components/ui.jsx';
-import { practicePreview, stops, village, villageIntro, villageSections } from '../../data/curriculum.js';
+import { practicePreview, stops, village, villageSections } from '../../data/curriculum.js';
 
 function ChapterHeader({ stop }) {
   const isVillage = stop === village;
-  const intro = isVillage ? villageIntro : [stop.intro];
+  const intro = openingParagraphs(stop.id, stop.intro);
 
   return <header className="lesson-header">
     <div className="lesson-heading">
@@ -35,15 +36,15 @@ function ChapterBridge({ stop }) {
   </footer>;
 }
 
-const ConceptSection = memo(function ConceptSection({ stop, group, readLessons, onToggleRead }) {
+const ConceptSection = memo(function ConceptSection({ stop, group }) {
   return <section className="lesson-section" id={group && `panel-${group.id}`} aria-labelledby={group?.id ?? 'concepts'}>
     <SectionHeading id={group?.id ?? 'concepts'}>{group?.title ?? 'Concepts'}</SectionHeading>
     {(group?.concepts ?? stop.concepts).map((concept) => <ConceptCard key={concept.id} stop={stop}
-      concept={concept} optional={group?.optional} readLessons={readLessons} onToggleRead={onToggleRead} />)}
+      concept={concept} optional={group?.optional} />)}
   </section>;
 });
 
-export function ChapterPage({ route: { stop, page, indexSection }, readLessons, onToggleRead }) {
+export function ChapterPage({ route: { stop, page, indexSection }, readLessons }) {
   const isVillage = stop === village;
   const group = isVillage ? villageSections.find(({ id }) => id === page) : undefined;
   const showProblems = !isVillage || page === 'problems';
@@ -55,8 +56,7 @@ export function ChapterPage({ route: { stop, page, indexSection }, readLessons, 
       <div className="reader">
         <ChapterHeader stop={stop} />
         <div key={page ?? stop.id}>
-          {(!isVillage || group) && <ConceptSection stop={stop} group={group}
-            readLessons={readLessons} onToggleRead={onToggleRead} />}
+          {(!isVillage || group) && <ConceptSection stop={stop} group={group} />}
           {showProblems && <>
             <ProblemSection problems={isVillage ? practicePreview : stop.problems} prefix={stop.id} preview={isVillage} />
             <ChapterBridge stop={stop} />

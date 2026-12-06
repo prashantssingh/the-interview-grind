@@ -1,4 +1,3 @@
-import check from 'lucide-react/dist/esm/icons/check.js';
 import lock from 'lucide-react/dist/esm/icons/lock-keyhole.js';
 import { village, villageTitles } from '../../data/curriculum.js';
 import { getChapterPassages, getConceptContent, getVillagePassages } from '../../data/lesson-content.js';
@@ -6,6 +5,8 @@ import { villageLessons } from '../../data/village-lessons.js';
 import { HashingLesson } from '../features/hashing/hashing-lesson.jsx';
 import { ConceptDiagram } from './concept-diagram.jsx';
 import { LessonPassage } from './lesson-passage.jsx';
+import { openingParagraphs } from './opening-copy.js';
+import { ReadCard } from './read-card.jsx';
 import { Icon, RichText } from './ui.jsx';
 
 function PrerequisiteLink() {
@@ -23,13 +24,16 @@ function VillagePassages({ concept, start = 0 }) {
   </>;
 }
 
-function PracticePrompts({ copy: { intro, prompts, drill }, optional }) {
-  return <div className="passage-copy lesson-prompts">
-    {optional && <p className="optional-drill">This drill is optional.</p>}
-    <RichText>{intro}</RichText>
-    <ol className="practice-prompts">{prompts.map(({ text }) => <li key={text}><RichText>{text}</RichText></li>)}</ol>
-    {drill && <RichText className="practice-drill">{drill}</RichText>}
-  </div>;
+function PracticePrompts({ id, title, copy: { intro, prompts, drill }, optional }) {
+  return <ReadCard id={`${id}-prompts`} headingId={id} title={title} className="practice-card" bodyClassName="passage-copy lesson-prompts">
+    {(readControl) => <>
+      {optional && <p className="optional-drill">This drill is optional.</p>}
+      <RichText>{intro}</RichText>
+      <ol className="practice-prompts">{prompts.map(({ text }) => <li key={text}><RichText>{text}</RichText></li>)}</ol>
+      {drill && <RichText className="practice-drill">{drill}</RichText>}
+      {readControl}
+    </>}
+  </ReadCard>;
 }
 
 function ChapterPassages({ concept, takeaway }) {
@@ -40,33 +44,27 @@ function ChapterPassages({ concept, takeaway }) {
   </>;
 }
 
-function ConceptOpening({ concept, title, intro, diagram, treeExample, read }) {
-  return <header className="concept-opening">
+function ConceptOpening({ concept, title, intro, diagram, frequencyMaps, treeExample }) {
+  const paragraphs = openingParagraphs(concept.id, intro);
+  return <header className="concept-opening" data-grouped={paragraphs.length > 1 || undefined}>
     <div className="card-head">
       <h3 id={concept.id} tabIndex={-1}>{title}</h3>
-      {read === undefined ? <span className="xp-label">{concept.xp} XP</span> :
-        <span className="read-status" hidden={!read}><Icon svg={check} /> Read</span>}
     </div>
-    {intro && <RichText className="concept-intro">{intro}</RichText>}
-    <ConceptDiagram diagram={diagram} treeExample={treeExample} />
+    {paragraphs.length > 0 && <div className="concept-copy">
+      {paragraphs.map((paragraph) => <RichText key={paragraph} className="concept-intro">{paragraph}</RichText>)}
+    </div>}
+    <ConceptDiagram diagram={diagram} frequencyMaps={frequencyMaps} treeExample={treeExample} />
   </header>;
 }
 
-export function ConceptCard({ stop, concept, optional, readLessons, onToggleRead }) {
+export function ConceptCard({ stop, concept, optional }) {
   const isVillage = stop === village;
   const { copy, title, intro, hashing, treeExample, takeaway } = getConceptContent(stop, concept);
-  const read = isVillage ? readLessons.has(concept.id) : undefined;
-
-  return <article className="lesson-card reader-lesson" data-concept-id={concept.id} data-read={read ? '' : undefined}>
-    <ConceptOpening concept={concept} title={title} intro={intro} diagram={copy.diagram} treeExample={treeExample} read={read} />
+  return <article className="lesson-card reader-lesson" data-concept-id={concept.id}>
+    <ConceptOpening concept={concept} title={title} intro={intro} diagram={copy.diagram}
+      frequencyMaps={copy.frequencyMaps} treeExample={treeExample} />
     {!isVillage && <ChapterPassages concept={concept} takeaway={takeaway} />}
     {isVillage && (hashing ? <HashingLesson copy={copy}><VillagePassages concept={concept} start={2} /></HashingLesson> :
-      copy.prompts ? <PracticePrompts copy={copy} optional={optional} /> : <VillagePassages concept={concept} />)}
-    {isVillage && <footer className="lesson-footer">
-      <button className="button read-button" type="button" data-read-lesson={concept.id}
-        aria-label={`Mark as ${read ? 'unread' : 'read'} (${title})`} onClick={() => onToggleRead(concept.id)}>
-        Mark as {read ? 'unread' : 'read'}
-      </button>
-    </footer>}
+      copy.prompts ? <PracticePrompts id={concept.id} title={title} copy={copy} optional={optional} /> : <VillagePassages concept={concept} />)}
   </article>;
 }

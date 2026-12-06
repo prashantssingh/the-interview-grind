@@ -1,5 +1,5 @@
-import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.js';
-import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right.js';
+import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left.js';
+import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.js';
 import Pause from 'lucide-react/dist/esm/icons/pause.js';
 import Play from 'lucide-react/dist/esm/icons/play.js';
 import RotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
@@ -35,18 +35,17 @@ export function Walkthrough({ name }) {
     </div>
     <div className="trace-transport">
       <div className="step-navigation" aria-label="Walkthrough controls">
-        <button type="button" className="button" data-step-back aria-label="Back"><Icon svg={ArrowLeft} /></button>
+        <button type="button" className="button" data-step-back aria-label="Back"><Icon svg={ChevronLeft} /></button>
         <button type="button" className="button" data-step-play>
           <span className="playback-symbols" aria-hidden="true"><Play /><Pause /><RotateCcw /></span>
+          <span data-play-label />
         </button>
-        <button type="button" className="button" data-step-next aria-label="Next"><Icon svg={ArrowRight} /></button>
+        <button type="button" className="button" data-step-next aria-label="Next"><Icon svg={ChevronRight} /></button>
       </div>
       <p className="trace-step-label"><strong data-step-number /><span data-step-name /></p>
-      <ol className="step-timeline" aria-label="Walkthrough steps" role="list">
-        {demo.labels.map((label, index) => <li key={index}>
-          <button type="button" data-step={index} aria-label={`Step ${index + 1}: ${label}`} />
-        </li>)}
-      </ol>
+      <div className="step-segments" aria-hidden="true">
+        {demo.labels.map((_, index) => <span key={index} data-step-segment />)}
+      </div>
     </div>
     <p className="sr-only" data-step-status role="status" aria-atomic="true" />
   </section>;

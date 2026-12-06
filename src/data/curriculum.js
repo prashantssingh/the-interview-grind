@@ -33,4 +33,3 @@ export const villageSections = [
   { id: 'toolkit', title: 'Toolkit', concepts: village.concepts.slice(toolkitStart, practiceStart) },
   { id: 'practice', title: 'Practice', concepts: village.concepts.slice(practiceStart), optional: true },
 ];
-export const villageIntro = village.intro.split(/ (?=Before you touch a single algorithm)/);

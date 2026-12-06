@@ -17,9 +17,9 @@ function CodePanel({ example, id, tabs, selected, handoff, trace, onHandoff }) {
     </ol>
     {(trace || handoff) && <div className="lesson-live"><samp /></div>}
     {onHandoff && <a className="hashing-see-counter" href={`#${id}-panel-counter`} onClick={onHandoff} hidden>See the Python way →</a>}
-    <div className="lesson-output" data-trace-output={trace ? '' : undefined} data-pending={trace ? '' : undefined}>
+    <div className="lesson-output" data-trace-output={trace ? output : undefined}>
       <p className="lesson-label">Output</p>
-      <pre><samp aria-hidden={trace || undefined}>{output}</samp></pre>
+      <pre><samp>{!trace && output}</samp></pre>
     </div>
   </div>;
 }

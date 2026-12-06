@@ -22,7 +22,8 @@ function focusDestination(root, route, players, previous) {
   const destination = heading?.matches('h2[id], h3[id]') ? heading : root.querySelector('#lesson-title');
   const pageHeading = page && document.getElementById(page);
   document.title = [pageHeading?.textContent, stop.name, trackTitle].filter(Boolean).join(' · ');
-  destination.focus({ preventScroll: true });
+  const foldedBar = destination.closest('[data-folded]')?.querySelector('.read-card-bar');
+  (foldedBar ?? destination).focus({ preventScroll: true });
   if (hasStep && players.scrollTo(section)) return;
   if (destination.id === 'lesson-title' || destination === pageHeading) window.scrollTo(0, 0);
   else (destination.closest('.lesson-card, .problem-card') ?? destination).scrollIntoView({ block: 'start' });
@@ -44,7 +45,7 @@ export function useReaderNavigation(rootRef) {
     const previous = renderedRoute.current.stop;
     renderedRoute.current = route;
     if (fromPlayer) return;
-    players.current?.restore(route.section, route.step);
+    players.current?.restore(route.section, route.hasStep ? route.step : undefined);
     if (!stepOnly) focusDestination(rootRef.current, route, players.current, previous);
   }, [rootRef, route, players, stepOnly, fromPlayer]);
 

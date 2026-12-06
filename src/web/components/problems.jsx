@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Disclosure } from './disclosure.jsx';
+import { ReadCard } from './read-card.jsx';
 import { RichText, SectionHeading } from './ui.jsx';
 
 export function ProblemExample({ input, output }) {
@@ -46,28 +47,28 @@ function DifficultyStars({ count, id }) {
 const starCounts = { Easy: 2, Medium: 3, Hard: 4 };
 
 function ProblemCard({ problem, prefix, firstExample, official }) {
-  const { num, title, slug, diff, desc, examples, help, xp, boss } = problem;
+  const { num, title, slug, diff, desc, examples, help, boss } = problem;
   const headingId = `${prefix}-problem-${num}`;
-  return <article className="problem-card" aria-labelledby={headingId}>
-    <header className="problem-card-head">
-      <div className="problem-tag-row">
-        <p className="lesson-label">{boss ? 'Boss problem' : 'Problem'}</p>
-        <DifficultyStars count={boss ? 5 : starCounts[diff]} id={headingId} />
-      </div>
-      <div className="problem-title-row">
+  return <ReadCard as="article" className="problem-card" bodyClassName="problem-card-content" id={headingId} title={`#${num} ${title}`}>
+    {(readControl) => <>
+      <header className="problem-card-head">
+        <div className="problem-tag-row">
+          <p className="lesson-label">{boss ? 'Boss problem' : 'Problem'}</p>
+          <DifficultyStars count={boss ? 5 : starCounts[diff]} id={headingId} />
+        </div>
         <h3 id={headingId} tabIndex={-1}><span>#{num}</span> {title}</h3>
-        {official && <span className="xp-label">{xp} XP</span>}
+      </header>
+      <RichText className="problem-statement">{desc}</RichText>
+      {(firstExample ? examples.slice(0, 1) : examples).map((example, index) => <ProblemExample key={index} {...example} />)}
+      <div className="problem-card-footer">
+        <a href={`https://leetcode.com/problems/${slug}/`}>Solve on LeetCode <span aria-hidden="true">↗</span></a>
+        <Disclosure id={`${prefix}-nudge-${num}`} label="Stuck? Reveal a nudge" title="A nudge">
+          <Nudges help={help} staged={official} />
+        </Disclosure>
       </div>
-    </header>
-    <RichText className="problem-statement">{desc}</RichText>
-    {(firstExample ? examples.slice(0, 1) : examples).map((example, index) => <ProblemExample key={index} {...example} />)}
-    <div className="problem-card-footer">
-      <a href={`https://leetcode.com/problems/${slug}/`}>Solve on LeetCode <span aria-hidden="true">↗</span></a>
-      <Disclosure id={`${prefix}-nudge-${num}`} label="Stuck? Reveal a nudge" title="A nudge">
-        <Nudges help={help} staged={official} />
-      </Disclosure>
-    </div>
-  </article>;
+      {readControl}
+    </>}
+  </ReadCard>;
 }
 
 export function ProblemGrid({ problems, prefix, official = false, firstExampleFor }) {

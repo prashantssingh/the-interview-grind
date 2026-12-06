@@ -31,17 +31,16 @@ export function CourseIndex({ stop, current, readLessons }) {
   return <aside className="course-shell">
     <nav className="course-index" aria-label="Course index">
       <h2><Icon svg={book} /> Course index</h2>
-      <ol aria-label="Current stop" role="list">
-        <li>
-          <a className="index-stop" href={`#/${stop.id}`} aria-current="page">{stop.name}</a>
-          <ChapterLinks stop={stop} current={current} readLessons={readLessons} />
-        </li>
-      </ol>
-      <hr className="index-divider" />
-      <ol aria-label="Other stops" role="list">
-        {stops.filter((item) => item !== stop).map((item) => <li key={item.id}>
-          <a className="index-stop" href={`#/${item.id}`}>{item.name}</a>
-        </li>)}
+      <ol className="index-stops" aria-label="Landmarks" role="list">
+        {stops.map((item) => {
+          const open = item === stop;
+          return <li className="index-landmark" data-open={open || undefined} key={item.id}>
+            <a className="index-stop" href={`#/${item.id}`} aria-current={open ? 'page' : undefined}>{item.name}</a>
+            <div className="index-reveal" inert={!open}>
+              <ChapterLinks stop={item} current={open ? current : undefined} readLessons={readLessons} />
+            </div>
+          </li>;
+        })}
       </ol>
     </nav>
   </aside>;
