@@ -17,6 +17,19 @@ The [chapter topic groups](../src/data/chapter-topics.js) define the reading ord
 | Algorithmic Mountains | `#/mountains` | 5 | 8 |
 | **Total** | | **41** | **81** |
 
+## Ultimate quests
+
+| Quest | Route | Problems |
+| --- | --- | ---: |
+| Blind 75 | `#/blind-75` | 75 |
+| NeetCode 150 | `#/neetcode-150` | 150 |
+
+The [quest catalog](../src/data/quest-catalog.json) follows [NeetCode’s list flags and topic order](https://github.com/neetcode-gh/leetcode/blob/main/.problemSiteData.json). Blind 75 uses the same catalog filtered to its 75 entries. Quest cards reuse available course prompts, examples, and nudges. New entries have short original prompts, [sample cases](../src/data/problem-examples.json), and a link to the full problem. The seven LeetCode Premium entries also link to their NeetCode practice versions.
+
+Supplemental examples use the first public LeetCode case where available. Five locked LeetCode statements use the equivalent public NeetCode sample. Encode and Decode Strings uses a round-trip case that includes an empty string and a delimiter. Walls and Gates uses a smaller room layout. The [problem diagrams](../src/data/problem-diagrams.json) render their example data with local markup for both editions. [Meeting Rooms](https://neetcode.io/problems/meeting-schedule/question) · [Meeting Rooms II](https://neetcode.io/problems/meeting-schedule-ii/question) · [Graph Valid Tree](https://neetcode.io/problems/valid-tree/question) · [Connected Components](https://neetcode.io/problems/count-connected-components/question) · [Alien Dictionary](https://neetcode.io/problems/foreign-dictionary/question)
+
+The [shared star ratings](../src/data/problem-ratings.json) cover 187 distinct LeetCode problems, including course previews. The baseline uses LeetCode’s difficulty labels and its acceptance snapshot from December 6, 2026. The two- and four-star adjustments weigh acceptance against the required technique, constraints, and implementation edge cases. Public discussions helped check borderline cases, including duplicate handling in 3Sum, zero handling in Decode Ways, and constant-time recency updates in LRU Cache. Where available, contest ratings provide another check. The per-problem notes summarize the reason for each adjustment. [3Sum discussion](https://www.reddit.com/r/leetcode/comments/1b18hcx) · [Decode Ways discussion](https://www.reddit.com/r/leetcode/comments/15a4ze5/my_first_attempt_at_medium_dp_problem_decode_ways/) · [LRU Cache discussion](https://www.reddit.com/r/leetcode/comments/1kbgkpr) · [Contest ratings](https://github.com/zerotrac/leetcode_problem_rating)
+
 ## Walkthroughs
 
 Append `/step/1` to a lesson route to open its walkthrough at the first step.
@@ -32,25 +45,19 @@ Append `/step/1` to a lesson route to open its walkthrough at the first step.
 | Graph queue | `#/isles/graph-neighbors` |
 | Cache shelf | `#/mountains/cache` |
 
-## Part 5 coverage
+## Supplemental Python lessons
 
-| Topic | Existing reader lesson | Addition |
-| --- | --- | --- |
-| Small classes | Chainwood used a node class in an example | Instance state, initialization, and methods in Python Village |
-| Arrays | Foothills already walks indices backward. Village Strings uses `reversed()`. | Write index, `accumulate`, and infinity in Foothills. Fixed letter counts with `ord()` in Hashing Meadows. |
-| Two pointers | Village Idioms and Shortcuts cover unpacking and swapping | Skip equal neighbors inside a sorted range in Foothills |
-| Windows | Precision Ridge maintains counts in a plain dictionary | `defaultdict(int)` and a monotonic deque in Precision Ridge |
-| Stack | Chainwood uses a list as a stack | Monotonic stack of indices in Chainwood |
-| Bits | Precision Ridge counts and clears set bits | Operators, XOR cancellation, lowest set bit, bit length, and 32-bit masks in Precision Ridge |
-| Binary search | Precision Ridge explains both insertion boundaries | `insort` and keyed lookup and insertion in Precision Ridge |
-| Linked lists | Chainwood constructs a node with a next link | Short-circuit guard for advancing two links in Chainwood |
-| Heaps | Highlands covers push, pop, negation, tuple priorities, and `nlargest` | Bulk heap construction, `nsmallest`, keyed `min` and `max`, and the Python 3.14 max-heap note in Highlands |
-| Trees | The Branching Forest compares visit orders and uses an explicit stack | Hand-built tree nodes, a live queue, and a recursion-limit example in the Forest |
-| Graphs | Village Hashing introduces `defaultdict(list)`. Chainwood demonstrates `popleft()`. | Build neighbor lists and trace a shared neighbor through the queue in the Flooded Isles |
-| Backtracking | Mountains already uses append, snapshot, and pop | Small checks with permutations and combinations in the Mountains |
-| Dynamic programming | Mountains fills a bottom-up table. Village Grids covers independent rows. | Memoized recursion and hashable arguments in the Mountains |
-| Intervals | Highlands covers endpoint overlap. Village Idioms covers key functions. | Sorting intervals by an endpoint and scheduling with a heap in Highlands |
-| Design | The cache shelf uses `OrderedDict.move_to_end` and evicts from the back | Guaranteed dictionary insertion order and front eviction with `popitem(last=False)` in Hashing Meadows |
+| Landmark | Lessons and techniques |
+| --- | --- |
+| Python Village | Small classes, initialization, methods, and instance state |
+| Hashing Meadows | Fixed letter counts with `ord()`, dictionary order, and front eviction with `OrderedDict.popitem(last=False)` |
+| Two Pointer Foothills | In-place write indices, `accumulate`, infinity, and skipping equal neighbors within a sorted range |
+| The Chainwood | The guard for advancing two links and a monotonic stack of indices |
+| The Branching Forest | Hand-built tree nodes, the live traversal queue, and recursion limits |
+| The Flooded Isles | Neighbor lists with `defaultdict(list)` and a queue that schedules shared neighbors once |
+| Heap Highlands | `heapify`, `nsmallest`, keyed `min` and `max`, and interval scheduling with a heap |
+| Precision Ridge | Keyed `bisect` and `insort`, window counts and monotonic deques, and bit operations and masks |
+| Algorithmic Mountains | Small checks with permutations and combinations, bottom-up tables, memoization, and hashable arguments |
 
 ## Village previews
 

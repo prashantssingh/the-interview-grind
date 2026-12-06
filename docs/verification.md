@@ -1,13 +1,13 @@
 # Reader verification
 
-## Desktop baseline
+## Desktop checks
 
-Both builds passed Chrome checks across all nine landmarks and six walkthroughs. The offline edition loaded with networking disabled.
+The static and single-file offline builds passed Chrome checks at 1440 and 1100 px. The offline edition loaded with networking disabled.
 
-- **Navigation.** The Course index expanded in place in curriculum order. Deep links, Back and Forward, and keyboard stepping worked.
-- **Walkthroughs.** Playback, off-screen pause, reduced-motion stepping, and final output passed. The Counter output and cache tile and output order were checked.
-- **Read progress.** Passage, practice, and problem cards folded and reopened. Read marks and a saved walkthrough step survived navigation and reload.
-- **Design review.** All 25 concept openings and captures at 1440 and 1100 px were inspected. Follow-up checks confirmed a single selected lesson, two prose columns at the narrower width, and compact diagrams in Hashing Meadows.
+- **Navigation.** Verified landmark and topic grouping, quest order, deep links, and Back and Forward. The active quest’s topic list closed on navigation, outside click, or Escape.
+- **Walkthroughs.** Checked the output of all eight walkthroughs during the curriculum pass. Verified keyboard and reduced-motion stepping, playback, and off-screen pause and resume in the affected walkthroughs.
+- **Read progress.** Passage, practice, and problem cards folded and reopened. Read marks and saved walkthrough steps survived navigation and reload. The regrouped sliding-window and bottom-up cards kept their saved read marks.
+- **Problem cards.** Checked the shared ratings, examples, and solve links across the quest lists and course cards. Verified example coverage for all 225 quest entries, 81 course cards, and five Village previews. Representative diagram popups stayed within the viewport and returned focus on Escape.
 
 ## Known curriculum discrepancies
 

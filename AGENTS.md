@@ -2,13 +2,23 @@
 
 ## Current reader
 
-The desktop Python interview-prep reader covers nine landmarks, 41 lessons, and eight walkthroughs. The Course index expands the active landmark in place and keeps curriculum order. Walkthroughs share a single transport per passage. Progress is saved by card, with a read fold, Undo, and restoration of the saved walkthrough step.
+The desktop Python interview-prep reader has nine landmarks, 41 lessons, 81 course problem cards, eight walkthroughs, and two ultimate quests, Blind 75 and NeetCode 150.
 
-The Expo project is at the repository root. Reuse its running npm development server when available. `npm run build` generates the static site and the single-file offline reader from [src/](src/). See [README.md](README.md) for commands, [DESIGN.md](DESIGN.md) for reader behavior, and [PLAN.md](PLAN.md) for open work.
+The Expo project is at the repository root. Reuse its running npm development server when available. `npm run build` generates the static site and the single-file offline reader from [src/](src/).
+
+## Design decisions
+
+- Use the same topic groups in the reader and Course index. Start each chapter with a short introduction, a **Things to know** list, landmark art, and a divider before the lessons.
+- Keep Blind 75 above NeetCode 150 in the separate Ultimate quests panel. Show the active quest’s topics under its link. Close them on navigation, a click outside the entry, Escape, or the topic toggle.
+- Keep one difficulty rating per LeetCode problem number across all appearances. Every problem has an input/output example. Quest examples open on demand, and diagram popups work in both editions.
+- Give each walkthrough one transport. Preserve keyboard stepping, reduced motion, saved card IDs, read folds, Undo, and saved walkthrough steps when reorganizing content.
+
+See [DESIGN.md](DESIGN.md) for layout and interaction details, [the curriculum inventory](docs/curriculum-inventory.md) for routes and data sources, [README.md](README.md) for commands, and [PLAN.md](PLAN.md) for open work.
 
 ## Protected inputs
 
 - Treat [track-content.json](src/data/track-content.json) as frozen. Preserve its order, IDs, copy, examples, hints, takeaways, and legacy scoring metadata unless Prashant requests a content edit.
+- Store quest membership, supplemental examples, diagrams, and rating snapshots in the separate [data files](src/data/). Key shared problem supplements by LeetCode problem number.
 - Use the bundled [Nunito Sans fonts](src/web/public/fonts/) and approved [landmark art](src/web/public/landmarks/).
 - Treat [source/index.html](source/index.html) and [the-interview-grind.html](the-interview-grind.html) as read-only references to the original game.
 

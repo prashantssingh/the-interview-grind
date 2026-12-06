@@ -1,6 +1,6 @@
 # The Interview Grind
 
-A desktop Python interview-prep reader with nine landmarks, 41 lessons, 81 course problem cards, and eight walkthroughs.
+A desktop Python interview-prep reader with nine landmarks, 41 lessons, 81 course problem cards, eight walkthroughs, and dedicated Blind 75 and NeetCode 150 quests.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ Run `npm run build`. Expo exports the static site to `dist/` and generates the s
 
 ## Use the reader
 
-Choose a landmark from the overview. Python Village starts at Foundations → Lists and also has Toolkit, Practice, and Problems pages. The Course index opens sections, lessons, and problems in curriculum order.
+Choose a landmark or quest from the overview. Python Village starts at Foundations → Lists and also has Toolkit, Practice, and Problems pages. The Course index opens topics, lessons, and problems in curriculum order. In either quest, expand **Example** to see the sample input and output. Select **Show diagram** where available.
 
 Use the walkthrough controls or Left and Right Arrow to step while the controls have focus. Select **Mark as read** to fold a card. Select its title bar or **Undo** to reopen it. The browser saves read cards and their walkthrough steps locally.
 
