@@ -1,6 +1,6 @@
 # The Interview Grind
 
-A desktop Python interview-prep reader with nine landmarks, 25 lessons, 81 course problem cards, and six walkthroughs.
+A desktop Python interview-prep reader with nine landmarks, 41 lessons, 81 course problem cards, and eight walkthroughs.
 
 ## Run locally
 

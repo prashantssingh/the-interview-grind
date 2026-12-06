@@ -74,7 +74,7 @@
   font-weight: 850;
 }
 
-.reader :is(p, .lesson-dialog li) code {
+.reader :is(p, .chapter-basics li, .lesson-dialog li) code {
   padding: 0 .3em;
   border-radius: var(--radius-control);
   background: var(--wash);
@@ -92,6 +92,7 @@
   background: var(--stage);
   color: var(--quiet);
 }
+.trace-stage[data-demo="fingerprint"] { --demo-tile-size: 2.25rem; }
 
 .trace-stage .demo-head { font-size: var(--type-sm); font-weight: 500; }
 .trace-stage .lesson-label { font-size: .75rem; }
@@ -144,7 +145,7 @@
 
 .demo-result > .demo-in-slice { background: var(--wash); }
 .demo-result > .demo-changed { background: var(--text); color: var(--surface); }
-.trace-result .demo-caption {
+.trace-stage .demo-caption {
   align-self: center;
   min-block-size: 2.75rem;
   margin: 0;
@@ -155,6 +156,68 @@
 
 .trace-result:has(.demo-result:empty) .demo-caption { font-style: italic; }
 .trace-result:has(.dc-rows:empty) .demo-caption { font-style: italic; text-align: center; }
+.frequency-maps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+.frequency-map {
+  padding: var(--space-3);
+  border: var(--panel-border);
+  border-radius: var(--radius-stage);
+  background: var(--surface);
+  color: var(--text);
+}
+.frequency-map[data-active-map] {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.frequency-string { font-weight: 900; }
+.frequency-map .trace-input { margin-block: var(--space-2) var(--space-3); }
+.frequency-map .demo-token[data-read-letter]:not([data-active-letter]) { background: var(--wash); }
+.frequency-dictionary { padding: var(--space-2); border-radius: var(--radius-control); background: var(--stage); }
+.frequency-dictionary p, .frequency-dictionary samp { font: var(--type-xs)/1.5 var(--code-font); }
+.frequency-dictionary p { font-weight: 800; }
+.frequency-dictionary samp { display: block; min-block-size: 1.5em; overflow-wrap: anywhere; }
+.frequency-map[data-active-map] .frequency-dictionary { background: var(--wash); }
+.frequency-maps ~ .demo-caption { min-block-size: 3em; margin-block-start: var(--space-2); }
+.frequency-maps ~ .demo-pending { border-color: var(--label); background: transparent; }
+.traversal-layout {
+  --demo-tile-size: 2.125rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-3);
+  margin-block: var(--space-3) var(--space-2);
+}
+.traversal-diagram {
+  position: relative;
+  inline-size: 8rem;
+  min-block-size: 8rem;
+}
+.traversal-edge {
+  position: absolute;
+  block-size: 2px;
+  background: var(--line);
+  transform-origin: left center;
+}
+.trace-stage .traversal-node {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.traversal-node[data-read-letter]:not([data-active-letter]) { background: var(--wash); }
+.traversal-layout ~ .demo-flight { --demo-tile-size: 2.125rem; }
+.traversal-layout ~ .demo-caption { min-block-size: 3em; }
+.traversal-queue {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--wash);
+}
+.traversal-queue samp { color: var(--text); font: var(--type-xs)/1.5 var(--code-font); }
 .trace-transport {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) clamp(3rem, 30cqi, 10rem);
@@ -472,6 +535,11 @@
 .passage-actions { margin-block-start: auto; padding-block-start: var(--space-3); }
 .lesson-pair .passage-copy > .lesson-why .lesson-dialog { inset-block-end: calc(100% - 4px); }
 .lesson-pair .trace-stage { align-self: stretch; }
+@container trace (max-width: 29rem) {
+  .frequency-map { padding-inline: var(--space-2); }
+  .frequency-dictionary samp { font-size: .75rem; }
+  .frequency-maps ~ .demo-caption { min-block-size: 4.5em; }
+}
 @container trace (max-width: 26rem) {
   .trace-transport { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
   .trace-transport .step-segments { grid-column: 1 / -1; }
@@ -479,7 +547,7 @@
 @container trace (max-width: 21rem) {
   .trace-result .demo-result { min-block-size: calc(2 * var(--demo-tile-size) + var(--space-2)); }
 }
-.lesson-pair .prerequisite { margin-block-start: 8px; }
+.lesson-pair .recommended-reading { margin-block-start: var(--space-2); }
 .practice-drill { margin-block-start: 12px; font-weight: 750; }
 .lesson-prompts { padding: 18px; }
 .lesson-prompts > .read-card-mark { margin-block-start: var(--space-3); }
@@ -505,7 +573,30 @@
 
 .lesson-section:has(.concept-opening) .reader-lesson + .reader-lesson { margin-block-start: var(--space-5); }
 .concept-opening ~ .practice-drill { margin-block-start: var(--space-4); color: var(--muted); font-weight: 400; }
-.concept-opening ~ .practice-drill strong { margin-inline-end: .25em; color: var(--text); }
+
+.lesson-takeaway {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+  padding: var(--space-4);
+  border: var(--panel-border);
+  border-inline-start: 4px solid var(--text);
+  border-radius: var(--radius-stage);
+  background: var(--wash);
+}
+.lesson-takeaway > .icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-control);
+  background: var(--text);
+  color: var(--surface);
+}
+.lesson-takeaway h4 { margin-block: .15rem var(--space-1); font-size: var(--type-lead); font-weight: 900; }
+.lesson-takeaway p { color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
   .read-card { transition: none; }

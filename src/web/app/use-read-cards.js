@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { village } from '../../data/curriculum.js';
-import { getVillagePassages } from '../../data/lesson-content.js';
+import { getChapterPassages, getVillagePassages } from '../../data/lesson-content.js';
 import { villageLessons } from '../../data/village-lessons.js';
 
 export const ReadCardsContext = createContext(null);
@@ -9,6 +9,7 @@ const storageKey = 'interview-grind-reader:read-cards';
 const legacyKey = 'interview-grind-reader:read-lessons';
 const villageCards = new Map(village.concepts.map((concept) => {
   const { id } = concept;
+  if (concept.passages) return [id, getChapterPassages(concept).map((passage) => passage.id)];
   if (villageLessons[id].prompts) return [id, [`${id}-prompts`]];
   const hashing = id === 'hashing-dojo';
   const ids = getVillagePassages(concept, hashing ? 2 : 0).map((passage) => passage.id);

@@ -1,15 +1,28 @@
 import curriculum from './track-content.json';
+import { chapterTopics } from './chapter-topics.js';
+import { pythonLessons } from './python-lessons.js';
 
 const previewNumbers = new Set([242, 557, 88]);
 
-export const stops = curriculum.stops.map(({ id, name, levelTag, intro, concepts, problems }) => ({
-  id,
-  name,
-  topic: levelTag.split(' · ')[1],
-  intro,
-  concepts,
-  problems,
-}));
+function villageWithClasses(concepts) {
+  const toolkitStart = concepts.findIndex(({ id }) => id === 'hashing-dojo');
+  return [...concepts.slice(0, toolkitStart), ...pythonLessons.village, ...concepts.slice(toolkitStart)];
+}
+
+export const stops = curriculum.stops.map(({ id, name, levelTag, concepts, problems }) => {
+  const lessons = new Map([...concepts, ...pythonLessons[id]].map((concept) => [concept.id, concept]));
+  const groups = chapterTopics[id]?.map(({ id, title, lessons: ids }) => ({
+    id, title, concepts: ids.map((lessonId) => lessons.get(lessonId)),
+  }));
+  return {
+    id,
+    name,
+    topic: levelTag.split(' · ')[1],
+    concepts: groups ? groups.flatMap((group) => group.concepts) : villageWithClasses(concepts),
+    groups,
+    problems,
+  };
+});
 
 export const practicePreview = stops.slice(1, 3).flatMap(({ problems }) =>
   problems.filter(({ num }) => previewNumbers.has(num)));

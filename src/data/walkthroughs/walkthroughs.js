@@ -1,5 +1,6 @@
 import { pythonExamples } from '../python-examples.js';
 import { chapterDemos } from './chapter-demos.js';
+import { traversalDemos } from './traversal-demos.js';
 
 const listValues = [10, 20, 30, 40];
 const characters = [...'banana'];
@@ -111,4 +112,5 @@ export const walkthroughs = {
     examples: [loopExample, { ...pythonExamples['tools-dojo'][0], key: 'comprehension', title: 'Comprehension' }],
   },
   ...chapterDemos,
+  ...traversalDemos,
 };

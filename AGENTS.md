@@ -2,7 +2,7 @@
 
 ## Current reader
 
-The desktop Python interview-prep reader covers nine landmarks, 25 lessons, and six walkthroughs. The Course index expands the active landmark in place and keeps curriculum order. Walkthroughs share a single transport per passage. Progress is saved by card, with a read fold, Undo, and restoration of the saved walkthrough step.
+The desktop Python interview-prep reader covers nine landmarks, 41 lessons, and eight walkthroughs. The Course index expands the active landmark in place and keeps curriculum order. Walkthroughs share a single transport per passage. Progress is saved by card, with a read fold, Undo, and restoration of the saved walkthrough step.
 
 The Expo project is at the repository root. Reuse its running npm development server when available. `npm run build` generates the static site and the single-file offline reader from [src/](src/). See [README.md](README.md) for commands, [DESIGN.md](DESIGN.md) for reader behavior, and [PLAN.md](PLAN.md) for open work.
 

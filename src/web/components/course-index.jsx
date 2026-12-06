@@ -5,7 +5,7 @@ import { Icon } from './ui.jsx';
 
 function ChapterLinks({ stop, current, readLessons }) {
   const isVillage = stop === village;
-  const groups = isVillage ? villageSections : [{ id: 'concepts', title: 'Concepts', concepts: stop.concepts }];
+  const groups = isVillage ? villageSections : stop.groups;
   const linkProps = (id) => ({
     href: `#/${stop.id}/${id}`,
     'aria-current': current === id ? 'location' : undefined,
@@ -17,7 +17,7 @@ function ChapterLinks({ stop, current, readLessons }) {
       <ol className="index-branches" role="list">
         {concepts.map((concept) => <li key={concept.id}>
           <a className="index-lesson" {...linkProps(concept.id)} data-lesson-link={concept.id}>
-            {isVillage ? villageTitles[concept.id] : chapterLessons[concept.id].indexTitle}
+            {concept.indexTitle ?? villageTitles[concept.id] ?? chapterLessons[concept.id]?.indexTitle ?? concept.title}
             {isVillage && readLessons.has(concept.id) && <span className="sr-only"> (Read)</span>}
           </a>
         </li>)}

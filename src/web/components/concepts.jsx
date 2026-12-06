@@ -1,4 +1,5 @@
-import lock from 'lucide-react/dist/esm/icons/lock-keyhole.js';
+import bookmark from 'lucide-react/dist/esm/icons/bookmark.js';
+import lightbulb from 'lucide-react/dist/esm/icons/lightbulb.js';
 import { village, villageTitles } from '../../data/curriculum.js';
 import { getChapterPassages, getConceptContent, getVillagePassages } from '../../data/lesson-content.js';
 import { villageLessons } from '../../data/village-lessons.js';
@@ -9,10 +10,10 @@ import { openingParagraphs } from './opening-copy.js';
 import { ReadCard } from './read-card.jsx';
 import { Icon, RichText } from './ui.jsx';
 
-function PrerequisiteLink() {
+function RecommendedReading() {
   const [firstLesson] = village.concepts;
-  return <a className="prerequisite" href={`#/${village.id}/${firstLesson.id}`}>
-    <Icon svg={lock} /> First: {villageTitles[firstLesson.id] ?? firstLesson.title}
+  return <a className="recommended-reading" href={`#/${village.id}/${firstLesson.id}`}>
+    <Icon svg={bookmark} /> Recommended reading · {villageTitles[firstLesson.id] ?? firstLesson.title}
   </a>;
 }
 
@@ -38,9 +39,15 @@ function PracticePrompts({ id, title, copy: { intro, prompts, drill }, optional 
 
 function ChapterPassages({ concept, takeaway }) {
   return <>
-    {getChapterPassages(concept).map(({ id, prerequisite, ...props }) => <LessonPassage key={id} id={id}
-      {...props} footer={prerequisite ? <PrerequisiteLink /> : null} />)}
-    <p className="practice-drill"><strong>Takeaway</strong> <RichText as="span">{takeaway}</RichText></p>
+    {getChapterPassages(concept).map(({ id, recommended, ...props }) => <LessonPassage key={id} id={id}
+      {...props} footer={recommended ? <RecommendedReading /> : null} />)}
+    <aside className="lesson-takeaway" aria-labelledby={`${concept.id}-takeaway`}>
+      <Icon svg={lightbulb} />
+      <div>
+        <h4 id={`${concept.id}-takeaway`}>Takeaway</h4>
+        <RichText>{takeaway}</RichText>
+      </div>
+    </aside>
   </>;
 }
 
@@ -58,13 +65,13 @@ function ConceptOpening({ concept, title, intro, diagram, frequencyMaps, treeExa
 }
 
 export function ConceptCard({ stop, concept, optional }) {
-  const isVillage = stop === village;
+  const isVillageLesson = stop === village && !concept.passages;
   const { copy, title, intro, hashing, treeExample, takeaway } = getConceptContent(stop, concept);
   return <article className="lesson-card reader-lesson" data-concept-id={concept.id}>
     <ConceptOpening concept={concept} title={title} intro={intro} diagram={copy.diagram}
       frequencyMaps={copy.frequencyMaps} treeExample={treeExample} />
-    {!isVillage && <ChapterPassages concept={concept} takeaway={takeaway} />}
-    {isVillage && (hashing ? <HashingLesson copy={copy}><VillagePassages concept={concept} start={2} /></HashingLesson> :
+    {!isVillageLesson && <ChapterPassages concept={concept} takeaway={takeaway} />}
+    {isVillageLesson && (hashing ? <HashingLesson copy={copy}><VillagePassages concept={concept} start={2} /></HashingLesson> :
       copy.prompts ? <PracticePrompts id={concept.id} title={title} copy={copy} optional={optional} /> : <VillagePassages concept={concept} />)}
   </article>;
 }

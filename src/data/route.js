@@ -4,7 +4,8 @@ export function readRoute(hash) {
   const [, id, anchor, suffix, step] = hash.split('/');
   const stop = stops.find((item) => item.id === id);
   const [foundations] = villageSections;
-  const section = stop === village && (!anchor || anchor === 'concepts') ? foundations.id : anchor;
+  const section = stop === village && (!anchor || anchor === 'concepts') ? foundations.id :
+    anchor === 'concepts' ? stop?.groups?.[0].id ?? anchor : anchor;
   const villageProblem = stop === village && section?.startsWith('village-problem-');
   const hashingProblem = stop === village && section?.startsWith('hashing-problem-');
   const group = stop === village ? villageSections.find(({ id, concepts }) =>
@@ -19,7 +20,7 @@ export function readRoute(hash) {
   if (villageProblem) indexSection = 'problems';
   if (hashingProblem) indexSection = 'hashing-dojo';
   if (stop && stop !== village) {
-    if (!section || section === 'concepts') indexSection = stop.concepts[0].id;
+    if (!section) indexSection = stop.concepts[0].id;
     if (section?.startsWith(`${stop.id}-problem-`)) indexSection = 'problems';
   }
   return {

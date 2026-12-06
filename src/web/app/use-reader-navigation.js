@@ -26,7 +26,7 @@ function focusDestination(root, route, players, previous) {
   (foldedBar ?? destination).focus({ preventScroll: true });
   if (hasStep && players.scrollTo(section)) return;
   if (destination.id === 'lesson-title' || destination === pageHeading) window.scrollTo(0, 0);
-  else (destination.closest('.lesson-card, .problem-card') ?? destination).scrollIntoView({ block: 'start' });
+  else (destination.closest('.lesson-card, .problem-card, .lesson-section') ?? destination).scrollIntoView({ block: 'start' });
 }
 
 export function useReaderNavigation(rootRef) {

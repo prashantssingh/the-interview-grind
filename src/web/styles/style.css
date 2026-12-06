@@ -147,7 +147,7 @@ ol { margin: 0; padding: 0; list-style: none; }
 .tile:is(:hover, :focus-visible), .lesson-bridge a:is(:hover, :focus-visible) { background: var(--wash); }
 
 .lesson { padding-block: var(--space-3) var(--space-6); }
-.back-link, .prerequisite {
+.back-link, .recommended-reading {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -174,14 +174,21 @@ ol { margin: 0; padding: 0; list-style: none; }
   max-height: calc(100dvh - var(--sticky-top) - var(--space-3) - 2px);
   overflow-y: auto;
   overflow-anchor: none;
-  padding: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+  scroll-padding-block-start: 3.25rem;
   scrollbar-color: var(--line) var(--surface);
 }
 .course-index h2 {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-2) var(--space-2) var(--space-3);
+  margin-inline: calc(-1 * var(--space-3));
+  padding: calc(var(--space-3) + var(--space-2)) calc(var(--space-3) + var(--space-2)) var(--space-3);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--surface);
   font-size: 15.5px;
   font-weight: 800;
 }
@@ -238,16 +245,25 @@ ol { margin: 0; padding: 0; list-style: none; }
 .reader { min-width: 0; }
 .lesson-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(10rem, 25%);
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 31%);
   grid-template-areas: 'title art' 'intro art';
   gap: var(--space-4) var(--grid-gap);
   padding-block-start: var(--space-3);
 }
 .lesson-heading { grid-area: title; }
 .lesson-heading h1 { font-size: var(--type-title); }
-.chapter-intro { grid-area: intro; display: grid; align-items: start; gap: var(--space-3) var(--grid-gap); }
-.chapter-intro:has(.intro + .intro) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.chapter-intro { grid-area: intro; }
 .intro { color: var(--muted); max-width: 65ch; }
+.chapter-basics { margin-block-start: var(--space-4); }
+.chapter-basics h2 { font-size: var(--type-body); font-weight: 900; }
+.chapter-basics ul {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 65ch;
+  margin: var(--space-2) 0 0;
+  padding-inline-start: 1.15em;
+  color: var(--muted);
+}
 .chapter-art { grid-area: art; align-self: center; min-inline-size: 0; }
 .chapter-art img {
   display: block;
@@ -359,11 +375,6 @@ code { font: var(--type-sm)/var(--line-code) var(--code-font); overflow-wrap: an
 #app a:hover { text-decoration: underline; text-underline-offset: .15em; }
 #app .tile:hover, #app .course-index a:hover { text-decoration: none; }
 #app .tile:hover h2 { text-decoration: underline; text-underline-offset: .15em; }
-
-@media (max-width: 75rem) {
-  .lesson-header { grid-template-areas: 'title art' 'intro intro'; align-items: center; }
-  .chapter-art img { block-size: 6.25rem; }
-}
 
 @container (max-width: 44rem) {
   .concept-opening:has(.concept-diagram):not([data-grouped]) {

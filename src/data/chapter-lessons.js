@@ -268,6 +268,8 @@ print(sorted(seen))`, '[(0, 0), (0, 1), (1, 0), (1, 1)]')],
   },
   'heap-pitfall': {
     indexTitle: 'Top K heaps',
+    title: 'Choosing the right end of a heap',
+    intro: 'The usual <code>heapq</code> operations put the smallest value at the root. That is exactly what you want when the root is the weakest of your top candidates. To take the largest value first, use the <code>_max</code> operations in Python 3.14 or later. On older versions, push negative numbers and negate them again when you pop.',
     diagram: ['[7, 8, 9]', '→', '7', 'The smallest candidate sits at the root'],
     passages: [
       {
@@ -324,6 +326,7 @@ for hour in [9, 10, 11, 12]:
   },
   'search-pitfall': {
     indexTitle: 'Search bounds',
+    intro: 'Choose what your search should return before setting its bounds. A search for an insertion point keeps the first possible position until it can rule it out. <code>bisect_left()</code> and <code>bisect_right()</code> give you the two boundaries around equal values.',
     diagram: ['lo', '→', 'mid + 1', 'Skip a value you ruled out'],
     passages: [
       {
@@ -349,24 +352,8 @@ print(bisect_left(values, 4))`, '1'),
           '<code>bisect_right</code> gives the position just after equal values.',
         ],
       },
-      {
-        title: 'Update the window while you move it',
-        text: 'Let the right edge bring in a value and update its count immediately. If that makes the window invalid, remove each left value from the counts before advancing the edge. Here a window is valid when it contains at most one kind of letter.',
-        examples: [example('Maintain a window of one kind', `text = "abb"
-counts = {}
-left = 0
-for right, char in enumerate(text):
-    counts[char] = counts.get(char, 0) + 1
-    while len(counts) > 1:
-        outgoing = text[left]
-        counts[outgoing] -= 1
-        if counts[outgoing] == 0:
-            del counts[outgoing]
-        left += 1
-    print(text[left:right + 1])`, 'a\nb\nbb')],
-      },
     ],
-    takeaway: 'Give every boundary a precise meaning. Each change should shrink the search or update the window to match its counts.',
+    takeaway: 'Give every search boundary a precise meaning. Each move should shrink the range of possible answers.',
   },
   'bits-fact': {
     indexTitle: 'Set bits',
@@ -386,7 +373,7 @@ print(ones)`, '3'),
 print(n.bit_count())`, '3'),
         ),
         why: [
-          '<code>int.bit_count()</code> counts the ones in the binary representation of the absolute value.',
+          '<code>int.bit_count()</code> counts the ones in the binary representation of the absolute value. It is available in Python 3.10 and later.',
           'Use the clearing loop on nonnegative integers.',
         ],
       },
@@ -394,7 +381,9 @@ print(n.bit_count())`, '3'),
     takeaway: 'Reach for <code>bit_count()</code> when you need a count. Keep the lowest-bit trick for algorithms that use the position or order of set bits.',
   },
   'undo-pitfall': {
-    indexTitle: 'Backtracking',
+    indexTitle: 'Choose and undo',
+    title: 'Keep the path ready for the next choice',
+    intro: 'Backtracking follows one rhythm. Choose an item, explore with it in the path, then undo that choice. Save a copy when a path becomes an answer so future changes to the path leave the saved answer intact.',
     diagram: ['[A, B]', '→', '[A]', 'Undo the last choice'],
     passages: [
       {
@@ -408,18 +397,8 @@ for choice in ["left", "right"]:
     path.pop()
 print(answers)`, "[['start', 'left'], ['start', 'right']]")],
       },
-      {
-        title: 'Say what one table entry means',
-        text: 'For this example, an entry means the best total ending at exactly that position when you can move one or two steps. At the next position, take the better of its two possible predecessors before adding its value.',
-        examples: [example('Write the recurrence in code', `scores = [2, -3, 4, 6]
-best = [scores[0], scores[0] + scores[1]]
-for index in range(2, len(scores)):
-    previous = max(best[-1], best[-2])
-    best.append(scores[index] + previous)
-print(best)`, '[2, -1, 6, 12]')],
-      },
     ],
-    takeaway: 'Name what a partial answer represents. That makes the backtracking undo step and the dynamic-programming recurrence easier to check.',
+    takeaway: 'Name what the current path represents so you can check what to undo before trying the next choice.',
   },
   cache: {
     indexTitle: 'Cache recency',

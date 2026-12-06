@@ -1,27 +1,34 @@
 const firstWord = 'eat';
 const secondWord = 'tea';
+const strings = [{ name: 'a', value: firstWord }, { name: 'b', value: secondWord }];
 const letters = [...firstWord, ...secondWord];
 const showMap = (counts) => `{${[...counts].map(([key, value]) => `'${key}': ${value}`).join(', ')}}`;
 const showList = (values) => `[${values.map((value) => `'${value}'`).join(', ')}]`;
 
 function fingerprintFrame(position) {
   const maps = [new Map(), new Map()];
-  const items = letters.slice(0, position).map((letter, index) => {
+  letters.slice(0, position).forEach((letter, index) => {
     const counts = maps[index < firstWord.length ? 0 : 1];
     counts.set(letter, (counts.get(letter) ?? 0) + 1);
-    return { key: String(index), value: letter };
   });
   const complete = position === letters.length;
   const readingFirst = position <= firstWord.length;
-  const caption = complete ? 'The final “a” completes the second map. Both words have the same counts.' :
-    position ? `Add “${items.at(-1).value}” to the counts for ${readingFirst ? 'a' : 'b'}.` :
-      'Both frequency maps are empty. Read the first word before starting the second.';
+  const inputIndex = readingFirst ? 0 : 1;
+  const { name } = strings[inputIndex];
+  const letter = letters[position - 1];
+  const countsName = `counts_${name}`;
+  const count = maps[inputIndex].get(letter);
+  const dictionaries = maps.map(showMap);
+  let caption = 'Both dictionaries start empty. Count string a first, then string b.';
+  if (position) {
+    caption = `Read “${letter}” from string ${name}. Its count in ${countsName} goes from ${count - 1} to ${count}.`;
+    if (position === firstWord.length) caption += ' Next, count string b.';
+    if (complete) caption += ' Both dictionaries now have the same letter counts.';
+  }
   return {
-    items,
-    active: String(position - 1),
-    caption,
+    dictionaries, inputIndex: position ? inputIndex : undefined, caption,
     lines: complete ? [7, 4] : position ? [readingFirst ? 4 : 6, readingFirst ? 2 : 3] : [2, 1],
-    live: `a = ${showMap(maps[0])}\nb = ${showMap(maps[1])}`,
+    live: strings.map(({ name }, index) => `counts_${name} = ${dictionaries[index]}`).join('\n'),
   };
 }
 
@@ -56,11 +63,9 @@ function cacheFrame(position) {
 
 export const chapterDemos = {
   fingerprint: {
-    title: 'Trace the frequency maps',
-    targetLabel: 'Characters counted',
+    title: 'Trace the frequency maps', strings,
     values: letters,
     frame: fingerprintFrame,
-    concealInput: true,
     labels: ['Start', 'Read a[0]', 'Read a[1]', 'Read a[2]', 'Read b[0]', 'Read b[1]', 'Compare counts'],
     examples: [
       {

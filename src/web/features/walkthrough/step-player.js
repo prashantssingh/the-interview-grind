@@ -31,6 +31,10 @@ function mountPlayer(player, onStep) {
   const stage = player.querySelector('.demo-stage');
   const visual = player.querySelector('.demo-visual');
   const destination = player.querySelector('[data-destination]');
+  const queue = player.querySelector('[data-traversal-queue]');
+  const frequencyMaps = [...player.querySelectorAll('[data-frequency-map]')].map((group) => ({
+    group, value: group.querySelector('[data-frequency-value]'),
+  }));
   const caption = player.querySelector('.demo-caption');
   const sources = [...player.querySelectorAll('[data-source]')];
   const progress = player.querySelector('[data-progress]');
@@ -111,11 +115,7 @@ function mountPlayer(player, onStep) {
     ], arrivalMotion));
   }
 
-  function showFrame(animated = false) {
-    feedback.forEach((animation) => animation.cancel());
-    feedback = [];
-    const frame = frameAt(position);
-    player.dataset.demoFrame = String(position + 1);
+  function showItems(frame, animated) {
     const existing = new Map([...destination.children].map((item) => [item.dataset.key, item]));
     for (const [index, { key, value, slice }] of frame.items.entries()) {
       let item = existing.get(key);
@@ -143,6 +143,19 @@ function mountPlayer(player, onStep) {
       existing.delete(key);
     }
     for (const item of existing.values()) item.remove();
+  }
+
+  function showFrame(animated = false) {
+    feedback.forEach((animation) => animation.cancel());
+    feedback = [];
+    const frame = frameAt(position);
+    player.dataset.demoFrame = String(position + 1);
+    if (destination) showItems(frame, animated);
+    if (queue) queue.textContent = frame.queue;
+    frequencyMaps.forEach(({ group, value }, index) => {
+      group.toggleAttribute('data-active-map', index === frame.inputIndex);
+      value.textContent = frame.dictionaries[index];
+    });
 
     swapNumber(progress, position, animated);
     const read = new Set(config.values.slice(0, position).map((_, index) => sourceIndex(index)));
@@ -176,8 +189,13 @@ function mountPlayer(player, onStep) {
   }
 
   function slot(frame) {
-    const bounds = destination.getBoundingClientRect();
     const origin = visual.getBoundingClientRect();
+    const map = frequencyMaps[frame.inputIndex];
+    if (map) {
+      const { left, top, width, height } = map.value.getBoundingClientRect();
+      return { x: left - origin.left, y: top - origin.top, width, height };
+    }
+    const bounds = destination.getBoundingClientRect();
     const style = getComputedStyle(destination);
     const index = frame.items.findIndex(({ key }) => key === frame.active);
     if (index < 0) return null;
