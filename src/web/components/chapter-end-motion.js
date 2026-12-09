@@ -4,9 +4,41 @@ const hold = 3000;
 const walkSpeed = 125;
 const frameTime = 140;
 const eofStart = 1000;
-const standUp = eofStart + 720;
+const yawn = eofStart + 720;
+const stretch = yawn + 720;
+const standUp = stretch + 780;
 const upright = standUp + 250;
 const walkStart = upright + 220;
+
+// Coordinates on the cropped illustration, from the chair through the doorway to the stone.
+const trail = [
+  [550, 548], [582, 580], [651, 596], [732, 599], [841, 652], [975, 640],
+  [1107, 602], [1230, 550], [1408, 548], [1600, 534], [1840, 532],
+  [2050, 542], [2270, 527], [2472, 505],
+];
+
+function trailLayout(picture) {
+  const { width, height } = picture.getBoundingClientRect();
+  const points = [];
+  for (const [x, y] of trail) {
+    const point = { x: x * width / 2986, y: y * height / 790, distance: 0 };
+    const previous = points.at(-1);
+    if (previous) point.distance = previous.distance + Math.hypot(point.x - previous.x, point.y - previous.y);
+    points.push(point);
+  }
+  return points;
+}
+
+function pointAlongTrail(points, distance) {
+  const nextIndex = points.findIndex(point => point.distance >= distance);
+  const next = points[nextIndex];
+  const previous = points[nextIndex - 1];
+  const progress = (distance - previous.distance) / (next.distance - previous.distance);
+  return {
+    x: previous.x + (next.x - previous.x) * progress,
+    y: previous.y + (next.y - previous.y) * progress,
+  };
+}
 
 function holdFrames(changes) {
   return changes.map(([time, value]) => [time, { opacity: value, easing: 'step-end' }]);
@@ -28,20 +60,38 @@ export function chapterEndMotion(scene) {
     const time = Number(effects[0]?.currentTime ?? 0);
     effects.forEach(effect => effect.cancel());
     effects = [];
+    const picture = scene.querySelector('.chapter-picture');
+    const points = trailLayout(picture);
+    const start = points[0];
+    const end = points.at(-1);
+    if (!end.distance) return;
+
+    const position = (target, point) => {
+      target.style.left = `${point.x}px`;
+      target.style.top = `${point.y}px`;
+    };
+    position(scene.querySelector('.chapter-walk-start'), start);
+    const printStart = points[4].distance;
+    const prints = [...scene.querySelectorAll('.chapter-print')];
+    const printDistances = prints.map((print, index) => {
+      const distance = printStart + (end.distance - printStart) * (index + .5) / (prints.length + 1);
+      position(print, pointAlongTrail(points, distance));
+      return distance;
+    });
     if (motionPreference.matches) return;
 
     const runner = scene.querySelector('.chapter-walker');
-    const start = scene.querySelector('.chapter-walk-start').getBoundingClientRect();
-    const end = scene.querySelector('.chapter-walk-end').getBoundingClientRect();
-    const dx = end.left - start.left;
-    const dy = end.top - start.top;
-    const walking = Math.max(1400, Math.hypot(dx, dy) / walkSpeed * 1000);
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const walking = Math.max(1400, end.distance / walkSpeed * 1000);
     const arrival = walkStart + walking;
     const hidden = arrival + 240;
     const peek = hidden + 130;
-    const press = peek + 1780;
-    const retreat = press + 620;
-    const done = retreat + 480;
+    const greeting = peek + 420;
+    const point = greeting + 900;
+    const press = point + 420;
+    const retreat = press + 710;
+    const done = retreat + 420;
     const duration = done + hold;
 
     function animate(target, frames) {
@@ -56,13 +106,19 @@ export function chapterEndMotion(scene) {
     const place = (x, y, opacity) => ({ transform: `translate(${x}px, ${y}px)`, opacity });
     animate(runner, [
       [0, place(0, 0, 0)], [standUp - 1, place(0, 0, 0)],
-      [standUp, place(5, 0, 1)], [upright, place(14, 0, 1)], [walkStart, place(14, 0, 1)],
-      [arrival, place(dx, dy, 1)], [hidden, place(dx + 10, dy, 0)],
+      [standUp, place(0, 0, 1)], [walkStart, place(0, 0, 1)],
+      ...points.slice(1).map(point => [
+        walkStart + walking * point.distance / end.distance,
+        place(point.x - start.x, point.y - start.y, 1),
+      ]),
+      [hidden, place(dx + 10, dy, 0)],
       [duration, place(dx + 10, dy, 0)],
     ]);
 
-    animate(scene.querySelector('[data-seated]'), holdFrames([[0, 1], [standUp, 0], [duration, 0]]));
-    animate(scene.querySelector('[data-idle]'), holdFrames([[0, 0], [standUp, 1], [duration, 1]]));
+    const workstationPoses = [[0, 'seated'], [yawn, 'yawn'], [stretch, 'stretch'], [standUp, 'idle'], [duration, 'idle']];
+    for (const pose of scene.querySelectorAll('[data-workstation]')) {
+      animate(pose, holdFrames(workstationPoses.map(([at, name]) => [at, Number(pose.dataset.workstation === name)])));
+    }
     animate(runner.querySelector('[data-rising]'), holdFrames([[0, 0], [standUp, 1], [upright, 0], [duration, 0]]));
     const steps = [...runner.querySelectorAll('[data-stride]')];
     animate(runner.querySelector('[data-standing]'), holdFrames([
@@ -77,43 +133,48 @@ export function chapterEndMotion(scene) {
       animate(step, holdFrames(changes));
     }
 
-    const prints = [...scene.querySelectorAll('.chapter-print')].filter(print => print.offsetWidth);
-    for (const print of prints) {
-      const bounds = print.getBoundingClientRect();
-      const distance = bounds.left + bounds.width / 2 - start.left;
-      const progress = Math.max(0, Math.min(1, distance / (dx || 1)));
-      const step = walkStart + walking * progress + 140;
+    for (const [index, print] of prints.entries()) {
+      const step = walkStart + walking * printDistances[index] / end.distance + 140;
       animate(print, [
         [0, { opacity: 0 }], [step - 100, { opacity: 0 }], [step, { opacity: .63 }],
         [arrival + 200, { opacity: .63 }], [done, { opacity: .25 }], [duration, { opacity: .25 }],
       ]);
     }
 
-    // Move the link and the hand gripping its edge together through the press and rebound.
-    const linkMotion = [
-      [press - 85, 0], [press + 50, 4], [press + 180, 0],
-      [press + 320, -5], [press + 435, 0], [press + 535, -3], [press + 665, 0],
-    ];
     const peeker = scene.querySelector('.chapter-peeker');
     animate(peeker, [
       [0, place(0, 0, 0)], [peek - 90, place(0, 0, 0)], [peek, place(0, 0, 1)],
-      ...linkMotion.map(([at, y]) => [at, place(0, y, 1)]),
       [done - 100, place(0, 0, 1)],
       [done, place(0, 0, 0)], [duration, place(0, 0, 0)],
     ]);
     const gestures = [
       [0, ''], [peek, 'low'], [peek + 130, 'rise'], [peek + 260, 'lean'],
-      [peek + 430, 'wave-in'], [peek + 620, 'wave-out'], [peek + 810, 'wave-in'],
-      [peek + 1010, 'wave-out'], [peek + 1240, 'lean'], [peek + 1420, 'point'],
+      [greeting, 'wave-in'], [greeting + 190, 'wave-out'], [greeting + 380, 'wave-in'],
+      [greeting + 570, 'wave-out'], [point - 120, 'lean'], [point, 'point'],
       [press - 130, 'press'], [press + 270, 'point'], [retreat, 'duck'],
       [retreat + 185, 'low'], [done, ''], [duration, ''],
     ];
     for (const pose of peeker.querySelectorAll('[data-gesture]')) {
       animate(pose, holdFrames(gestures.map(([at, name]) => [at, Number(pose.dataset.gesture === name)])));
     }
+    animate(scene.querySelector('.chapter-greeting'), [
+      [0, { opacity: 0 }], [greeting, { opacity: 0 }], [greeting + 105, { opacity: 1 }],
+      [point - 150, { opacity: 1 }], [point, { opacity: 0 }], [duration, { opacity: 0 }],
+    ]);
+
+    // Lift the rock and its label together when the developer taps it.
+    const rebound = [[press, 1], [press + 125, 1.115], [press + 285, 1], [press + 405, 1.054], [press + 565, 1]];
+    animate(scene.querySelector('.chapter-stone-pop'), [
+      [0, { opacity: 0, transform: 'none' }], [press - 1, { opacity: 0, transform: 'none' }],
+      ...rebound.map(([at, scale]) => [at, { opacity: 1, transform: `scale(${scale})`, easing: 'ease-in-out' }]),
+      [press + 650, { opacity: 0, transform: 'none' }], [duration, { opacity: 0, transform: 'none' }],
+    ]);
     animate(scene.querySelector('.chapter-gate'), [
       [0, { transform: 'none' }],
-      ...linkMotion.map(([at, y]) => [at, { transform: y ? `translateY(${y}px)` : 'none' }]),
+      ...rebound.map(([at, scale]) => [at, {
+        transform: `translateY(${(1 - scale) * 34}px) scale(${scale})`,
+        easing: 'ease-in-out',
+      }]),
       [duration, { transform: 'none' }],
     ]);
 

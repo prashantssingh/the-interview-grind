@@ -29,9 +29,10 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>
 }
 
 const landmarks = await Promise.all(
-  (await readdir(resolve(dist, 'landmarks'))).filter((name) => name.endsWith('.png')).map(async (name) => {
+  (await readdir(resolve(dist, 'landmarks'))).filter((name) => /\.(png|jpg)$/.test(name)).map(async (name) => {
     const { contents: bytes } = await readAsset(`landmarks/${name}`);
-    return [name, `data:image/png;base64,${bytes.toString('base64')}`];
+    const format = name.endsWith('.jpg') ? 'jpeg' : 'png';
+    return [name, `data:image/${format};base64,${bytes.toString('base64')}`];
   }),
 );
 const landmarkAssets = JSON.stringify(Object.fromEntries(landmarks));

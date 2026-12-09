@@ -54,8 +54,8 @@ const landmarkScenes = {
   },
 };
 
-export function landmarkSource(stopId) {
-  const filename = `cut-${stopId}.png`;
+export function landmarkSource(stopId, extension = 'png') {
+  const filename = `cut-${stopId}.${extension}`;
   return embeddedLandmarks[filename] ?? `./landmarks/${filename}`;
 }
 
