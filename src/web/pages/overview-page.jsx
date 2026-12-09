@@ -1,7 +1,27 @@
 import chevron from 'lucide-react/dist/esm/icons/chevron-right.js';
-import { LandmarkArt } from '../components/landmark-art.jsx';
+import { LandmarkTileArt, QuestScene } from '../components/landmark-art.jsx';
 import { Icon } from '../components/ui.jsx';
 import { stops } from '../../data/curriculum.js';
+import { ultimateQuests } from '../../data/ultimate-quests.js';
+
+function OverviewTile({ id, name, topic, count, quest, heading: Heading = 'h2' }) {
+  const titleId = `tile-name-${id}`;
+  const topicId = `tile-topic-${id}`;
+  const countId = `tile-count-${id}`;
+
+  return <li>
+    <a className="tile reader-card" id={`tile-${id}`} href={`#/${id}`} data-quest={quest ? id : undefined}
+      aria-labelledby={titleId} aria-describedby={`${topicId} ${countId}`}>
+      {quest ? <QuestScene questId={id} className="tile-art" /> : <LandmarkTileArt stopId={id} />}
+      <div className="tile-body">
+        <Heading className="tile-title" id={titleId}>{name}</Heading>
+        <p className="tile-topic" id={topicId}>{topic}</p>
+        <p className="tile-count" id={countId}>{count}</p>
+      </div>
+      <Icon svg={chevron} />
+    </a>
+  </li>;
+}
 
 export function OverviewPage() {
   return <div className="wrap overview">
@@ -12,21 +32,18 @@ export function OverviewPage() {
     </header>
     <nav aria-label="Track landmarks">
       <ol className="tiles" role="list">
-        {stops.map((stop) => <li key={stop.id}>
-          <a className="tile" id={`tile-${stop.id}`} href={`#/${stop.id}`}
-            aria-labelledby={`tile-name-${stop.id}`} aria-describedby={`tile-topic-${stop.id} tile-count-${stop.id}`}>
-            <LandmarkArt stopId={stop.id} className="tile-art" />
-            <div className="tile-body">
-              <h2 id={`tile-name-${stop.id}`}>{stop.name}</h2>
-              <p className="tile-topic" id={`tile-topic-${stop.id}`}>{stop.topic}</p>
-              <p className="tile-count" id={`tile-count-${stop.id}`}>
-                {stop.concepts.length} {stop.concepts.length === 1 ? 'lesson' : 'lessons'}
-                {stop.problems.length > 0 && ` · ${stop.problems.length} problems`}
-              </p>
-            </div>
-            <Icon svg={chevron} />
-          </a>
-        </li>)}
+        {stops.map(({ id, name, topic, concepts, problems }) => {
+          const lessons = `${concepts.length} ${concepts.length === 1 ? 'lesson' : 'lessons'}`;
+          const count = problems.length ? `${lessons} · ${problems.length} problems` : lessons;
+          return <OverviewTile key={id} id={id} name={name} topic={topic} count={count} />;
+        })}
+      </ol>
+    </nav>
+    <nav className="overview-quests" aria-labelledby="overview-quests-title">
+      <h2 id="overview-quests-title">Ultimate quests</h2>
+      <ol className="tiles" role="list">
+        {ultimateQuests.map(({ id, name, topic, problemCount }) => <OverviewTile key={id}
+          id={id} name={name} topic={topic} count={`${problemCount} problems`} quest heading="h3" />)}
       </ol>
     </nav>
   </div>;

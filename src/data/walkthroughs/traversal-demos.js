@@ -1,3 +1,6 @@
+import { topicStarters } from '../topic-starters.js';
+import { treeEdges, treeSetup } from '../tree-traversal.js';
+
 const showQueue = (items) => `[${items.map((item) => `'${item}'`).join(', ')}]`;
 
 function queueDemo({ diagram, code, captions }) {
@@ -46,24 +49,57 @@ function queueDemo({ diagram, code, captions }) {
 
 const topNodes = { A: [64, 20], B: [24, 62], C: [104, 62] };
 
+function linkedListDemo() {
+  const [example] = topicStarters['chain-pitfall'].examples;
+  const nodes = ['A', 'B', 'C'];
+  const input = [...nodes, 'None'];
+  const lines = example.code.split('\n').map((line) => line.trim()).filter(Boolean);
+  const start = { source: 0, count: 0, label: 'Start at A', code: 'node = head',
+    caption: 'Both head and node point to A. The collected list starts empty.' };
+  const steps = nodes.flatMap((node, index) => [
+    { source: index, from: index, count: index + 1, active: node, label: `Read ${node}`, code: 'values.append(node.value)',
+      caption: `Append ${node}’s value. The pointer stays on ${node} until the next line.` },
+    { source: index + 1, from: index, count: index + 1, toSource: index + 1,
+      label: `Follow next to ${input[index + 1]}`, code: 'node = node.next',
+      caption: `Follow the next link from ${node} to ${input[index + 1]}.` },
+  ]);
+  steps.push({ source: 3, from: 3, count: 3, label: 'Return the values', code: 'return values',
+    caption: 'At None, the loop ends and returns A, B, C. The second call starts at None and returns an empty list.' });
+
+  return {
+    title: 'Follow the next links',
+    targetLabel: 'Collected values',
+    progressLabel: 'steps',
+    linked: true,
+    input,
+    values: steps.map(({ source }) => input[source]),
+    sourceIndex: (index) => steps[index].from,
+    labels: [start.label, ...steps.map(({ label }) => label)],
+    examples: [example],
+    frame(position) {
+      const { source, count, active, toSource, code, caption } = position ? steps[position - 1] : start;
+      const collected = nodes.slice(0, count);
+      return {
+        items: collected.map((value) => ({ key: value, value })),
+        active, source, toSource, caption,
+        line: lines.indexOf(code),
+        live: `node = ${input[source]}\nvalues = ${showQueue(collected)}`,
+      };
+    },
+  };
+}
+
 export const traversalDemos = {
+  'linked-list': linkedListDemo(),
   'tree-queue': queueDemo({
     diagram: {
       label: 'Tree with A at the root, B and C as its children, and D below B.',
       nodes: { ...topNodes, D: [24, 106] },
-      edges: [['A', 'B'], ['A', 'C'], ['B', 'D']],
+      edges: treeEdges,
     },
     code: `from collections import deque
 
-class TreeNode:
-    def __init__(self, value, left=None, right=None):
-        self.value = value
-        self.left = left
-        self.right = right
-
-left = TreeNode("B", left=TreeNode("D"))
-root = TreeNode("A", left=left, right=TreeNode("C"))
-pending = deque([root])
+${treeSetup}pending = deque([root])
 visited = []
 
 while pending:

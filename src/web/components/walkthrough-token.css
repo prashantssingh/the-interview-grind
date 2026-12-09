@@ -1,0 +1,32 @@
+.walkthrough-tokens {
+  --walkthrough-token-size: 1.5em;
+  --walkthrough-pair-width: 2.5em;
+}
+
+.demo-token {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--walkthrough-token-size);
+  block-size: var(--walkthrough-token-size);
+  border: var(--panel-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: inherit;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.demo-token[data-token-layout="word"] {
+  inline-size: max-content;
+  padding-inline: .3em;
+}
+
+.demo-token[data-token-layout="pair"] {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  inline-size: var(--walkthrough-pair-width);
+  padding-inline: .25em;
+}

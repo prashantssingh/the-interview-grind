@@ -1,17 +1,14 @@
 # Reader verification
 
-## Desktop checks
+The static and offline editions passed Chrome checks at 1100, 1440, and 1920 px. The offline edition was checked with networking disabled.
 
-The static and single-file offline builds passed Chrome checks at 1440 and 1100 px. The offline edition loaded with networking disabled.
+- **Layout.** Checked chapter and quest openings, the first card in each topic, artwork proportions, code tabs, expanded examples, and control bounds. Dark teal measured 8.5:1 and warm umber 7.2:1 against the page background.
+- **Navigation.** Wheel-scrolled through all four Village sections. Checked sidebar links, direct links, browser history, and pinned controls. A Village walkthrough kept its step across section changes.
+- **Animation.** Checked all nine EOF markers and their navigation links, including the packet sequence and stationary reduced-motion frame. Checked code pointers and keyboard stepping across the walkthroughs. Raising the body font from 16 px to 20 px scaled shared tokens from 24 px to 30 px, including generated results.
+- **Progress and problems.** Checked read marks and saved steps across navigation and reload. Verified example coverage for 225 quest entries, 81 course cards, and five Village previews. Checked diagram bounds and focus restoration on Escape.
+- **Python.** All 93 runnable examples matched their displayed output.
 
-- **Navigation.** Verified landmark and topic grouping, quest order, deep links, and Back and Forward. The active quest’s topic list closed on navigation, outside click, or Escape.
-- **Walkthroughs.** Checked the output of all eight walkthroughs during the curriculum pass. Verified keyboard and reduced-motion stepping, playback, and off-screen pause and resume in the affected walkthroughs.
-- **Read progress.** Passage, practice, and problem cards folded and reopened. Read marks and saved walkthrough steps survived navigation and reload. The regrouped sliding-window and bottom-up cards kept their saved read marks.
-- **Problem cards.** Checked the shared ratings, examples, and solve links across the quest lists and course cards. Verified example coverage for all 225 quest entries, 81 course cards, and five Village previews. Representative diagram popups stayed within the viewport and returned focus on Escape.
+## Corrected problem examples
 
-## Known curriculum discrepancies
-
-A historical audit compared the 81 course problem cards with 80 LeetCode descriptions. Several cards use adapted statements, example subsets, or different difficulty labels. The audit identified two output discrepancies.
-
-- **#88 Merge Sorted Array.** The first example, used in both Two Pointer Foothills and the Village Problems preview, gives `[1,2,3,5,6]`. The expected result includes a second `2`, yielding `[1,2,2,3,5,6]`. [LeetCode example](https://leetcode.com/problems/merge-sorted-array/description/)
-- **#529 Minesweeper.** The second example shows an unrevealed input board paired with output based on the already-revealed board from the preceding example. [LeetCode example](https://leetcode.com/problems/minesweeper/description/)
+- **#88 Merge Sorted Array.** The first example preserves both copies of `2` and yields `[1,2,2,3,5,6]` in the Foothills and Village preview. [LeetCode example](https://leetcode.com/problems/merge-sorted-array/description/)
+- **#529 Minesweeper.** The second example starts from the first example’s revealed board. Clicking the mine changes just that cell to `X`. [LeetCode example](https://leetcode.com/problems/minesweeper/description/)

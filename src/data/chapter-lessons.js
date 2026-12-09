@@ -1,3 +1,5 @@
+import { treeSetup } from './tree-traversal.js';
+
 const example = (title, code, output) => ({ title, code, output });
 const compare = (hand, python) => [
   { ...hand, key: 'hand' },
@@ -7,11 +9,15 @@ const compare = (hand, python) => [
 export const chapterLessons = {
   'compare-pitfall': {
     indexTitle: 'Frequency maps',
+    intro: [
+      'A frequency map stores one count per value. Start with an empty dictionary and update <code>counts[item] = counts.get(item, 0) + 1</code> as you scan. <code>Counter(items)</code> builds the same counts for you.',
+      'Dictionary equality compares keys and counts regardless of insertion order. For a one-to-one mapping, also check that two source keys never claim the same destination.',
+    ],
     frequencyMaps: { words: ['tap', 'pat'], caption: 'Same letter counts', sources: ['a', 'b'], target: 'x' },
     passages: [
       {
         title: 'Count before you compare',
-        text: 'Read the two words a letter at a time. A frequency map keeps the number of times each letter appears. Predict whether the two maps will agree after the last letter, even though the keys arrive in a different order.',
+        text: 'Can you tell whether “eat” and “tea” are anagrams without sorting them? Watch the two dictionaries fill in different orders. At the last step, compare the count for each letter. Those counts are what dictionary equality checks.',
         trace: true,
         why: [
           '<code>Counter</code> builds a frequency map from any iterable.',
@@ -21,7 +27,7 @@ export const chapterLessons = {
       },
       {
         title: 'Check the second direction',
-        text: 'Give each source letter a partner and then look at the partners together. In this example both assignments are consistent when read from left to right. The reverse map exposes the collision because both source letters claim the same destination.',
+        text: 'Now suppose each letter needs a unique partner. The forward map can store both <code>a → x</code> and <code>b → x</code>. Flip the map and watch the second assignment overwrite the first. A reverse lookup during construction would catch that collision before you accept the pairing.',
         examples: [example('Compare the two maps', `forward = {"a": "x", "b": "x"}
 backward = {}
 for key, value in forward.items():
@@ -34,11 +40,12 @@ print(backward)`, "{'a': 'x', 'b': 'x'}\n{'x': 'b'}")],
   },
   'translate-fact': {
     indexTitle: 'Translation',
+    intro: 'So far a lookup told us what we’d already seen. A translation table uses a lookup to decide what to do with each character. For a one-off deletion, a simple scan is enough. A table helps when you want to apply the same rule to several strings.',
     diagram: ['"Hi!"', '→', '"Hi"', 'Remove punctuation'],
     passages: [
       {
         title: 'Remove a group of characters',
-        text: 'Try stripping the punctuation from a short message. The loop checks each character before adding it to the result. The translation table records the deletions up front and lets the string do the walk.',
+        text: 'Remove the comma and exclamation mark from “Ready, set!” The loop makes the keep-or-delete decision at each character. Switch to <code>translate</code> to see the same decision expressed once in a table, with the space left intact.',
         examples: compare(
           example('By hand', `text = "Ready, set!"
 kept = []
@@ -59,12 +66,17 @@ print(text.translate(table))`, 'Ready set'),
     takeaway: 'When the same rule applies to every occurrence of a character, a translation table puts the rule in one place.',
   },
   'editing-pitfall': {
-    indexTitle: 'In-place edits',
+    title: 'Two pointers and in-place edits',
+    indexTitle: 'Two pointers and edits',
+    intro: [
+      'Two pointers are two indices with different jobs. On sorted data, an index at each end can rule out pairs without checking them all. When compacting a list, use one index to read and another to mark the next write.',
+      'An in-place edit changes the caller’s list. Removing an item shifts later indices, so check which positions are still valid before you advance.',
+    ],
     diagram: ['[0, 0, 4]', '→', '[4]', 'Remove from the back first'],
     passages: [
       {
         title: 'Make room for the shifting elements',
-        text: 'Watch what happens when two unwanted values sit together. Removing the first shifts the second into the index the loop has already passed. Walking backward keeps upcoming indices valid, and a comprehension works when the caller can accept a separate list.',
+        text: 'In the pair search, moving a pointer leaves the list alone. Deleting during a scan changes what every later index refers to. With two zeros side by side, removing the first can make a forward loop skip the second. Walk backward when you need to delete from this list, or use a comprehension when you can return a new one.',
         examples: compare(
           example('By hand', `nums = [0, 0, 4]
 for index in range(len(nums) - 1, -1, -1):
@@ -94,6 +106,7 @@ print(turns)`, '3')],
   },
   'product-side': {
     indexTitle: 'Product Except Self',
+    intro: 'Build the answer without division by combining the product before each index with the product after it. For the full array, make one pass from each direction and reuse the running products. <a href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank" rel="noopener">Practice Product of Array Except Self on LeetCode</a>.',
     diagram: ['2 × 3', '×', '7', 'Leave the current value out'],
     passages: [
       {
@@ -125,7 +138,9 @@ print(left, right, left * right)`, '6 7 42'),
     takeaway: 'Give each running product a clear boundary. The current element belongs to neither side.',
   },
   'chain-pitfall': {
+    title: 'Walk and rewire a linked list',
     indexTitle: 'Linked list edits',
+    intro: 'A singly linked list starts at a head node. Each node holds a value and a reference to the next node, and the last node points to <code>None</code>. Learn to walk those links first. When an edit could replace the head, a dummy node gives the head a predecessor.',
     diagram: ['A → B', '→', 'B → A', 'Save B before moving A'],
     passages: [
       {
@@ -165,36 +180,44 @@ print(entry)`, '1')],
     takeaway: 'Keep a reference to every piece you still need, and compare pointer identity when the question is about the chain.',
   },
   'stack-fact': {
-    indexTitle: 'Lists as stacks',
+    title: 'Stacks and queues',
+    indexTitle: 'Stacks and queues',
+    intro: 'Linked lists made you choose which link to follow. For a collection of pending work, the choice is which item to take next. Use a list as a stack to take the newest item, or a <code>deque</code> as a queue to take the oldest.',
     diagram: ['[A, B]', '→', 'B', 'Last in, first out'],
     passages: [
       {
-        title: 'Use the end that matches the job',
-        text: 'A stack gives the last arrival back first, so a list can do its work at one end. A queue gives the first arrival back first. Compare the two ways of taking the oldest item and take a moment to picture what a list has to shift.',
-        examples: compare(
-          example('By hand', `jobs = ["draft", "review"]
-first = jobs[0]
-del jobs[0]
-print(first, jobs)`, "draft ['review']"),
-          example('deque', `from collections import deque
-jobs = deque(["draft", "review"])
-print(jobs.popleft(), list(jobs))`, "draft ['review']"),
-        ),
+        title: 'Push two items and take the next one',
+        text: 'Add “draft” and then “review” to an empty collection. The stack takes “review” first. The queue takes “draft” first. Check that a collection has an item before taking one from it.',
+        examples: [
+          { key: 'stack', ...example('List stack', `jobs = []
+jobs.append("draft")
+jobs.append("review")
+if jobs:
+    print(jobs.pop())`, 'review') },
+          { key: 'queue', ...example('Deque queue', `from collections import deque
+
+jobs = deque()
+jobs.append("draft")
+jobs.append("review")
+if jobs:
+    print(jobs.popleft())`, 'draft') },
+        ],
         why: [
-          '<code>list.append()</code> and <code>list.pop()</code> give you a stack at the right end.',
-          '<code>deque.popleft()</code> removes the oldest item in constant time.',
+          'List append takes amortized constant time, and popping from its end takes constant time.',
+          '<code>deque.popleft()</code> takes constant time. Removing index zero from a list shifts the remaining items.',
         ],
       },
     ],
     takeaway: 'Use a list for last-in, first-out work and a deque when you need efficient access to both ends.',
   },
   'recursion-pitfall': {
-    indexTitle: 'Recursion',
-    diagram: ['child = None', '→', '0', 'An empty subtree adds zero'],
+    title: 'Depth-first and breadth-first tree traversal',
+    indexTitle: 'DFS and BFS',
+    intro: 'A binary tree node has a value and up to two children. If you start at the same root, can you visit D before C? Put the pending children on a stack to follow a branch, or on a queue to finish the current level first.',
     passages: [
       {
         title: 'Give the missing child an answer',
-        text: 'Start with the empty-tree case. If an empty tree contributes zero nodes, the same rule works for a leaf and for a branch. Read the recursive call for the right child when that child is missing, then count what the left child returns.',
+        text: 'The stack walk visits a node before its children, a DFS order called preorder. When the answer depends on what each subtree returns, recursion can express that directly. Here each call counts both children and adds one for itself. Follow the call to the missing right child to see why the empty case returns zero.',
         examples: [example('Count a small tree', `def count(node):
     if node is None:
         return 0
@@ -206,7 +229,7 @@ print(count(root))`, '2')],
       },
       {
         title: 'Keep your own stack on a deep tree',
-        text: 'A skewed tree can grow as deep as it has nodes. Put the unfinished work on an explicit stack when the depth can exceed Python’s recursion limit. Push the right child first when you want the left child to be processed first.',
+        text: 'The counting example puts each unfinished call on Python’s call stack. A tree shaped like a long chain can use up that stack. Here the input is still a nested tuple, but we return to an explicit list of pending nodes. The same right-before-left push keeps the visits left-first.',
         examples: [example('Visit left before right', `left = ("B", None, None)
 right = ("C", None, None)
 root = ("A", left, right)
@@ -226,55 +249,83 @@ print(visited)`, "['A', 'B', 'C']")],
   },
   'right-side-side': {
     indexTitle: 'Right Side View',
+    intro: 'The right-side view contains the last visible node at every depth. Traverse by levels from left to right and record the last node of each level. <a href="https://leetcode.com/problems/binary-tree-right-side-view/" target="_blank" rel="noopener">Practice Binary Tree Right Side View on LeetCode</a>.',
     diagram: ['[B, C]', '→', 'C', 'Take the last node at each depth'],
     passages: [
       {
         title: 'Finish one level before starting the next',
-        text: 'Lay out a tree one level at a time and read each level from left to right. A missing child leaves other nodes at its depth visible, so a node in the left subtree can appear in the right-side view. Try identifying the visible values from this drawing written as lists.',
-        examples: [example('Read a tree by levels', `levels = [["A"], ["B", "C"], ["D"]]
-visible = []
-for level in levels:
-    visible.append(level[-1])
-print(visible)`, "['A', 'C', 'D']")],
+        text: 'Reuse the queue from the earlier example. At the start of a level, its size tells you how many nodes belong to that level. Take exactly that many, appending children as usual, and save the last value you took. D appears in the result because it is alone at its depth.',
+        examples: [example('Take the last node at each depth', `from collections import deque
+
+def right_side_view(root):
+    if root is None:
+        return []
+    visible = []
+    pending = deque([root])
+    while pending:
+        for _ in range(len(pending)):
+            node = pending.popleft()
+            for child in (node.left, node.right):
+                if child is not None:
+                    pending.append(child)
+        visible.append(node.value)
+    return visible
+
+${treeSetup}
+print(right_side_view(root))`, "['A', 'C', 'D']")],
       },
     ],
     takeaway: 'Keep the boundary between depths clear. A tree’s rightmost child and the rightmost node at a depth can be different nodes.',
   },
   'visited-pitfall': {
-    indexTitle: 'Visited cells',
+    title: 'Explore a graph or grid',
+    indexTitle: 'DFS and BFS',
+    intro: [
+      'A graph connects nodes with edges. Store each node’s neighbors in a dictionary. In a grid, generate the neighbors by adding a row and column offset, then check the bounds and whether the destination is open.',
+      'Use a stack for depth-first search or a queue for breadth-first search. A visited set remembers nodes already scheduled. A grid can store those marks in its cells if the caller allows the input to change.',
+    ],
     diagram: ['(0, 1)', '→', 'seen', 'Mark a cell when it joins the queue'],
     passages: [
       {
         title: 'Mark a neighbor as soon as you schedule it',
-        text: 'Two neighboring cells can discover the same third cell. Mark each cell at the moment you put it on the stack, so the second discovery finds it already accounted for. This example keeps the marks in a separate set so the grid can be used again.',
-        examples: [example('Visit the open cells', `grid = [[1, 1], [1, 1]]
-steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-seen = {(0, 0)}
-pending = [(0, 0)]
-while pending:
-    row, col = pending.pop()
-    for dr, dc in steps:
-        r, c = row + dr, col + dc
-        cell = (r, c)
-        inside = 0 <= r < 2 and 0 <= c < 2
-        open_cell = inside and grid[r][c]
-        if open_cell and cell not in seen:
-            seen.add(cell)
-            pending.append(cell)
-print(sorted(seen))`, '[(0, 0), (0, 1), (1, 0), (1, 1)]')],
+        text: 'Take the graph traversal above and give it a grid. Generate each cell’s neighbors with the four offsets and keep the ones you can enter. Mark a cell as soon as you put it on the stack, just as you marked the neighbors in the graph.',
+        examples: [example('Visit the open cells', `def reachable_cells(grid):
+    if not grid or not grid[0] or not grid[0][0]:
+        return set()
+    rows, cols = len(grid), len(grid[0])
+    steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    seen = {(0, 0)}
+    pending = [(0, 0)]
+    while pending:
+        row, col = pending.pop()
+        for dr, dc in steps:
+            r, c = row + dr, col + dc
+            if not (0 <= r < rows and 0 <= c < cols):
+                continue
+            cell = (r, c)
+            if grid[r][c] and cell not in seen:
+                seen.add(cell)
+                pending.append(cell)
+    return seen
+
+grid = [[1, 1, 0], [1, 1, 0]]
+print(sorted(reachable_cells(grid)))`, '[(0, 0), (0, 1), (1, 0), (1, 1)]')],
       },
     ],
     takeaway: 'A visited mark means the work is already scheduled. Put the mark where the work enters the stack or queue.',
   },
   'heap-pitfall': {
-    indexTitle: 'Top K heaps',
-    title: 'Choosing the right end of a heap',
-    intro: 'The usual <code>heapq</code> operations put the smallest value at the root. That is exactly what you want when the root is the weakest of your top candidates. To take the largest value first, use the <code>_max</code> operations in Python 3.14 or later. On older versions, push negative numbers and negate them again when you pop.',
-    diagram: ['[7, 8, 9]', '→', '7', 'The smallest candidate sits at the root'],
+    indexTitle: 'Min-heaps and top k',
+    title: 'Use a min-heap and keep the top k',
+    intro: [
+      'Use a heap when items arrive over time and you repeatedly need the next item by priority. Python’s <code>heapq</code> min-heap makes the smallest entry available at index zero and restores heap order after a push or pop.',
+      'Once that pattern is familiar, use a fixed-size min-heap for the largest <code>k</code> values. The smallest of those candidates is the one a new value has to beat.',
+    ],
+    diagram: ['[4, 7, 9, 8]', '→', 'heap[0] = 4', 'Only the root is guaranteed to be the minimum'],
     passages: [
       {
         title: 'Keep just enough values in the heap',
-        text: 'Keep the three largest values you have seen by holding three candidates in a min-heap. The root is the weakest candidate, so each fourth value can compete with it. The negation trick in the introduction works on older Python releases. Python 3.14 added max-heap operations with a <code>_max</code> suffix.',
+        text: 'The first example used the root to find the minimum. Now use that minimum to decide who loses a spot among the three largest values. Push each new value and discard the smallest whenever you have four candidates. By the time 8 arrives, it can take 4’s place without sorting everything you’ve seen.',
         examples: compare(
           example('By hand', `from heapq import heappop, heappush
 values = [7, 1, 9, 4, 8]
@@ -291,6 +342,7 @@ print(nlargest(3, values))`, '[9, 8, 7]'),
         why: [
           'The root is the kth largest value once the heap holds k items.',
           '<code>nlargest()</code> returns values in descending order.',
+          'If you need to pop the largest first, store negated priorities in a min-heap, or use the <code>heapq</code> functions with a <code>_max</code> suffix in Python 3.14 and later.',
         ],
       },
       {
@@ -304,10 +356,12 @@ for index, task in enumerate(tasks):
 print(heappop(queue)[2]["name"])`, 'draft')],
       },
     ],
-    takeaway: 'Decide what the root should represent, then give every heap entry a comparison that stays clear when priorities tie.',
+    takeaway: 'Use the root for the priority you need next. Add a sequence number when ties should follow arrival order.',
   },
   'meeting-side': {
+    title: 'Compare intervals and count overlaps',
     indexTitle: 'Meeting Rooms II',
+    intro: 'An interval records a start and an end. Sorting by start lets you compare overlaps as time moves forward. State whether touching endpoints overlap before you merge intervals or count active meetings. <a href="https://leetcode.com/problems/meeting-rooms-ii/" target="_blank" rel="noopener">Practice Meeting Rooms II on LeetCode</a>.',
     diagram: ['9–10', '→', '10–11', 'Two meetings can share one room'],
     passages: [
       {
@@ -325,13 +379,14 @@ for hour in [9, 10, 11, 12]:
     takeaway: 'State whether interval endpoints overlap before you count how many rooms are occupied.',
   },
   'search-pitfall': {
-    indexTitle: 'Search bounds',
-    intro: 'Choose what your search should return before setting its bounds. A search for an insertion point keeps the first possible position until it can rule it out. <code>bisect_left()</code> and <code>bisect_right()</code> give you the two boundaries around equal values.',
+    title: 'Binary search for a value or a boundary',
+    indexTitle: 'Search templates',
+    intro: 'Binary search finds a value in sorted data by discarding half the remaining range at each comparison. First find an exact match using inclusive bounds. Then switch to a boundary search when you need an insertion point or the first of several equal values.',
     diagram: ['lo', '→', 'mid + 1', 'Skip a value you ruled out'],
     passages: [
       {
         title: 'Move the boundary past what you checked',
-        text: 'Look for the first value at least as large as the target. Keep the possible insertion positions between the two bounds. When the middle value is too small, move the lower bound past it. If the value could be the answer, hold it as the upper boundary.',
+        text: 'The exact search can stop at either copy of 4. To find the first copy, keep searching after an equal comparison. Treat <code>hi</code> as a possible insertion position, even when it starts one past the end. A midpoint smaller than the target rules out everything through that index. Otherwise, keep the midpoint as the upper boundary.',
         examples: compare(
           example('By hand', `values = [2, 4, 4, 7]
 target = 4
@@ -357,6 +412,7 @@ print(bisect_left(values, 4))`, '1'),
   },
   'bits-fact': {
     indexTitle: 'Set bits',
+    intro: 'A set bit is a binary digit equal to one. To count set bits in a nonnegative integer, clear the lowest one repeatedly or use Python’s <code>bit_count()</code>.',
     diagram: ['1101', '→', '1100', 'Clear one set bit'],
     passages: [
       {
@@ -382,13 +438,13 @@ print(n.bit_count())`, '3'),
   },
   'undo-pitfall': {
     indexTitle: 'Choose and undo',
-    title: 'Keep the path ready for the next choice',
-    intro: 'Backtracking follows one rhythm. Choose an item, explore with it in the path, then undo that choice. Save a copy when a path becomes an answer so future changes to the path leave the saved answer intact.',
+    title: 'Backtracking with a path of choices',
+    intro: 'Backtracking explores possible answers by extending a partial choice, exploring its continuations, and restoring the previous state. Decide when a path is complete and which choices are allowed from it. Save a copy when the path becomes an answer.',
     diagram: ['[A, B]', '→', '[A]', 'Undo the last choice'],
     passages: [
       {
         title: 'Save a snapshot and then undo the choice',
-        text: 'Let the path describe just the choices on the current branch. When the branch reaches an answer, make a copy before putting that answer away. The final pop returns the path to the state the next branch expects.',
+        text: 'Zoom in on two sibling branches from the subset example. Both start at the same path. Save the left branch with a slice, undo its last choice, then try the right branch. If you saved the list itself, the second branch would change the first answer too.',
         examples: [example('Build two independent paths', `answers = []
 path = ["start"]
 for choice in ["left", "right"]:
@@ -401,7 +457,9 @@ print(answers)`, "[['start', 'left'], ['start', 'right']]")],
     takeaway: 'Name what the current path represents so you can check what to undo before trying the next choice.',
   },
   cache: {
+    title: 'Least-recently-used caches',
     indexTitle: 'Cache recency',
+    intro: 'Memoization saved answers for later use. A cache with a fixed capacity also needs a rule for what to discard. Least recently used (LRU) keeps recently touched keys near the front, so an insertion can evict from the other end.',
     diagram: ['[C, B, A]', '→', '[A, C, B]', 'Reading A makes it most recent'],
     passages: [
       {
@@ -419,6 +477,11 @@ print(answers)`, "[['start', 'left'], ['start', 'right']]")],
   },
   gauntlet: {
     indexTitle: 'Boss gauntlet',
+    title: 'Practice a timed interview problem',
+    intro: [
+      'State the inputs, return value, and constraints aloud. Work a small case by hand, explain your approach and its cost, then code it. Before you stop the timer, run a normal case and one edge case.',
+      'For a follow-up, try <a href="https://leetcode.com/problems/median-of-two-sorted-arrays/" target="_blank" rel="noopener">Median of Two Sorted Arrays</a> after binary search, or <a href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank" rel="noopener">Merge k Sorted Lists</a> after linked lists and heaps.',
+    ],
     diagram: ['walls 4 & 3', '→', 'level 3', 'The shorter wall sets the level'],
     passages: [
       {

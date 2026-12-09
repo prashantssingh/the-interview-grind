@@ -21,9 +21,9 @@ export const countPassage = {
   ],
   instruction: 'Advance one character at a time, and watch the code on the right keep pace with the stage.',
   why: [
-    'No missing-key check to write — and none to forget.',
-    'One line does the counting, and <code>most_common(2)</code> sorts the result for free.',
-    'Write the loop by hand only when the counting rule itself is custom.',
+    '<code>Counter</code> starts a missing key at zero, just like the hand-written loop.',
+    'Once the counts are built, <code>most_common(2)</code> returns the two highest counts in descending order.',
+    'Keep the hand-written loop when your update needs something more specific than adding one.',
   ],
 };
 

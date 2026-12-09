@@ -1,6 +1,7 @@
 import { chapterLessons } from './chapter-lessons.js';
 import { pythonExamples } from './python-examples.js';
 import { village, villageTitles } from './curriculum.js';
+import { topicStarters } from './topic-starters.js';
 import { villageLessons } from './village-lessons.js';
 import { walkthroughs } from './walkthroughs/walkthroughs.js';
 
@@ -23,7 +24,7 @@ export function getVillagePassages(concept, start = 0) {
 
 export function getChapterPassages(concept) {
   const { passages } = concept.passages ? concept : chapterLessons[concept.id];
-  return passages.map(({ id, title, text, why, examples, trace }, index) => ({
+  const existing = passages.map(({ id, title, text, why, examples, trace }, index) => ({
     id: id ?? `${concept.id}-idea-${index}`,
     title,
     text,
@@ -32,6 +33,8 @@ export function getChapterPassages(concept) {
     examples: trace ? walkthroughs[concept.demo].examples : examples,
     recommended: index === 0 && ['compare-pitfall', 'editing-pitfall'].includes(concept.id),
   }));
+  const starter = topicStarters[concept.id];
+  return starter ? [starter, ...existing] : existing;
 }
 
 export function getConceptContent(stop, concept) {
@@ -43,7 +46,6 @@ export function getConceptContent(stop, concept) {
     hashing,
     title: villageTitles[concept.id] ?? copy.title ?? concept.title,
     intro: isVillageLesson && (copy.prompts || hashing) ? undefined : copy.intro ?? concept.text,
-    treeExample: concept.id === 'recursion-pitfall' ? stop.problems.find(({ num }) => num === 102)?.examples[0] : undefined,
     takeaway: concept.takeaway ?? copy.takeaway,
   };
 }

@@ -1,6 +1,12 @@
 import book from 'lucide-react/dist/esm/icons/book-open.js';
+import chevron from 'lucide-react/dist/esm/icons/chevron-down.js';
+import shield from 'lucide-react/dist/esm/icons/shield.js';
+import trophy from 'lucide-react/dist/esm/icons/trophy.js';
+import { useEffect, useRef, useState } from 'react';
 import { chapterLessons } from '../../data/chapter-lessons.js';
 import { stops, village, villageSections, villageTitles } from '../../data/curriculum.js';
+import { ultimateQuests } from '../../data/ultimate-quests.js';
+import { useCoursePosition } from '../app/use-course-position.js';
 import { Icon } from './ui.jsx';
 
 function ChapterLinks({ stop, current, readLessons }) {
@@ -27,10 +33,50 @@ function ChapterLinks({ stop, current, readLessons }) {
   </ol>;
 }
 
-export function CourseIndex({ stop, current, readLessons }) {
-  return <aside className="course-shell">
-    <nav className="course-index" aria-label="Course index">
-      <h2><Icon svg={book} /> Course index</h2>
+function QuestEntry({ quest, active, current, sidebar }) {
+  const [open, setOpen] = useState(true);
+  const toggle = useRef(null);
+  const id = `index-${quest.id}-topics`;
+  const title = <><Icon className="index-quest-mark" svg={quest.id === 'blind-75' ? shield : trophy} />{quest.name}</>;
+
+  useEffect(() => {
+    if (!active || !open) return;
+    const dismiss = (event) => {
+      if (!sidebar.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('click', dismiss);
+    return () => document.removeEventListener('click', dismiss);
+  }, [active, open, sidebar]);
+
+  return <li className="index-quest" data-quest={quest.id} data-active={active || undefined} onKeyDown={(event) => {
+    if (event.key !== 'Escape' || !active || !open) return;
+    event.preventDefault();
+    setOpen(false);
+    toggle.current.focus();
+  }}>
+    {active ? <>
+      <button type="button" ref={toggle} className="index-quest-title" aria-current="page" aria-controls={id}
+        aria-expanded={open} onClick={() => setOpen((expanded) => !expanded)}>
+        {title}<Icon className="icon index-quest-chevron" svg={chevron} />
+      </button>
+      <div className="index-reveal" id={id} data-open={open || undefined} inert={!open}>
+        <ol className="index-branches" aria-label={`${quest.name} topics`} role="list">
+          {quest.categories.map(({ id, title: topicTitle }) => <li key={id}>
+            <a className="index-section" href={`#/${quest.id}/${id}`} aria-current={current === id ? 'location' : undefined}>{topicTitle}</a>
+          </li>)}
+        </ol>
+      </div>
+    </> : <a className="index-quest-title" href={`#/${quest.id}`}>{title}</a>}
+  </li>;
+}
+
+export function CourseIndex({ route, readLessons }) {
+  const { stop, quest } = route;
+  const sidebar = useRef(null);
+  const current = useCoursePosition(sidebar, route);
+  return <aside className="course-shell" data-quest={quest?.id} ref={sidebar}>
+    <nav className="course-index" aria-labelledby="course-index-label">
+      <h2 id="course-index-label"><Icon svg={book} /> Course index</h2>
       <ol className="index-stops" aria-label="Landmarks" role="list">
         {stops.map((item) => {
           const open = item === stop;
@@ -41,6 +87,13 @@ export function CourseIndex({ stop, current, readLessons }) {
             </div>
           </li>;
         })}
+      </ol>
+    </nav>
+    <nav className="index-quests" aria-labelledby="ultimate-quests-label">
+      <h2 id="ultimate-quests-label">Ultimate quests</h2>
+      <ol className="index-quest-list" role="list">
+        {ultimateQuests.map((item) => <QuestEntry quest={item} active={item === quest}
+          current={current} sidebar={sidebar} key={item.id} />)}
       </ol>
     </nav>
   </aside>;

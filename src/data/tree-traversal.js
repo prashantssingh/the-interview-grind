@@ -1,28 +1,46 @@
-const positions = [[46, 16], [22, 48], [70, 48], [53, 80], [88, 80]];
+const tree = {
+  A: ['B', 'C'],
+  B: ['D'],
+  C: [],
+  D: [],
+};
 
-function inorder(node) {
-  return node ? [...inorder(node.left), node, ...inorder(node.right)] : [];
+export const treeRoot = 'A';
+export const treePositions = {
+  A: [50, 14],
+  B: [26, 44],
+  C: [74, 44],
+  D: [14, 78],
+};
+
+export const treeEdges = Object.entries(tree).flatMap(([parent, children]) =>
+  children.map((child) => [parent, child]));
+
+export const treeSetup = `class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+left = TreeNode("B", left=TreeNode("D"))
+root = TreeNode("A", left=left, right=TreeNode("C"))
+`;
+
+function traversalFrames(depthFirst) {
+  const pending = [treeRoot];
+  const visited = [];
+  const frames = [{ pending: [...pending], visited: [] }];
+  while (pending.length) {
+    const node = depthFirst ? pending.pop() : pending.shift();
+    const children = tree[node];
+    visited.push(node);
+    pending.push(...(depthFirst ? [...children].reverse() : children));
+    frames.push({ node, pending: [...pending], visited: [...visited] });
+  }
+  return frames;
 }
 
-export function getTreeTraversal({ input, output }) {
-  const values = JSON.parse(input.slice(input.indexOf('=') + 1));
-  let nextPosition = 0;
-  const slots = values.map((value, index) => {
-    if (value === null) return null;
-    const [x, y] = positions[nextPosition++];
-    return { value, index, x, y };
-  });
-  const nodes = slots.filter(Boolean);
-  nodes.forEach((node, index) => {
-    node.left = slots[2 * index + 1];
-    node.right = slots[2 * index + 2];
-  });
-  const levels = JSON.parse(output);
-  const depthOrder = inorder(nodes[0]);
-  return {
-    nodes,
-    depthOrder,
-    breadthResult: levels.map((level) => `[${level.join(', ')}]`).join(' · '),
-    depthResult: depthOrder.map(({ value }) => value).join(' → '),
-  };
-}
+export const treeTraversals = {
+  dfs: { title: 'DFS', next: 'Take from the right', collection: 'Stack', frames: traversalFrames(true) },
+  bfs: { title: 'BFS', next: 'Take from the left', collection: 'Queue', frames: traversalFrames(false) },
+};

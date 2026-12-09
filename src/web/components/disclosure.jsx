@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-export function Disclosure({ id, label, title = label, why = false, children }) {
+export function Disclosure({ id, label, title = label, why = false, className, children }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   const close = useRef(null);
@@ -11,7 +11,8 @@ export function Disclosure({ id, label, title = label, why = false, children }) 
     if (hasOpened.current) (open ? close : trigger).current.focus({ preventScroll: true });
   }, [open]);
 
-  return <div className={why ? 'lesson-disclosure lesson-why' : 'lesson-disclosure'} onKeyDown={(event) => {
+  const classes = ['lesson-disclosure', why && 'lesson-why', className].filter(Boolean).join(' ');
+  return <div className={classes} onKeyDown={(event) => {
     if (event.key !== 'Escape' || !open) return;
     event.preventDefault();
     setOpen(false);

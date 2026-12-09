@@ -23,7 +23,7 @@ export const chapterTopics = {
   ridge: [
     { id: 'binary-search', title: 'Binary search', lessons: ['search-pitfall', 'bisect-records'] },
     { id: 'sliding-windows', title: 'Sliding windows', lessons: ['window-collections'] },
-    { id: 'bit-manipulation', title: 'Bit manipulation', lessons: ['bits-fact', 'bit-operators'] },
+    { id: 'bit-manipulation', title: 'Bit manipulation', lessons: ['bit-operators', 'bits-fact'] },
   ],
   mountains: [
     { id: 'backtracking', title: 'Backtracking', lessons: ['undo-pitfall', 'choice-iterators'] },

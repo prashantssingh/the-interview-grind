@@ -1,5 +1,6 @@
 import { motionPreference, reduceMotion } from '../../app/motion.js';
 import { walkthroughs } from '../../../data/walkthroughs/walkthroughs.js';
+import { pointToCodeLine } from '../../components/code-line-pointer.js';
 
 const arrivalMotion = { duration: 240, easing: 'ease-out' };
 const linger = 1050;
@@ -14,7 +15,7 @@ function showHashingFrame(passage, frame, position, last) {
     [hand, frame.trace, value],
     [counterPanel, complete ? 3 : position ? 1 : 0],
   ]) {
-    panel.querySelectorAll('.lesson-code-lines li').forEach((row, index) => row.toggleAttribute('data-active-line', index === line));
+    pointToCodeLine(panel, line);
     panel.querySelector('.lesson-live samp').textContent = `counts = ${value}`;
     const output = panel.querySelector('.lesson-output');
     output.querySelector('samp').textContent = complete ? result ?? output.dataset.traceOutput : '';
@@ -31,6 +32,7 @@ function mountPlayer(player, onStep) {
   const stage = player.querySelector('.demo-stage');
   const visual = player.querySelector('.demo-visual');
   const destination = player.querySelector('[data-destination]');
+  const resultToken = player.querySelector('[data-result-token]');
   const queue = player.querySelector('[data-traversal-queue]');
   const frequencyMaps = [...player.querySelectorAll('[data-frequency-map]')].map((group) => ({
     group, value: group.querySelector('[data-frequency-value]'),
@@ -120,19 +122,10 @@ function mountPlayer(player, onStep) {
     for (const [index, { key, value, slice }] of frame.items.entries()) {
       let item = existing.get(key);
       if (!item) {
-        item = document.createElement(dictionary ? 'div' : 'span');
+        item = resultToken.cloneNode(true);
+        item.removeAttribute('data-result-token');
         item.dataset.key = key;
-        if (dictionary) {
-          item.className = 'dc-row';
-          const label = document.createElement('span');
-          label.textContent = key;
-          const tally = document.createElement('span');
-          tally.className = 'demo-number';
-          const digit = document.createElement('span');
-          digit.className = 'dc-val';
-          tally.append(digit);
-          item.append(label, tally);
-        }
+        if (dictionary) item.querySelector('[data-token-key]').textContent = key;
       }
       item.classList.toggle('demo-changed', key === frame.active);
       item.classList.toggle('demo-in-slice', Boolean(slice));
@@ -161,7 +154,7 @@ function mountPlayer(player, onStep) {
     const read = new Set(config.values.slice(0, position).map((_, index) => sourceIndex(index)));
     sources.forEach((source, index) => {
       source.toggleAttribute('data-read-letter', read.has(index));
-      source.toggleAttribute('data-active-letter', position > 0 && index === sourceIndex(position - 1));
+      source.toggleAttribute('data-active-letter', index === (frame.source ?? (position ? sourceIndex(position - 1) : -1)));
     });
     if (dictionary) {
       caption.textContent = position ? frame.caption : 'No entries yet. The first character creates the first key.';
@@ -169,10 +162,7 @@ function mountPlayer(player, onStep) {
     } else {
       caption.textContent = frame.caption;
       panels.forEach((panel, index) => {
-        const active = frame.lines?.[index] ?? frame.line;
-        panel.querySelectorAll('.lesson-code-lines li').forEach((line, number) => {
-          line.toggleAttribute('data-active-line', active === number);
-        });
+        pointToCodeLine(panel, frame.lines?.[index] ?? frame.line);
         panel.querySelector('.lesson-live samp').textContent = frame.live;
         const output = panel.querySelector('.lesson-output');
         output.querySelector('samp').textContent = position === last ? output.dataset.traceOutput : '';
@@ -237,18 +227,25 @@ function mountPlayer(player, onStep) {
 
   function travel(to, mode) {
     const forward = to > position;
-    const target = slot(frameAt(Math.max(to, position)));
+    const frame = frameAt(Math.max(to, position));
+    const targetSource = sources[frame.toSource];
+    const target = targetSource ? null : slot(frame);
     const visualBounds = visual.getBoundingClientRect();
     const source = sources[sourceIndex(Math.max(to, position) - 1)];
     const sourceBounds = source.getBoundingClientRect();
     const startX = sourceBounds.left - visualBounds.left;
     const startY = sourceBounds.top - visualBounds.top;
-    const endX = target ? target.x + (target.width - sourceBounds.width) / 2 : startX;
-    const endY = target ? target.y + (target.height - sourceBounds.height) / 2 : startY;
+    const targetBounds = targetSource?.getBoundingClientRect();
+    const endX = targetBounds ? targetBounds.left - visualBounds.left :
+      target ? target.x + (target.width - sourceBounds.width) / 2 : startX;
+    const endY = targetBounds ? targetBounds.top - visualBounds.top :
+      target ? target.y + (target.height - sourceBounds.height) / 2 : startY;
     const sourcePoint = `translate(${startX}px, ${startY}px)`;
     const targetPoint = `translate(${endX}px, ${endY}px)`;
 
     flight.textContent = source.textContent;
+    if (source.dataset.tokenLayout) flight.dataset.tokenLayout = source.dataset.tokenLayout;
+    else flight.removeAttribute('data-token-layout');
     flight.hidden = false;
     if (target) {
       pending.style.cssText = `left:${target.x}px;top:${target.y}px;width:${target.width}px;height:${target.height}px`;
@@ -259,7 +256,7 @@ function mountPlayer(player, onStep) {
     const animation = flight.animate([
       { transform: start, opacity: .42 },
       { transform: start, opacity: .76, offset: .18 },
-      { transform: end, opacity: target ? 1 : .15 },
+      { transform: end, opacity: target || targetBounds ? 1 : .15 },
     ], { duration: 620, easing: 'cubic-bezier(.3, .65, .25, 1)', fill: 'both' });
     transit = { animation, to, mode, paused: false, arrived: false };
     animation.onfinish = () => {

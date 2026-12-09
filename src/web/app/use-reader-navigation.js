@@ -6,8 +6,9 @@ import { readRoute } from '../../data/route.js';
 const trackTitle = 'The Interview Grind';
 
 function focusDestination(root, route, players, previous) {
-  const { stop, section, page, hasStep } = route;
-  if (!stop) {
+  const { stop, quest, section, villageSection, hasStep } = route;
+  const entry = stop ?? quest;
+  if (!entry) {
     document.title = trackTitle;
     if (previous) {
       const tile = document.getElementById(`tile-${previous.id}`);
@@ -20,12 +21,12 @@ function focusDestination(root, route, players, previous) {
 
   const heading = section ? document.getElementById(section) : null;
   const destination = heading?.matches('h2[id], h3[id]') ? heading : root.querySelector('#lesson-title');
-  const pageHeading = page && document.getElementById(page);
-  document.title = [pageHeading?.textContent, stop.name, trackTitle].filter(Boolean).join(' · ');
+  const villageHeading = villageSection && document.getElementById(villageSection);
+  document.title = [villageHeading?.textContent, entry.name, trackTitle].filter(Boolean).join(' · ');
   const foldedBar = destination.closest('[data-folded]')?.querySelector('.read-card-bar');
   (foldedBar ?? destination).focus({ preventScroll: true });
-  if (hasStep && players.scrollTo(section)) return;
-  if (destination.id === 'lesson-title' || destination === pageHeading) window.scrollTo(0, 0);
+  if (hasStep && players?.scrollTo(section)) return;
+  if (destination.id === 'lesson-title' || section === 'foundations') window.scrollTo(0, 0);
   else (destination.closest('.lesson-card, .problem-card, .lesson-section') ?? destination).scrollIntoView({ block: 'start' });
 }
 
@@ -33,7 +34,7 @@ export function useReaderNavigation(rootRef) {
   const [navigation, setNavigation] = useState(() => ({ route: readRoute(location.hash) }));
   const { route, stepOnly, fromPlayer } = navigation;
   const renderedRoute = useRef(route);
-  const players = useWalkthroughs(rootRef, route.stop, route.page, (lessonId, frame, mode) => {
+  const players = useWalkthroughs(rootRef, route.stop, (lessonId, frame, mode) => {
     const hash = `#/${route.stop.id}/${lessonId}/step/${frame}`;
     if (location.hash !== hash) history[mode === 'auto' ? 'replaceState' : 'pushState'](null, '', hash);
     const next = readRoute(hash);
@@ -42,7 +43,7 @@ export function useReaderNavigation(rootRef) {
   });
 
   useLayoutEffect(() => {
-    const previous = renderedRoute.current.stop;
+    const previous = renderedRoute.current.stop ?? renderedRoute.current.quest;
     renderedRoute.current = route;
     if (fromPlayer) return;
     players.current?.restore(route.section, route.hasStep ? route.step : undefined);
@@ -55,7 +56,7 @@ export function useReaderNavigation(rootRef) {
     function navigate() {
       const next = readRoute(location.hash);
       const previous = renderedRoute.current;
-      const withinTrace = previous.stop === next.stop && previous.section === next.section && (next.hasStep || previous.hasStep);
+      const withinTrace = next.stop && previous.stop === next.stop && previous.section === next.section && (next.hasStep || previous.hasStep);
       if (!withinTrace) players.current?.pause();
       flushSync(() => setNavigation({ route: next, stepOnly: withinTrace }));
     }

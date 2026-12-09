@@ -5,7 +5,7 @@ export const pythonLessons = {
     {
       id: 'small-classes',
       title: 'Writing small classes',
-      intro: 'Give a class the state it needs to remember. A counter is a good first example because two counters can run the same method and still keep separate totals.',
+      intro: 'The defaults lesson made one call’s state leak into another. Sometimes you do want later calls to remember a value, as long as each object owns its own copy. A small class lets you choose what belongs on the object and what can stay local to a method.',
       diagram: ['first.total', '≠', 'second.total', 'Each object has its own state'],
       passages: [
         {
@@ -38,7 +38,7 @@ print(first.add(4))`, '5\n1\n9')],
     {
       id: 'alphabet-counts',
       title: 'Count letters in fixed slots',
-      intro: 'When the input is limited to lowercase English letters, you can give each letter a permanent position in a list of 26 counts.',
+      intro: 'You can keep the same frequency-counting loop and change where the counts live. If the input guarantees lowercase English letters, each letter can have a permanent position in a list of 26 counts.',
       diagram: ['ord("c") − ord("a")', '→', '2', 'The difference selects a slot'],
       passages: [
         {
@@ -63,7 +63,7 @@ print(counts[:3])`, '[2, 1, 2]')],
       id: 'dictionary-order',
       title: 'Dictionary order and eviction',
       indexTitle: 'Dictionary order',
-      intro: 'Sometimes order tells part of the story. Think of two entries arriving in a queue and then an update arriving for the first entry.',
+      intro: 'Two frequency maps can be equal even when they print in a different order. When you iterate a dictionary, the keys come out in the order they were inserted. See what happens when you update a value, then try removing the first key with <code>OrderedDict</code>.',
       diagram: ['[draft, review]', '→', '[review]', 'Remove the first entry'],
       passages: [
         {
@@ -92,7 +92,7 @@ print(list(ordered))`, "['draft', 'review']\n('draft', 3)\n['review']")],
       id: 'array-tools',
       title: 'Write into a list and track running values',
       indexTitle: 'Array tools',
-      intro: 'A pass over a list is easier to reason about when you give each variable one job. An index can mark the next write, a running total can summarize a prefix, and a separate value can hold the best result you’ve seen.',
+      intro: 'Earlier we walked backward to keep deletions from shifting the unread items. Here we keep a separate write position and trim the tail once. The same idea of carrying only what the next iteration needs also gives you running totals and running minimums.',
       diagram: ['[0, 4, 0, 7]', '→', '[4, 7]', 'Keep the same list and compact its contents'],
       passages: [
         {
@@ -143,7 +143,7 @@ print(smallest([]))`, '4\nNone')],
       id: 'skip-equal-values',
       title: 'Skip equal neighbors in a sorted range',
       indexTitle: 'Skip equal values',
-      intro: 'Sorting brings equal items together. Once they’re neighbors, a single comparison tells you whether you’ve already handled that value in the current range.',
+      intro: 'The first pair search used sorted order to rule out candidates. It also puts equal candidates side by side. That means one comparison can tell you whether you’ve already handled a value in the range you’re searching.',
       diagram: ['[1, 1, 2, 2, 3]', '→', '[1, 2, 3]', 'Keep the first item of each run'],
       passages: [
         {
@@ -169,11 +169,11 @@ print(chosen)`, '[1, 1, 2, 2, 3]\n[1, 2, 3]')],
       id: 'linked-list-guard',
       title: 'Guard both links before a two-step move',
       indexTitle: 'Guard the next link',
-      intro: 'Before a pointer moves two links, ask which references the expression will need to read.',
+      intro: 'The cycle example could take two steps because every node had a next link. Try the same move on a chain that ends. The guard has to protect both link reads in <code>fast.next.next</code>.',
       diagram: ['A → B → C', '→', 'C', 'Check for a next node before reading its link'],
       passages: [
         {
-          title: 'Let and check the links in order',
+          title: 'Check both links in order',
           text: 'Python evaluates <code>fast and fast.next</code> from left to right. If <code>fast</code> is <code>None</code>, it stops before reading <code>.next</code>. If <code>fast.next</code> is <code>None</code>, the loop stops before trying to follow its link. Here the first move lands at C, and the guard ends the walk there.',
           examples: [example('Try a three-node chain', `class ListNode:
     def __init__(self, value, next=None):
@@ -194,7 +194,7 @@ print(fast.value if fast else None)`, 'A\nC')],
       id: 'index-stack',
       title: 'Keep positions in a monotonic stack',
       indexTitle: 'Monotonic stack',
-      intro: 'A plain list can hold the positions you are still waiting to resolve. Those positions let you recover both the original values and their distances.',
+      intro: 'A monotonic stack keeps its values in sorted order from bottom to top. To find the next larger item, keep unresolved indices in nonincreasing value order. A new larger value resolves every smaller value it pops.',
       diagram: ['values[0] = 4', '→', '4 − 0', 'Indices tell you how far apart the items are'],
       passages: [
         {
@@ -221,7 +221,7 @@ print(distance)`, '[4, 1, 2, 1, 0]')],
       id: 'tree-nodes',
       title: 'Build a tree you can trace',
       indexTitle: 'Tree nodes and depth',
-      intro: 'For a quick test, build the tree yourself. Three or four named nodes make it easy to predict what your code should visit and spot the first place it goes astray.',
+      intro: 'Build the same four-node tree from the traversal comparison. You can check the queue at every step because you already know when D should arrive. Then try the opposite shape, a long chain, to see where recursive calls can run into a limit.',
       diagram: ['TreeNode("B")', '→', 'root.left', 'A link points to another node'],
       demo: 'tree-queue',
       passages: [
@@ -266,7 +266,7 @@ finally:
       id: 'graph-neighbors',
       title: 'Build neighbor lists and follow a queue',
       indexTitle: 'Neighbor lists and queues',
-      intro: 'An edge list says which nodes are connected. A neighbor list tells you where you can go from each node.',
+      intro: 'The first graph example started with neighbor lists already built. If the input gives you pairs of endpoints, collect the neighbors for each node once. Then the queue can ask for D’s neighbors directly whenever it visits D.',
       diagram: ['("A", "B")', '→', 'A: [B], B: [A]', 'Record both directions for an undirected edge'],
       demo: 'graph-queue',
       passages: [
@@ -288,7 +288,7 @@ finally:
       id: 'heap-library',
       title: 'Prepare a heap and select by a key',
       indexTitle: 'Heap library tools',
-      intro: 'Choose the tool based on how many answers you need. An existing batch can become a heap, a handful of results can come from <code>nsmallest()</code>, and a single result often needs just <code>min()</code> or <code>max()</code>.',
+      intro: 'Use <code>heapify()</code> to build a heap from a batch. For the best few records, use <code>nsmallest()</code> with a key. For a single extreme, use <code>min()</code> or <code>max()</code>.',
       diagram: ['[7, 4, 9, 2]', '→', 'heap[0] = 2', 'Heapify makes the smallest item available first'],
       passages: [
         {
@@ -324,7 +324,7 @@ print(max(tasks, key=duration))`, "[('draft', 3), ('notes', 5)]\n('draft', 3)\n(
       id: 'schedule-by-end',
       title: 'Sort intervals and peek at the earliest finish',
       indexTitle: 'Scheduling with a heap',
-      intro: 'Two times matter when you schedule an interval. Its start tells you when to consider it. The earliest finish tells you when an active slot becomes free.',
+      intro: 'Counting every active meeting at each time works on the tiny example above. With more meetings, sort by start time and reuse the heap to track which room can free up first.',
       diagram: ['[(9, 10), (9, 11)]', '→', '10', 'The earliest finish is at the root'],
       passages: [
         {
@@ -340,7 +340,7 @@ for start, end in intervals:
         heappop(active)
     heappush(active, end)
     print(start, len(active))`, '9 1\n9 2\n10 2')],
-          why: ['To sort by end time for a different scheduling rule, make the key return <code>interval[1]</code>.'],
+          why: ['For Meeting Rooms II, record the largest heap size after any insertion. That peak is the number of rooms needed.'],
         },
       ],
       takeaway: 'In a sweep by start time, store finish times in the heap so that the next slot to free is always easy to find.',
@@ -351,7 +351,7 @@ for start, end in intervals:
       id: 'bisect-records',
       title: 'Search and insert records by key',
       indexTitle: 'Bisect by key',
-      intro: 'A sorted list of records can be searched by one field. Choose the field when you sort, and use the same field when you search or insert.',
+      intro: 'The boundary search gave you an insertion position for a number. For a list of records, keep the same idea and choose one field to compare. Search and insertion need to agree with the order you sorted by.',
       diagram: ['[8, 12, 12, 20]', '→', '[1, 3)', 'The equal keys sit between the two insertion positions'],
       passages: [
         {
@@ -380,13 +380,13 @@ print([name for name, _ in tasks])`, "1\n3\n['draft', 'review', 'notes', 'send']
       id: 'window-collections',
       title: 'Choose what a sliding window remembers',
       indexTitle: 'Window collections',
-      intro: 'Sometimes a window needs a count of each item. Sometimes it needs only the items that could still become the maximum. Pick the collection that matches the question you’ll ask at each step.',
+      intro: 'A sliding window covers consecutive items between two edges. For a fixed size, remove one item each time you add another. For a variable size, advance the left edge until the window is valid. Start with a running sum, then add counts or a deque when the question needs them.',
       diagram: ['[4, 2] → [2, 5]', '→', '5', 'Only live candidates can supply the maximum'],
       passages: [
         {
           id: 'search-pitfall-idea-1',
           title: 'Update the window while you move it',
-          text: 'Let the right edge bring in a value and update its count immediately. If that makes the window invalid, remove each left value from the counts before advancing the edge. Here a window is valid when it contains at most one kind of letter.',
+          text: 'The first window moved its left edge on a schedule because the size was fixed. Here the window grows until it contains a second kind of letter. The right edge adds to the counts, and the left edge moves only as far as it needs to restore a single kind.',
           examples: [example('Maintain a window of one kind', `text = "abb"
 counts = {}
 left = 0
@@ -448,7 +448,7 @@ print(largest)`, '[4, 5, 5, 3]')],
       id: 'bit-operators',
       title: 'Read, shift, and mask bits',
       indexTitle: 'Bit operators and masks',
-      intro: 'Write out a few bits before reaching for a shortcut. The individual columns make it easier to predict what an operator will keep or change.',
+      intro: 'Binary integers use powers of two. Count bit positions from zero on the right. A mask such as <code>1 &lt;&lt; i</code> selects bit <code>i</code>, which you can test with AND, set with OR, or toggle with XOR.',
       diagram: ['1100 & 1010', '→', '1000', 'AND keeps bits set on both sides'],
       passages: [
         {
@@ -481,7 +481,7 @@ print(f"{-1 & 0xFFFFFFFF:08X}")`, '0100\n4 3\nFFFFFFFF')],
       id: 'choice-iterators',
       title: 'Check small choice sets with itertools',
       indexTitle: 'Permutations and combinations',
-      intro: 'A tiny exhaustive check can tell you whether your hand-written branching code missed a choice.',
+      intro: 'A permutation treats different orders as different results. A combination selects a group of items regardless of order. Use a tiny exhaustive example to check that your backtracking code generates the choices you intended.',
       diagram: ['(A, B) and (B, A)', '↔', '(A, B)', 'Order matters for permutations'],
       passages: [
         {
@@ -500,19 +500,27 @@ print(list(combinations(items, 2)))`, "[('A', 'B'), ('A', 'C'), ('B', 'A'), ('B'
       id: 'memoized-arguments',
       title: 'Fill a table or cache a result',
       indexTitle: 'Tables and memoized recursion',
-      intro: 'Start by deciding what one subproblem means. You can fill its result in a table as you go, or let a memoized function remember that result when it sees the same arguments again.',
+      intro: 'When two branches lead to the same smaller question, you can reuse the answer. Give that question a name before choosing how to store it. The first example builds answers in a table. The second saves them as recursive calls return.',
       diagram: ['total((4, 6))', '→', '10', 'The second call reuses a stored result'],
       passages: [
         {
           id: 'undo-pitfall-idea-1',
           title: 'Say what one table entry means',
-          text: 'For this example, an entry means the best total ending at exactly that position when you can move one or two steps. At the next position, take the better of its two possible predecessors before adding its value.',
-          examples: [example('Write the recurrence in code', `scores = [2, -3, 4, 6]
-best = [scores[0], scores[0] + scores[1]]
-for index in range(2, len(scores)):
-    previous = max(best[-1], best[-2])
-    best.append(scores[index] + previous)
-print(best)`, '[2, -1, 6, 12]')],
+          text: 'Start at position zero and take one or two steps at a time. Let <code>best[i]</code> be the best total ending exactly at <code>i</code>. At zero only its own score counts. At later positions, add the current score to the better of the predecessors that exist. At index 2, you can jump straight from index 0 and skip the negative score. The best total there is <code>2 + 4</code>. At index 3, extend that total by 6.',
+          why: ['Each answer uses only earlier table entries, so one left-to-right pass is enough.'],
+          examples: [example('Fill a bottom-up table', `def best_totals(scores):
+    if not scores:
+        return []
+    best = [scores[0]]
+    for i in range(1, len(scores)):
+        previous = best[i - 1]
+        if i >= 2:
+            previous = max(previous, best[i - 2])
+        best.append(scores[i] + previous)
+    return best
+
+print(best_totals([2, -3, 4, 6]))
+print(best_totals([2]))`, '[2, -1, 6, 12]\n[2]')],
         },
         {
           id: 'memoized-arguments-idea-0',

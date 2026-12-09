@@ -6,9 +6,8 @@ import { villageLessons } from '../../data/village-lessons.js';
 import { HashingLesson } from '../features/hashing/hashing-lesson.jsx';
 import { ConceptDiagram } from './concept-diagram.jsx';
 import { LessonPassage } from './lesson-passage.jsx';
-import { openingParagraphs } from './opening-copy.js';
 import { ReadCard } from './read-card.jsx';
-import { Icon, RichText } from './ui.jsx';
+import { Icon, RichText, SectionDivider } from './ui.jsx';
 
 function RecommendedReading() {
   const [firstLesson] = village.concepts;
@@ -51,25 +50,26 @@ function ChapterPassages({ concept, takeaway }) {
   </>;
 }
 
-function ConceptOpening({ concept, title, intro, diagram, frequencyMaps, treeExample }) {
-  const paragraphs = openingParagraphs(concept.id, intro);
-  return <header className="concept-opening" data-grouped={paragraphs.length > 1 || undefined}>
+function ConceptOpening({ concept, title, intro, diagram, frequencyMaps }) {
+  const paragraphs = [intro].flat().filter(Boolean);
+  return <header className="concept-opening">
+    <SectionDivider />
     <div className="card-head">
       <h3 id={concept.id} tabIndex={-1}>{title}</h3>
     </div>
     {paragraphs.length > 0 && <div className="concept-copy">
       {paragraphs.map((paragraph) => <RichText key={paragraph} className="concept-intro">{paragraph}</RichText>)}
     </div>}
-    <ConceptDiagram diagram={diagram} frequencyMaps={frequencyMaps} treeExample={treeExample} />
+    <ConceptDiagram diagram={diagram} frequencyMaps={frequencyMaps} />
   </header>;
 }
 
 export function ConceptCard({ stop, concept, optional }) {
   const isVillageLesson = stop === village && !concept.passages;
-  const { copy, title, intro, hashing, treeExample, takeaway } = getConceptContent(stop, concept);
+  const { copy, title, intro, hashing, takeaway } = getConceptContent(stop, concept);
   return <article className="lesson-card reader-lesson" data-concept-id={concept.id}>
     <ConceptOpening concept={concept} title={title} intro={intro} diagram={copy.diagram}
-      frequencyMaps={copy.frequencyMaps} treeExample={treeExample} />
+      frequencyMaps={copy.frequencyMaps} />
     {!isVillageLesson && <ChapterPassages concept={concept} takeaway={takeaway} />}
     {isVillageLesson && (hashing ? <HashingLesson copy={copy}><VillagePassages concept={concept} start={2} /></HashingLesson> :
       copy.prompts ? <PracticePrompts id={concept.id} title={title} copy={copy} optional={optional} /> : <VillagePassages concept={concept} />)}

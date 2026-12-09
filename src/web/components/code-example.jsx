@@ -24,13 +24,18 @@ function CodePanel({ example, id, tabs, selected, handoff, trace, onHandoff }) {
   </div>;
 }
 
-export function CodeExample({ id, examples, label, handoff = false, trace = false }) {
+export function CodeExample({ id, examples, label, handoff = false, trace = false, onSelect }) {
   const [selected, setSelected] = useState(0);
   const tabButtons = useRef([]);
   const tabs = examples.length > 1;
 
-  function selectAndFocus(index) {
+  function selectExample(index) {
     setSelected(index);
+    onSelect?.(examples[index].key);
+  }
+
+  function selectAndFocus(index) {
+    selectExample(index);
     tabButtons.current[index].focus({ preventScroll: true });
   }
 
@@ -58,7 +63,7 @@ export function CodeExample({ id, examples, label, handoff = false, trace = fals
           ref={(node) => { tabButtons.current[index] = node; }}
           id={`${id}-tab-${key}`} aria-controls={`${id}-panel-${key}`}
           aria-selected={selected === index} tabIndex={selected === index ? 0 : -1}
-          onClick={() => setSelected(index)} onKeyDown={(event) => onTabKey(event, index)}>{title}</button>)}
+          onClick={() => selectExample(index)} onKeyDown={(event) => onTabKey(event, index)}>{title}</button>)}
       </div> : <span>{examples[0].title}</span>}
       <span className="lesson-label" aria-hidden="true">Python</span>
     </div>

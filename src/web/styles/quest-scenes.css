@@ -1,0 +1,206 @@
+.quest-interior-art {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  min-inline-size: 0;
+}
+.quest-animation-toggle {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--quest-border);
+  border-radius: var(--radius-control);
+  background: var(--quest-paper);
+  color: var(--quest-accent);
+  cursor: pointer;
+}
+.quest-animation-toggle:hover { background: var(--quest-tint); }
+
+.quest-scene { position: relative; pointer-events: none; }
+.quest-scene[data-stage="entrance"] {
+  block-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: 900 / 620;
+}
+.quest-scene[data-stage="inside"] {
+  --patrol-duration: 16s;
+  --patrol-play-state: running;
+  inline-size: 100%;
+  max-inline-size: 25rem;
+  aspect-ratio: 2;
+}
+.quest-scene[data-paused] { --patrol-play-state: paused; }
+.quest-scene-art { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+
+.quest-scene[data-quest="blind-75"][data-stage="entrance"] {
+  --path-start-x: 39%;
+  --path-start-y: 94%;
+  --path-turn-x: 51%;
+  --path-turn-y: 73%;
+  --path-end-x: 61%;
+  --path-end-y: 56%;
+}
+.quest-scene[data-quest="neetcode-150"][data-stage="entrance"] {
+  --path-start-x: 51%;
+  --path-start-y: 95%;
+  --path-turn-x: 51%;
+  --path-turn-y: 66%;
+  --path-end-x: 55%;
+  --path-end-y: 48%;
+}
+.quest-scene[data-quest="blind-75"][data-stage="inside"] {
+  --path-start-x: 21%;
+  --path-start-y: 70%;
+  --chest-x: 39%;
+  --chest-y: 72%;
+  --altar-x: 68%;
+  --altar-y: 65%;
+  --wall-x: 87%;
+  --wall-y: 69%;
+  --return-x: 53%;
+  --return-y: 79%;
+  --orb-x: 73%;
+  --orb-y: 39%;
+  --orb-light: #FFB35D;
+}
+.quest-scene[data-quest="neetcode-150"][data-stage="inside"] {
+  --path-start-x: 17%;
+  --path-start-y: 80%;
+  --chest-x: 44%;
+  --chest-y: 74%;
+  --altar-x: 77%;
+  --altar-y: 63%;
+  --wall-x: 90%;
+  --wall-y: 65%;
+  --return-x: 50%;
+  --return-y: 80%;
+  --orb-x: 82%;
+  --orb-y: 34%;
+  --orb-light: #C39AFF;
+}
+
+.quest-traveler, .quest-summon-ring {
+  position: absolute;
+  left: var(--path-start-x);
+  top: var(--path-start-y);
+}
+.quest-traveler {
+  inline-size: clamp(1.5rem, 13%, 2.5rem);
+  block-size: 24%;
+  translate: -50% -100%;
+  transform-origin: center bottom;
+}
+.quest-traveler-turn, .quest-stride { position: absolute; inset: 0; }
+.quest-traveler img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.quest-step-frame, .quest-summon-ring, [data-stage="entrance"] .quest-traveler { opacity: 0; }
+[data-stage="inside"] .quest-stride, .quest-peek-frame { visibility: hidden; }
+.quest-scene:not([data-ready]) .quest-traveler { visibility: hidden; }
+.quest-orb-glow {
+  position: absolute;
+  left: var(--orb-x);
+  top: var(--orb-y);
+  inline-size: 13%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, var(--orb-light), transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.quest-summon-ring {
+  inline-size: 18%;
+  block-size: 8%;
+  translate: -50% -50%;
+  border: 2px solid #FFE0A2;
+  border-radius: 50%;
+  background: var(--quest-accent);
+  box-shadow: 0 0 8px #FFE0A2;
+}
+.tile:is(:hover, :focus-visible) .quest-traveler { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile:is(:hover, :focus-visible) [data-ready] .quest-traveler { animation: quest-approach 2.8s linear both; }
+  .tile:is(:hover, :focus-visible) [data-ready] .quest-summon-ring { animation: quest-summon-ring 720ms ease-out; }
+  .tile:is(:hover, :focus-visible) [data-ready] .quest-idle-frame { animation: quest-idle-stride .36s step-end .52s 6; }
+  .tile:is(:hover, :focus-visible) [data-ready] .quest-step-frame { animation: quest-step-stride .36s step-end .52s 6; }
+
+  [data-stage="inside"][data-ready] .quest-traveler {
+    animation: quest-explore var(--patrol-duration) linear infinite var(--patrol-play-state);
+  }
+  [data-stage="inside"][data-ready] .quest-traveler-turn {
+    animation: quest-explore-turn var(--patrol-duration) step-end infinite var(--patrol-play-state);
+  }
+  [data-stage="inside"][data-ready] .quest-standing-frame {
+    animation: quest-explore-stand var(--patrol-duration) step-end infinite var(--patrol-play-state);
+  }
+  [data-stage="inside"][data-ready] .quest-stride {
+    animation: quest-explore-stride var(--patrol-duration) step-end infinite var(--patrol-play-state);
+  }
+  [data-stage="inside"][data-ready] .quest-idle-frame {
+    animation: quest-idle-stride .36s step-end infinite var(--patrol-play-state);
+  }
+  [data-stage="inside"][data-ready] .quest-step-frame {
+    animation: quest-step-stride .36s step-end infinite var(--patrol-play-state);
+  }
+  [data-stage="inside"][data-ready] .quest-peek-frame {
+    animation: quest-explore-peek var(--patrol-duration) step-end infinite var(--patrol-play-state);
+  }
+  [data-stage="inside"][data-ready] .quest-orb-glow {
+    animation: quest-orb-glow var(--patrol-duration) ease-in-out infinite var(--patrol-play-state);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .quest-animation-toggle { display: none; } }
+
+@keyframes quest-approach {
+  0%, 10% { opacity: 0; translate: -50% calc(-100% + 7px); }
+  18% { opacity: 1; translate: -50% -100%; }
+  0%, 18% { left: var(--path-start-x); top: var(--path-start-y); scale: 1; }
+  55% { left: var(--path-turn-x); top: var(--path-turn-y); scale: .84; }
+  90% { opacity: 1; }
+  100% { left: var(--path-end-x); top: var(--path-end-y); scale: .68; opacity: 0; }
+}
+@keyframes quest-explore {
+  0%, 6%, 96%, 100% { left: var(--path-start-x); top: var(--path-start-y); }
+  19%, 29% { left: var(--chest-x); top: var(--chest-y); }
+  46%, 57% { left: var(--altar-x); top: var(--altar-y); }
+  66%, 76% { left: var(--wall-x); top: var(--wall-y); }
+  88% { left: var(--return-x); top: var(--return-y); }
+}
+@keyframes quest-explore-turn {
+  0%, 98%, 100% { scale: 1 1; }
+  75% { scale: -1 1; }
+}
+@keyframes quest-explore-stand {
+  0%, 19%, 27%, 46%, 55%, 66%, 73%, 96%, 100% { visibility: visible; }
+  6%, 21%, 29%, 48%, 57%, 68%, 76% { visibility: hidden; }
+}
+@keyframes quest-explore-stride {
+  0%, 19%, 46%, 66%, 96%, 100% { visibility: hidden; }
+  6%, 29%, 57%, 76% { visibility: visible; }
+}
+@keyframes quest-explore-peek {
+  0%, 27%, 55%, 73%, 100% { visibility: hidden; }
+  21%, 48%, 68% { visibility: visible; }
+}
+@keyframes quest-orb-glow {
+  0%, 43%, 58%, 100% { opacity: 0; scale: .9; }
+  50% { opacity: .38; scale: 1.1; }
+}
+@keyframes quest-summon-ring {
+  0% { opacity: 0; scale: .55; }
+  30% { opacity: .85; }
+  100% { opacity: 0; scale: 1.25; }
+}
+@keyframes quest-idle-stride { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes quest-step-stride { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }

@@ -1,10 +1,10 @@
 export const villageLessons = {
   'lists-dojo': {
-    intro: 'Lists earn their keep in interviews as both sequences and stacks. Start by asking whether an operation changes the original list.',
+    intro: 'A Python list is a mutable sequence. Create one with <code>a = [3, 1, 2]</code>, read its first item with <code>a[0]</code>, and add to the end with <code>a.append(value)</code>. Before you copy or sort a list, decide whether the caller’s list should change.',
     passages: [
       {
         title: 'Copies and aliases',
-        text: 'Before you change a list, decide whether the original should change too. Assigning the list to another name shares it. <strong>A slice makes a new list</strong>, with any nested objects still shared. Compare the two identity checks, then see how <code>a[::-1]</code> makes a reversed copy of the original.',
+        text: 'Look at the identity checks before looking at the values. After <code>alias = a</code>, both names point to one list. After slicing, the two lists can hold equal values and still be separate objects. That copy is shallow, which matters as soon as a list contains other lists.',
       },
       {
         title: 'Sorting',
@@ -24,7 +24,7 @@ export const villageLessons = {
     ],
   },
   'grid-pitfall': {
-    intro: 'A grid can look right when you print it and still surprise you when you write to one cell.',
+    intro: 'The aliasing rule from Lists explains a common grid bug. A grid is an outer list whose items are row objects. If every item points to the same row, a write through <code>grid[row][col]</code> will show up in several places.',
     passages: [
       {
         title: 'Repeated rows',
@@ -37,7 +37,7 @@ export const villageLessons = {
     ],
   },
   'strings-dojo': {
-    intro: 'Python strings are immutable. When you clean or rearrange characters, you get a new string back.',
+    intro: 'The same indexing and slicing rules work for strings. This time the sequence is immutable. To change the case, reverse the order, or replace part of the text, build a new string from the original.',
     passages: [
       {
         title: 'Clean and split',
@@ -56,7 +56,7 @@ export const villageLessons = {
     drill: 'As a quick drill, reverse only the vowels in a string. Try it in your head, then on paper, then in code.',
   },
   'mutable-pitfall': {
-    intro: 'A default argument can carry state from one call to the next. That is easy to miss in an interview.',
+    intro: 'Shared lists can also turn up across function calls. A default list belongs to the function and is reused each time the argument is omitted. Let the two calls in the first example show the effect, then move the allocation inside the function.',
     passages: [
       {
         title: 'A shared list',
@@ -83,7 +83,7 @@ export const villageLessons = {
       },
       {
         title: 'Group values',
-        text: 'Use <code>defaultdict(list)</code> when each key needs a bucket of values. On the first access to a missing key, Python creates an empty list, so you can append immediately. Follow both appends into the same bucket.',
+        text: 'So far each key held a count. To keep the values themselves, let each key hold a list. With <code>defaultdict(list)</code>, the first access to a missing key creates an empty list. The next value for that key joins the same group.',
       },
       {
         title: 'Check membership',
@@ -92,7 +92,7 @@ export const villageLessons = {
     ],
   },
   'tools-dojo': {
-    intro: 'These four tools keep common interview loops short and readable.',
+    intro: 'Start with a plain loop and name what each iteration needs. Use a comprehension to build a list, <code>enumerate()</code> for an index, <code>zip()</code> for aligned items, and <code>key=</code> to choose what a sort compares.',
     passages: [
       {
         title: 'Filter and transform',
@@ -115,7 +115,7 @@ export const villageLessons = {
     ],
   },
   'gifts-fact': {
-    intro: 'Python handles several small bookkeeping tasks for you. Use these shortcuts when they make your intent clearer.',
+    intro: 'The earlier loops let Python handle positions and pairs. The same instinct helps with arithmetic and assignment. These examples show what to expect when you keep a large result as an integer, swap two values, or need both parts of a division.',
     passages: [
       {
         title: 'Work with large integers',
@@ -132,7 +132,7 @@ export const villageLessons = {
     ],
   },
   fluency: {
-    intro: 'Close the notes and try these four tasks from memory.',
+    intro: 'Close the notes and write a few lines for each task. Use a tiny input so you can predict the result before running it.',
     prompts: [
       { text: 'Write a frequency counter.' },
       { text: 'Reverse a string.' },
@@ -142,7 +142,7 @@ export const villageLessons = {
     drill: 'If one task snags, revisit just that lesson and try it again.',
   },
   'boss-check': {
-    intro: 'Explain these three ideas aloud as if you were teaching a friend.',
+    intro: 'Now describe what the code does in words. For each question, give a two- or three-line example you could talk through in an interview.',
     prompts: [
       { text: 'Why does <code>b = a</code> create an alias?' },
       { text: 'Why does <code>a.sort()</code> return <code>None</code> after sorting?' },

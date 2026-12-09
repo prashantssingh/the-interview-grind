@@ -1,0 +1,260 @@
+[
+  {
+    "id": "arrays-hashing",
+    "title": "Arrays & Hashing",
+    "problems": [
+      {"num": 217, "slug": "contains-duplicate", "title": "Contains Duplicate", "diff": "Easy", "blind75": true, "desc": "Check whether any integer occurs more than once in the list."},
+      {"num": 242, "slug": "valid-anagram", "title": "Valid Anagram", "diff": "Easy", "blind75": true},
+      {"num": 1, "slug": "two-sum", "title": "Two Sum", "diff": "Easy", "blind75": true},
+      {"num": 49, "slug": "group-anagrams", "title": "Group Anagrams", "diff": "Medium", "blind75": true},
+      {"num": 347, "slug": "top-k-frequent-elements", "title": "Top K Frequent Elements", "diff": "Medium", "blind75": true},
+      {"num": 238, "slug": "product-of-array-except-self", "title": "Product of Array Except Self", "diff": "Medium", "blind75": true, "desc": "Build an output list where each position is the product of every other input value. Work in linear time without division."},
+      {"num": 36, "slug": "valid-sudoku", "title": "Valid Sudoku", "diff": "Medium", "desc": "Check the filled cells in a partial Sudoku board for duplicate digits in any row, column, or 3×3 box. You only need to validate the current board."},
+      {"num": 271, "slug": "encode-and-decode-strings", "title": "Encode and Decode Strings", "diff": "Medium", "blind75": true, "desc": "Encode a list of strings as a single string and decode it back to the same list, preserving empty strings and any characters the input may contain.", "practiceSlug": "string-encode-and-decode"},
+      {"num": 128, "slug": "longest-consecutive-sequence", "title": "Longest Consecutive Sequence", "diff": "Medium", "blind75": true}
+    ]
+  },
+  {
+    "id": "two-pointers",
+    "title": "Two Pointers",
+    "problems": [
+      {"num": 125, "slug": "valid-palindrome", "title": "Valid Palindrome", "diff": "Easy", "blind75": true, "desc": "Decide whether the alphanumeric characters form a palindrome after you ignore case and punctuation."},
+      {"num": 167, "slug": "two-sum-ii-input-array-is-sorted", "title": "Two Sum II - Input Array Is Sorted", "diff": "Medium", "desc": "Find the two entries in a sorted array that add to the target. Return their one-based positions using constant extra space."},
+      {"num": 15, "slug": "3sum", "title": "3Sum", "diff": "Medium", "blind75": true},
+      {"num": 11, "slug": "container-with-most-water", "title": "Container With Most Water", "diff": "Medium", "blind75": true},
+      {"num": 42, "slug": "trapping-rain-water", "title": "Trapping Rain Water", "diff": "Hard"}
+    ]
+  },
+  {
+    "id": "sliding-window",
+    "title": "Sliding Window",
+    "problems": [
+      {"num": 121, "slug": "best-time-to-buy-and-sell-stock", "title": "Best Time to Buy and Sell Stock", "diff": "Easy", "blind75": true, "desc": "Choose one day to buy and a later day to sell. Return the largest possible profit, or zero if no trade is profitable."},
+      {"num": 3, "slug": "longest-substring-without-repeating-characters", "title": "Longest Substring Without Repeating Characters", "diff": "Medium", "blind75": true},
+      {"num": 424, "slug": "longest-repeating-character-replacement", "title": "Longest Repeating Character Replacement", "diff": "Medium", "blind75": true},
+      {"num": 567, "slug": "permutation-in-string", "title": "Permutation in String", "diff": "Medium", "desc": "Determine whether the second string contains a contiguous substring with the same letter counts as the first."},
+      {"num": 76, "slug": "minimum-window-substring", "title": "Minimum Window Substring", "diff": "Hard", "blind75": true, "desc": "Find the shortest substring of the source that contains every character of the target, including repeated characters. Return an empty string if none exists."},
+      {"num": 239, "slug": "sliding-window-maximum", "title": "Sliding Window Maximum", "diff": "Hard", "desc": "As a fixed-width window moves across the array, report the largest value in each window."}
+    ]
+  },
+  {
+    "id": "stack",
+    "title": "Stack",
+    "problems": [
+      {"num": 20, "slug": "valid-parentheses", "title": "Valid Parentheses", "diff": "Easy", "blind75": true},
+      {"num": 155, "slug": "min-stack", "title": "Min Stack", "diff": "Medium"},
+      {"num": 150, "slug": "evaluate-reverse-polish-notation", "title": "Evaluate Reverse Polish Notation", "diff": "Medium"},
+      {"num": 22, "slug": "generate-parentheses", "title": "Generate Parentheses", "diff": "Medium"},
+      {"num": 739, "slug": "daily-temperatures", "title": "Daily Temperatures", "diff": "Medium"},
+      {"num": 853, "slug": "car-fleet", "title": "Car Fleet", "diff": "Medium", "desc": "Cars travel toward the same destination at different speeds. Cars that catch up stay together. Count how many fleets arrive, including fleets that merge at the destination."},
+      {"num": 84, "slug": "largest-rectangle-in-histogram", "title": "Largest Rectangle in Histogram", "diff": "Hard", "desc": "Given adjacent bars of width one, find the largest rectangle that fits entirely beneath the histogram."}
+    ]
+  },
+  {
+    "id": "binary-search",
+    "title": "Binary Search",
+    "problems": [
+      {"num": 704, "slug": "binary-search", "title": "Binary Search", "diff": "Easy", "desc": "Find the target’s index in a sorted array in logarithmic time. Return −1 when the target is absent."},
+      {"num": 74, "slug": "search-a-2d-matrix", "title": "Search a 2D Matrix", "diff": "Medium", "desc": "Determine whether a target is present in a matrix with sorted rows and with every row starting after the previous row’s last value."},
+      {"num": 875, "slug": "koko-eating-bananas", "title": "Koko Eating Bananas", "diff": "Medium", "desc": "Find the lowest whole-number eating rate that finishes all banana piles before the deadline. One hour can be spent on only one pile."},
+      {"num": 153, "slug": "find-minimum-in-rotated-sorted-array", "title": "Find Minimum in Rotated Sorted Array", "diff": "Medium", "blind75": true, "desc": "Find the smallest value in a rotated sorted array with distinct entries. The search should take logarithmic time."},
+      {"num": 33, "slug": "search-in-rotated-sorted-array", "title": "Search in Rotated Sorted Array", "diff": "Medium", "blind75": true},
+      {"num": 981, "slug": "time-based-key-value-store", "title": "Time Based Key-Value Store", "diff": "Medium"},
+      {"num": 4, "slug": "median-of-two-sorted-arrays", "title": "Median of Two Sorted Arrays", "diff": "Hard", "desc": "Find the median of two sorted arrays in logarithmic time, accounting for either odd or even total length."}
+    ]
+  },
+  {
+    "id": "linked-list",
+    "title": "Linked List",
+    "problems": [
+      {"num": 206, "slug": "reverse-linked-list", "title": "Reverse Linked List", "diff": "Easy", "blind75": true, "desc": "Reverse all links in a singly linked list and return its new head."},
+      {"num": 21, "slug": "merge-two-sorted-lists", "title": "Merge Two Sorted Lists", "diff": "Easy", "blind75": true},
+      {"num": 143, "slug": "reorder-list", "title": "Reorder List", "diff": "Medium", "blind75": true, "desc": "Rewire the list by alternating nodes from the front and back, starting at the head. Keep the values inside each node."},
+      {"num": 19, "slug": "remove-nth-node-from-end-of-list", "title": "Remove Nth Node From End of List", "diff": "Medium", "blind75": true, "desc": "Remove the node that is n positions from the end of a singly linked list and return the resulting head."},
+      {"num": 138, "slug": "copy-list-with-random-pointer", "title": "Copy List with Random Pointer", "diff": "Medium", "desc": "Make an independent copy of a list whose nodes have both a next link and a random link. Links in the copy should refer to copied nodes."},
+      {"num": 2, "slug": "add-two-numbers", "title": "Add Two Numbers", "diff": "Medium", "desc": "Add two nonnegative numbers whose digits are stored least significant first in linked lists. Return the sum in the same format."},
+      {"num": 141, "slug": "linked-list-cycle", "title": "Linked List Cycle", "diff": "Easy", "blind75": true},
+      {"num": 287, "slug": "find-the-duplicate-number", "title": "Find the Duplicate Number", "diff": "Medium", "desc": "Find the repeated value among n + 1 integers in the range 1 through n. Use constant extra space and leave the input unchanged."},
+      {"num": 146, "slug": "lru-cache", "title": "LRU Cache", "diff": "Medium"},
+      {"num": 23, "slug": "merge-k-sorted-lists", "title": "Merge k Sorted Lists", "diff": "Hard", "blind75": true, "desc": "Merge several individually sorted linked lists into one sorted linked list."},
+      {"num": 25, "slug": "reverse-nodes-in-k-group", "title": "Reverse Nodes in k-Group", "diff": "Hard", "desc": "Reverse each complete group of k nodes by changing its links. Leave a short final group in its original order."}
+    ]
+  },
+  {
+    "id": "trees",
+    "title": "Trees",
+    "problems": [
+      {"num": 226, "slug": "invert-binary-tree", "title": "Invert Binary Tree", "diff": "Easy", "blind75": true},
+      {"num": 104, "slug": "maximum-depth-of-binary-tree", "title": "Maximum Depth of Binary Tree", "diff": "Easy", "blind75": true, "desc": "Return the number of nodes on the longest path from the root to a leaf."},
+      {"num": 543, "slug": "diameter-of-binary-tree", "title": "Diameter of Binary Tree", "diff": "Easy", "desc": "Find the longest path between any two nodes and report its length in edges. The path may lie entirely below the root."},
+      {"num": 110, "slug": "balanced-binary-tree", "title": "Balanced Binary Tree", "diff": "Easy", "desc": "Check whether the heights of the two child subtrees differ by at most one at every node."},
+      {"num": 100, "slug": "same-tree", "title": "Same Tree", "diff": "Easy", "blind75": true, "desc": "Check whether two binary trees match in both structure and node values."},
+      {"num": 572, "slug": "subtree-of-another-tree", "title": "Subtree of Another Tree", "diff": "Easy", "blind75": true},
+      {"num": 235, "slug": "lowest-common-ancestor-of-a-binary-search-tree", "title": "Lowest Common Ancestor of a Binary Search Tree", "diff": "Medium", "blind75": true, "desc": "Find the lowest shared ancestor of two nodes in a binary search tree. Either node can be its own ancestor for this purpose."},
+      {"num": 102, "slug": "binary-tree-level-order-traversal", "title": "Binary Tree Level Order Traversal", "diff": "Medium", "blind75": true},
+      {"num": 199, "slug": "binary-tree-right-side-view", "title": "Binary Tree Right Side View", "diff": "Medium", "desc": "Return the visible node values at each depth when looking at the tree from its right side."},
+      {"num": 1448, "slug": "count-good-nodes-in-binary-tree", "title": "Count Good Nodes in Binary Tree", "diff": "Medium", "desc": "Count nodes whose values are at least as large as every value encountered along their path from the root."},
+      {"num": 98, "slug": "validate-binary-search-tree", "title": "Validate Binary Search Tree", "diff": "Medium", "blind75": true, "desc": "Check that each node is strictly greater than all values in its left subtree and strictly less than all values in its right subtree."},
+      {"num": 230, "slug": "kth-smallest-element-in-a-bst", "title": "Kth Smallest Element in a BST", "diff": "Medium", "blind75": true},
+      {"num": 105, "slug": "construct-binary-tree-from-preorder-and-inorder-traversal", "title": "Construct Binary Tree from Preorder and Inorder Traversal", "diff": "Medium", "blind75": true, "desc": "Reconstruct a binary tree from its preorder and inorder sequences. You can assume the node values are distinct."},
+      {"num": 124, "slug": "binary-tree-maximum-path-sum", "title": "Binary Tree Maximum Path Sum", "diff": "Hard", "blind75": true, "desc": "Find the largest sum along any nonempty path of connected nodes in the tree. The path may start and end below the root."},
+      {"num": 297, "slug": "serialize-and-deserialize-binary-tree", "title": "Serialize and Deserialize Binary Tree", "diff": "Hard", "blind75": true, "desc": "Design a way to encode a binary tree as a string and reconstruct the same tree from that string."}
+    ]
+  },
+  {
+    "id": "tries",
+    "title": "Tries",
+    "problems": [
+      {"num": 208, "slug": "implement-trie-prefix-tree", "title": "Implement Trie (Prefix Tree)", "diff": "Medium", "blind75": true},
+      {"num": 211, "slug": "design-add-and-search-words-data-structure", "title": "Design Add and Search Words Data Structure", "diff": "Medium", "blind75": true, "desc": "Design a collection that adds words and searches for a matching word. A dot in a search pattern can stand for any one letter."},
+      {"num": 212, "slug": "word-search-ii", "title": "Word Search II", "diff": "Hard", "blind75": true, "desc": "Find the dictionary words that can be traced through the board by moving horizontally or vertically without reusing a cell within a word."}
+    ]
+  },
+  {
+    "id": "heap-priority-queue",
+    "title": "Heap / Priority Queue",
+    "problems": [
+      {"num": 703, "slug": "kth-largest-element-in-a-stream", "title": "Kth Largest Element in a Stream", "diff": "Easy"},
+      {"num": 1046, "slug": "last-stone-weight", "title": "Last Stone Weight", "diff": "Easy", "desc": "Repeatedly smash the two heaviest stones together. Equal stones vanish and unequal stones leave their weight difference. Return the last weight, or zero."},
+      {"num": 973, "slug": "k-closest-points-to-origin", "title": "K Closest Points to Origin", "diff": "Medium"},
+      {"num": 215, "slug": "kth-largest-element-in-an-array", "title": "Kth Largest Element in an Array", "diff": "Medium"},
+      {"num": 621, "slug": "task-scheduler", "title": "Task Scheduler", "diff": "Medium", "desc": "Find the fewest time slots needed to run all tasks when repeats of a task type require a cooldown. Your schedule may contain idle slots."},
+      {"num": 355, "slug": "design-twitter", "title": "Design Twitter", "diff": "Medium"},
+      {"num": 295, "slug": "find-median-from-data-stream", "title": "Find Median from Data Stream", "diff": "Hard", "blind75": true, "desc": "Design a data structure that adds values arriving one at a time and reports the median of the values seen so far."}
+    ]
+  },
+  {
+    "id": "backtracking",
+    "title": "Backtracking",
+    "problems": [
+      {"num": 78, "slug": "subsets", "title": "Subsets", "diff": "Medium", "desc": "Generate every subset of a list of distinct values, including the empty subset."},
+      {"num": 39, "slug": "combination-sum", "title": "Combination Sum", "diff": "Medium", "blind75": true, "desc": "Find the combinations of candidates that sum to the target. A candidate may be reused, and each combination should appear once."},
+      {"num": 46, "slug": "permutations", "title": "Permutations", "diff": "Medium"},
+      {"num": 90, "slug": "subsets-ii", "title": "Subsets II", "diff": "Medium", "desc": "Generate all distinct subsets of an input that may contain duplicate values."},
+      {"num": 40, "slug": "combination-sum-ii", "title": "Combination Sum II", "diff": "Medium", "desc": "Find all distinct combinations that sum to the target, using each input position at most once."},
+      {"num": 79, "slug": "word-search", "title": "Word Search", "diff": "Medium", "blind75": true, "desc": "Determine whether a word can be traced through horizontal or vertical neighbors on a letter board without visiting the same cell twice."},
+      {"num": 131, "slug": "palindrome-partitioning", "title": "Palindrome Partitioning", "diff": "Medium", "desc": "Split the string in every possible way such that each piece is a palindrome."},
+      {"num": 17, "slug": "letter-combinations-of-a-phone-number", "title": "Letter Combinations of a Phone Number", "diff": "Medium"},
+      {"num": 51, "slug": "n-queens", "title": "N-Queens", "diff": "Hard", "desc": "List all placements of n queens on an n × n board in which no two queens share a row, column, or diagonal."}
+    ]
+  },
+  {
+    "id": "graphs",
+    "title": "Graphs",
+    "problems": [
+      {"num": 200, "slug": "number-of-islands", "title": "Number of Islands", "diff": "Medium", "blind75": true},
+      {"num": 133, "slug": "clone-graph", "title": "Clone Graph", "diff": "Medium", "blind75": true, "desc": "Make an independent copy of every node and edge reachable from the given graph node."},
+      {"num": 695, "slug": "max-area-of-island", "title": "Max Area of Island", "diff": "Medium", "desc": "Find the area of the largest group of land cells connected horizontally or vertically."},
+      {"num": 417, "slug": "pacific-atlantic-water-flow", "title": "Pacific Atlantic Water Flow", "diff": "Medium", "blind75": true},
+      {"num": 130, "slug": "surrounded-regions", "title": "Surrounded Regions", "diff": "Medium", "desc": "Flip every region of O cells that cannot reach the board’s border through neighboring O cells."},
+      {"num": 994, "slug": "rotting-oranges", "title": "Rotting Oranges", "diff": "Medium", "desc": "Return how long it takes neighboring rotten oranges to spread to all fresh oranges, or −1 when some fresh oranges cannot be reached."},
+      {"num": 286, "slug": "walls-and-gates", "title": "Walls and Gates", "diff": "Medium", "desc": "Fill each empty room with its shortest walking distance to a gate. Leave walls, gates, and unreachable rooms unchanged.", "practiceSlug": "islands-and-treasure"},
+      {"num": 207, "slug": "course-schedule", "title": "Course Schedule", "diff": "Medium", "blind75": true},
+      {"num": 210, "slug": "course-schedule-ii", "title": "Course Schedule II", "diff": "Medium", "desc": "Return an order in which every course comes after its prerequisites. Return an empty list if the prerequisites make completion impossible."},
+      {"num": 684, "slug": "redundant-connection", "title": "Redundant Connection", "diff": "Medium", "desc": "A tree has had one extra edge added. Return an edge whose removal restores a tree, preferring the last such edge in the input."},
+      {"num": 323, "slug": "number-of-connected-components-in-an-undirected-graph", "title": "Number of Connected Components in an Undirected Graph", "diff": "Medium", "blind75": true, "desc": "Count the connected components in an undirected graph, including vertices with no edges.", "practiceSlug": "count-connected-components"},
+      {"num": 261, "slug": "graph-valid-tree", "title": "Graph Valid Tree", "diff": "Medium", "blind75": true, "desc": "Determine whether the given undirected edges make one connected, acyclic tree spanning all vertices.", "practiceSlug": "valid-tree"},
+      {"num": 127, "slug": "word-ladder", "title": "Word Ladder", "diff": "Hard", "desc": "Find the shortest sequence from the starting word to the target. Change one letter per step and use dictionary words for all transformed words."}
+    ]
+  },
+  {
+    "id": "advanced-graphs",
+    "title": "Advanced Graphs",
+    "problems": [
+      {"num": 332, "slug": "reconstruct-itinerary", "title": "Reconstruct Itinerary", "diff": "Hard", "desc": "Starting at JFK, use every flight ticket once to form an itinerary. Choose the lexicographically smallest itinerary if several are possible."},
+      {"num": 1584, "slug": "min-cost-to-connect-all-points", "title": "Min Cost to Connect All Points", "diff": "Medium", "desc": "Connect all points at minimum total cost, using Manhattan distance as the cost of a connection."},
+      {"num": 743, "slug": "network-delay-time", "title": "Network Delay Time", "diff": "Medium", "desc": "Find the time until every node receives a signal in a weighted directed graph, or report that some nodes are unreachable."},
+      {"num": 778, "slug": "swim-in-rising-water", "title": "Swim in Rising Water", "diff": "Hard", "desc": "Find the earliest water level at which you can travel from the upper-left square to the lower-right square through flooded neighbors."},
+      {"num": 269, "slug": "alien-dictionary", "title": "Alien Dictionary", "diff": "Hard", "blind75": true, "desc": "Infer a possible alphabet order from words sorted in an unknown language. Return an empty result when the ordering is inconsistent.", "practiceSlug": "foreign-dictionary"},
+      {"num": 787, "slug": "cheapest-flights-within-k-stops", "title": "Cheapest Flights Within K Stops", "diff": "Medium", "desc": "Find the cheapest route from the source to the destination with at most k intermediate stops, or return −1 if no route qualifies."}
+    ]
+  },
+  {
+    "id": "1-d-dynamic-programming",
+    "title": "1-D Dynamic Programming",
+    "problems": [
+      {"num": 70, "slug": "climbing-stairs", "title": "Climbing Stairs", "diff": "Easy", "blind75": true, "desc": "Count the ways to reach the top of a staircase when a step can advance one or two stairs."},
+      {"num": 746, "slug": "min-cost-climbing-stairs", "title": "Min Cost Climbing Stairs", "diff": "Easy", "desc": "Find the cheapest way past the last stair. You can begin on stair zero or one, pay the cost of each stair used, and advance one or two at a time."},
+      {"num": 198, "slug": "house-robber", "title": "House Robber", "diff": "Medium", "blind75": true, "desc": "Maximize the total value taken from a row of houses without taking from neighboring houses."},
+      {"num": 213, "slug": "house-robber-ii", "title": "House Robber II", "diff": "Medium", "blind75": true, "desc": "Maximize the total value from nonadjacent houses arranged in a circle, where the first and last houses are neighbors too."},
+      {"num": 5, "slug": "longest-palindromic-substring", "title": "Longest Palindromic Substring", "diff": "Medium", "blind75": true},
+      {"num": 647, "slug": "palindromic-substrings", "title": "Palindromic Substrings", "diff": "Medium", "blind75": true, "desc": "Count all palindromic substrings, counting identical text at different positions separately."},
+      {"num": 91, "slug": "decode-ways", "title": "Decode Ways", "diff": "Medium", "blind75": true, "desc": "Count the ways to split a digit string into valid letter codes from 1 through 26. A leading zero cannot form a valid code."},
+      {"num": 322, "slug": "coin-change", "title": "Coin Change", "diff": "Medium", "blind75": true, "desc": "Find the minimum number of coins needed to make the amount when each denomination can be reused. Return −1 if it cannot be made."},
+      {"num": 152, "slug": "maximum-product-subarray", "title": "Maximum Product Subarray", "diff": "Medium", "blind75": true, "desc": "Find the maximum product of a nonempty, contiguous segment of the array."},
+      {"num": 139, "slug": "word-break", "title": "Word Break", "diff": "Medium", "blind75": true},
+      {"num": 300, "slug": "longest-increasing-subsequence", "title": "Longest Increasing Subsequence", "diff": "Medium", "blind75": true},
+      {"num": 416, "slug": "partition-equal-subset-sum", "title": "Partition Equal Subset Sum", "diff": "Medium", "desc": "Decide whether the values can be divided into two subsets with the same sum."}
+    ]
+  },
+  {
+    "id": "2-d-dynamic-programming",
+    "title": "2-D Dynamic Programming",
+    "problems": [
+      {"num": 62, "slug": "unique-paths", "title": "Unique Paths", "diff": "Medium", "blind75": true, "desc": "Count the routes from the top-left corner to the bottom-right corner of a grid using only rightward and downward moves."},
+      {"num": 1143, "slug": "longest-common-subsequence", "title": "Longest Common Subsequence", "diff": "Medium", "blind75": true, "desc": "Find the length of the longest sequence you can read in both strings in order, allowing skipped characters."},
+      {"num": 309, "slug": "best-time-to-buy-and-sell-stock-with-cooldown", "title": "Best Time to Buy and Sell Stock with Cooldown", "diff": "Medium", "desc": "Maximize profit over multiple stock trades, holding at most one share and waiting one day after each sale before buying again."},
+      {"num": 518, "slug": "coin-change-ii", "title": "Coin Change II", "diff": "Medium", "desc": "Count the different combinations of coins that make the amount. Each denomination can be reused, and the ordering of the coins does not matter."},
+      {"num": 494, "slug": "target-sum", "title": "Target Sum", "diff": "Medium", "desc": "Count the ways to assign a plus or minus sign to each value so the resulting sum equals the target."},
+      {"num": 97, "slug": "interleaving-string", "title": "Interleaving String", "diff": "Medium", "desc": "Decide whether the third string can be formed by weaving together the first two while preserving the order of characters from each."},
+      {"num": 329, "slug": "longest-increasing-path-in-a-matrix", "title": "Longest Increasing Path in a Matrix", "diff": "Hard", "desc": "Find the longest strictly increasing path through horizontal or vertical neighbors in a matrix."},
+      {"num": 115, "slug": "distinct-subsequences", "title": "Distinct Subsequences", "diff": "Hard", "desc": "Count the ways to delete characters from the first string so that the remaining characters spell the second string."},
+      {"num": 72, "slug": "edit-distance", "title": "Edit Distance", "diff": "Medium", "desc": "Find the fewest single-character insertions, deletions, and replacements needed to turn one word into the other."},
+      {"num": 312, "slug": "burst-balloons", "title": "Burst Balloons", "diff": "Hard", "desc": "Choose the order in which to burst balloons to earn as many coins as possible. Each burst scores using the balloon and its current neighbors, with a value of one beyond either end."},
+      {"num": 10, "slug": "regular-expression-matching", "title": "Regular Expression Matching", "diff": "Hard", "desc": "Test whether the entire string matches a pattern where a dot can match any one character and a star repeats its preceding element zero or more times."}
+    ]
+  },
+  {
+    "id": "greedy",
+    "title": "Greedy",
+    "problems": [
+      {"num": 53, "slug": "maximum-subarray", "title": "Maximum Subarray", "diff": "Medium", "blind75": true},
+      {"num": 55, "slug": "jump-game", "title": "Jump Game", "diff": "Medium", "blind75": true, "desc": "Decide whether you can reach the last array position when each value tells you the maximum jump from that position."},
+      {"num": 45, "slug": "jump-game-ii", "title": "Jump Game II", "diff": "Medium", "desc": "Find the fewest jumps needed to reach the last position when each entry gives its maximum jump length."},
+      {"num": 134, "slug": "gas-station", "title": "Gas Station", "diff": "Medium", "desc": "Find the gas station where you can start with an empty tank and complete the circular route. Return −1 when no start works."},
+      {"num": 846, "slug": "hand-of-straights", "title": "Hand of Straights", "diff": "Medium", "desc": "Check whether all the cards can be split into groups of a given size made up of consecutive values."},
+      {"num": 1899, "slug": "merge-triplets-to-form-target-triplet", "title": "Merge Triplets to Form Target Triplet", "diff": "Medium", "desc": "Determine whether repeated coordinate-wise maxima of input triplets can produce the target triplet."},
+      {"num": 763, "slug": "partition-labels", "title": "Partition Labels", "diff": "Medium"},
+      {"num": 678, "slug": "valid-parenthesis-string", "title": "Valid Parenthesis String", "diff": "Medium", "desc": "Determine whether parentheses can be balanced when every asterisk may stand for an opening parenthesis, a closing parenthesis, or nothing."}
+    ]
+  },
+  {
+    "id": "intervals",
+    "title": "Intervals",
+    "problems": [
+      {"num": 57, "slug": "insert-interval", "title": "Insert Interval", "diff": "Medium", "blind75": true, "desc": "Insert a new interval into sorted, disjoint intervals and merge any overlaps it creates."},
+      {"num": 56, "slug": "merge-intervals", "title": "Merge Intervals", "diff": "Medium", "blind75": true},
+      {"num": 435, "slug": "non-overlapping-intervals", "title": "Non-overlapping Intervals", "diff": "Medium", "blind75": true, "desc": "Find the minimum number of intervals to remove so the remaining intervals do not overlap. Intervals that touch may both stay."},
+      {"num": 252, "slug": "meeting-rooms", "title": "Meeting Rooms", "diff": "Easy", "blind75": true, "desc": "Decide whether one person can attend every meeting. A meeting may start as soon as another ends.", "practiceSlug": "meeting-schedule"},
+      {"num": 253, "slug": "meeting-rooms-ii", "title": "Meeting Rooms II", "diff": "Medium", "blind75": true, "desc": "Find the fewest rooms needed to host every meeting. A room becomes available when the meeting in it ends.", "practiceSlug": "meeting-schedule-ii"},
+      {"num": 1851, "slug": "minimum-interval-to-include-each-query", "title": "Minimum Interval to Include Each Query", "diff": "Hard", "desc": "For each query value, find the length of the smallest inclusive interval containing it. Return −1 when none contains the query."}
+    ]
+  },
+  {
+    "id": "math-geometry",
+    "title": "Math & Geometry",
+    "problems": [
+      {"num": 48, "slug": "rotate-image", "title": "Rotate Image", "diff": "Medium", "blind75": true},
+      {"num": 54, "slug": "spiral-matrix", "title": "Spiral Matrix", "diff": "Medium", "blind75": true, "desc": "Read all matrix cells in clockwise spiral order, beginning at the upper-left corner."},
+      {"num": 73, "slug": "set-matrix-zeroes", "title": "Set Matrix Zeroes", "diff": "Medium", "blind75": true, "desc": "Whenever the original matrix contains a zero, set its entire row and column to zero in place."},
+      {"num": 202, "slug": "happy-number", "title": "Happy Number", "diff": "Easy"},
+      {"num": 66, "slug": "plus-one", "title": "Plus One", "diff": "Easy", "desc": "Add one to a nonnegative number stored as a list of digits, returning the digits of the new number."},
+      {"num": 50, "slug": "powx-n", "title": "Pow(x, n)", "diff": "Medium", "desc": "Compute a number raised to an integer exponent, including zero and negative exponents."},
+      {"num": 43, "slug": "multiply-strings", "title": "Multiply Strings", "diff": "Medium", "desc": "Multiply two nonnegative numbers written as strings and return the product as a string. Avoid converting either full number into an integer."},
+      {"num": 2013, "slug": "detect-squares", "title": "Detect Squares", "diff": "Medium", "desc": "Maintain a collection of points. For each query point, count how many axis-aligned squares can be formed with it and three stored points, counting repeated points separately."}
+    ]
+  },
+  {
+    "id": "bit-manipulation",
+    "title": "Bit Manipulation",
+    "problems": [
+      {"num": 136, "slug": "single-number", "title": "Single Number", "diff": "Easy", "desc": "Find the one integer that occurs once when every other integer occurs twice. Use linear time and constant extra space."},
+      {"num": 191, "slug": "number-of-1-bits", "title": "Number of 1 Bits", "diff": "Easy", "blind75": true, "desc": "Count how many bits are set to one in the binary representation of the input."},
+      {"num": 338, "slug": "counting-bits", "title": "Counting Bits", "diff": "Easy", "blind75": true},
+      {"num": 190, "slug": "reverse-bits", "title": "Reverse Bits", "diff": "Easy", "blind75": true, "desc": "Reverse the order of all 32 bits and return the resulting integer."},
+      {"num": 268, "slug": "missing-number", "title": "Missing Number", "diff": "Easy", "blind75": true, "desc": "Find the missing value in an array of distinct integers drawn from zero through the array length."},
+      {"num": 371, "slug": "sum-of-two-integers", "title": "Sum of Two Integers", "diff": "Medium", "blind75": true},
+      {"num": 7, "slug": "reverse-integer", "title": "Reverse Integer", "diff": "Medium", "desc": "Reverse the decimal digits of a signed 32-bit integer. Return zero when the result would fall outside the signed 32-bit range."}
+    ]
+  }
+]

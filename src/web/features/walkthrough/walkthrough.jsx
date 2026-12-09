@@ -3,8 +3,10 @@ import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.js';
 import Pause from 'lucide-react/dist/esm/icons/pause.js';
 import Play from 'lucide-react/dist/esm/icons/play.js';
 import RotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
+import { Fragment } from 'react';
 import { walkthroughs } from '../../../data/walkthroughs/walkthroughs.js';
 import { Icon } from '../../components/ui.jsx';
+import { WalkthroughToken } from '../../components/walkthrough-token.jsx';
 
 function FrequencyMaps({ strings }) {
   return <>
@@ -12,7 +14,7 @@ function FrequencyMaps({ strings }) {
       {strings.map(({ name, value }) => <div key={name} className="frequency-map" data-frequency-map>
         <p className="frequency-string">String <code>{name}</code></p>
         <div className="trace-input" aria-label={`Characters in string ${name}`}>
-          {[...value].map((letter, index) => <span key={index} className="demo-token" data-source>{letter}</span>)}
+          {[...value].map((letter, index) => <WalkthroughToken key={index} data-source>{letter}</WalkthroughToken>)}
         </div>
         <div className="frequency-dictionary">
           <p className="frequency-name">{`counts_${name}`}</p>
@@ -37,7 +39,7 @@ function TraversalDiagram({ diagram, values }) {
     })}
     {values.map((value) => {
       const [left, top] = diagram.nodes[value];
-      return <span key={value} className="demo-token traversal-node" data-source style={{ left, top }}>{value}</span>;
+      return <WalkthroughToken key={value} className="traversal-node" data-source style={{ left, top }}>{value}</WalkthroughToken>;
     })}
   </div>;
 }
@@ -47,7 +49,7 @@ export function Walkthrough({ name }) {
   const count = name === 'count';
 
   // The shared step controller animates these stage and transport elements.
-  return <section className="walkthrough trace-stage" data-demo={name} aria-labelledby={`demo-${name}-title`}>
+  return <section className="walkthrough trace-stage walkthrough-tokens" data-demo={name} aria-labelledby={`demo-${name}-title`}>
     <div className="demo-head">
       <h5 className="lesson-label" id={`demo-${name}-title`}>{demo.title}</h5>
       <span>{count && 'banana · '}<span className="demo-number"><span data-progress /></span> of {demo.values.length} {demo.progressLabel ?? 'read'}</span>
@@ -68,11 +70,15 @@ export function Walkthrough({ name }) {
           </div>
           <p className="demo-caption" />
         </> : <>
-          <div className="trace-input" aria-label={count ? 'Characters in banana' : 'Input values'}
+          <div className={`trace-input${demo.linked ? ' linked-input' : ''}`}
+            aria-label={demo.linked ? 'Linked list from head to None' : count ? 'Characters in banana' : 'Input values'}
             data-conceal-input={demo.concealInput ? '' : undefined}>
-            {demo.values.map((value, index) => <span key={index} className="demo-token" data-source>
-              {demo.concealInput ? <span>{value}</span> : value}
-            </span>)}
+            {(demo.input ?? demo.values).map((value, index) => <Fragment key={index}>
+              {demo.linked && index > 0 && <span className="chain-link" aria-hidden="true">→</span>}
+              <WalkthroughToken data-source layout={demo.linked && value === 'None' ? 'word' : undefined}>
+                {demo.concealInput ? <span>{value}</span> : value}
+              </WalkthroughToken>
+            </Fragment>)}
           </div>
           <div className="trace-result">
             <p className="lesson-label">{demo.targetLabel}</p>
@@ -80,9 +86,14 @@ export function Walkthrough({ name }) {
             <p className="demo-caption" />
           </div>
         </>}
-        <span className="demo-token demo-flight" aria-hidden="true" hidden />
-        <span className="demo-pending" aria-hidden="true" hidden />
+        <WalkthroughToken className="demo-flight" aria-hidden="true" hidden />
+        <WalkthroughToken className="demo-pending" aria-hidden="true" hidden />
       </div>
+      {!demo.strings && <div hidden>
+        <WalkthroughToken data-result-token layout={count ? 'pair' : undefined} className={count ? 'dc-row' : undefined}>
+          {count && <><span data-token-key /><span className="demo-number"><span className="dc-val" /></span></>}
+        </WalkthroughToken>
+      </div>}
     </div>
     <div className="trace-transport">
       <div className="step-navigation" aria-label="Walkthrough controls">

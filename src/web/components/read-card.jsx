@@ -5,7 +5,7 @@ import { ReadCardsContext } from '../app/use-read-cards.js';
 import { Icon } from './ui.jsx';
 
 export function ReadCard({ as: Card = 'section', id, headingId = id, title, className, bodyClassName, children }) {
-  const { readCards, toggleRead } = useContext(ReadCardsContext);
+  const { readCards, savedFrames, toggleRead } = useContext(ReadCardsContext);
   const folded = readCards.has(id);
   const card = useRef(null);
   const mark = useRef(null);
@@ -38,8 +38,8 @@ export function ReadCard({ as: Card = 'section', id, headingId = id, title, clas
 
   const control = <button ref={mark} className="read-card-mark" type="button" onClick={changeRead}>Mark as read</button>;
 
-  return <Card ref={card} className={`read-card ${className}`} aria-labelledby={folded ? `${id}-folded-title` : headingId}
-    data-read-card={id} data-folded={folded ? '' : undefined} data-read-frame={folded ? readCards.get(id) ?? undefined : undefined}>
+  return <Card ref={card} className={`read-card reader-card ${className}`} aria-labelledby={folded ? `${id}-folded-title` : headingId}
+    data-read-card={id} data-folded={folded ? '' : undefined} data-read-frame={savedFrames.get(id)}>
     <div className={bodyClassName} hidden={folded}>{children(control)}</div>
     {folded && <button ref={undo} className="read-card-bar" type="button" onClick={changeRead}>
       <span className="read-card-title" id={`${id}-folded-title`}>{title}</span>

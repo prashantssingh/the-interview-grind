@@ -1,8 +1,8 @@
 # Curriculum routes and counts
 
-The [frozen curriculum](../src/data/track-content.json) holds the original lessons and problem cards in order. The [Python lessons](../src/data/python-lessons.js) add language and standard-library topics to the existing landmarks. Python Village problem previews are listed separately.
+Use `#/landmark/topic` for a topic group, such as `#/ridge/sliding-windows`. Python Village also has direct section links at `#/village/foundations`, `#/village/toolkit`, `#/village/practice`, and `#/village/problems`.
 
-The [chapter topic groups](../src/data/chapter-topics.js) define the reading order and Course index branches. Use `#/landmark/topic` to link to a group, such as `#/ridge/sliding-windows`.
+The [frozen curriculum](../src/data/track-content.json) holds the original lessons and problem cards. Added material lives in [Python lessons](../src/data/python-lessons.js) and [starter templates](../src/data/topic-starters.js). [Chapter topic groups](../src/data/chapter-topics.js) define the order and Course index branches.
 
 | Landmark | Route | Lessons | Course problems |
 | --- | --- | ---: | ---: |
@@ -26,6 +26,8 @@ The [chapter topic groups](../src/data/chapter-topics.js) define the reading ord
 
 The [quest catalog](../src/data/quest-catalog.json) follows [NeetCode’s list flags and topic order](https://github.com/neetcode-gh/leetcode/blob/main/.problemSiteData.json). Blind 75 uses the same catalog filtered to its 75 entries. Quest cards reuse available course prompts, examples, and nudges. New entries have short original prompts, [sample cases](../src/data/problem-examples.json), and a link to the full problem. The seven LeetCode Premium entries also link to their NeetCode practice versions.
 
+The [quest frequency scores](../src/data/quest-frequency.json) sum the reported frequency percentages for each LeetCode problem number across 208 company lists in the six-month snapshot dated July 12, 2026. Every company has equal weight. Each quest orders its topics by the sum of its own problem scores, then orders problems within each topic by descending score. Ties keep catalog order. The six unscored problems follow the scored problems in their topics and contribute nothing to the topic totals. The scores estimate frequency from candidate surveys. [LeetCode survey methodology](https://support.leetcode.com/hc/en-us/articles/360011985113-How-does-grouping-questions-by-company-work) · [Pinned company-list snapshot](https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/e095c259cfd036e3ddb6886e84d7075c2faac477)
+
 Supplemental examples use the first public LeetCode case where available. Five locked LeetCode statements use the equivalent public NeetCode sample. Encode and Decode Strings uses a round-trip case that includes an empty string and a delimiter. Walls and Gates uses a smaller room layout. The [problem diagrams](../src/data/problem-diagrams.json) render their example data with local markup for both editions. [Meeting Rooms](https://neetcode.io/problems/meeting-schedule/question) · [Meeting Rooms II](https://neetcode.io/problems/meeting-schedule-ii/question) · [Graph Valid Tree](https://neetcode.io/problems/valid-tree/question) · [Connected Components](https://neetcode.io/problems/count-connected-components/question) · [Alien Dictionary](https://neetcode.io/problems/foreign-dictionary/question)
 
 The [shared star ratings](../src/data/problem-ratings.json) cover 187 distinct LeetCode problems, including course previews. The baseline uses LeetCode’s difficulty labels and its acceptance snapshot from December 6, 2026. The two- and four-star adjustments weigh acceptance against the required technique, constraints, and implementation edge cases. Public discussions helped check borderline cases, including duplicate handling in 3Sum, zero handling in Decode Ways, and constant-time recency updates in LRU Cache. Where available, contest ratings provide another check. The per-problem notes summarize the reason for each adjustment. [3Sum discussion](https://www.reddit.com/r/leetcode/comments/1b18hcx) · [Decode Ways discussion](https://www.reddit.com/r/leetcode/comments/15a4ze5/my_first_attempt_at_medium_dp_problem_decode_ways/) · [LRU Cache discussion](https://www.reddit.com/r/leetcode/comments/1kbgkpr) · [Contest ratings](https://github.com/zerotrac/leetcode_problem_rating)
@@ -41,23 +43,10 @@ Append `/step/1` to a lesson route to open its walkthrough at the first step.
 | Dictionary counts | `#/village/hashing-dojo` |
 | Filter and square | `#/village/tools-dojo` |
 | Compare frequency maps | `#/meadows/compare-pitfall` |
+| Follow a singly linked list | `#/chainwood/chain-pitfall` |
 | Tree queue | `#/forest/tree-nodes` |
 | Graph queue | `#/isles/graph-neighbors` |
 | Cache shelf | `#/mountains/cache` |
-
-## Supplemental Python lessons
-
-| Landmark | Lessons and techniques |
-| --- | --- |
-| Python Village | Small classes, initialization, methods, and instance state |
-| Hashing Meadows | Fixed letter counts with `ord()`, dictionary order, and front eviction with `OrderedDict.popitem(last=False)` |
-| Two Pointer Foothills | In-place write indices, `accumulate`, infinity, and skipping equal neighbors within a sorted range |
-| The Chainwood | The guard for advancing two links and a monotonic stack of indices |
-| The Branching Forest | Hand-built tree nodes, the live traversal queue, and recursion limits |
-| The Flooded Isles | Neighbor lists with `defaultdict(list)` and a queue that schedules shared neighbors once |
-| Heap Highlands | `heapify`, `nsmallest`, keyed `min` and `max`, and interval scheduling with a heap |
-| Precision Ridge | Keyed `bisect` and `insort`, window counts and monotonic deques, and bit operations and masks |
-| Algorithmic Mountains | Small checks with permutations and combinations, bottom-up tables, memoization, and hashable arguments |
 
 ## Village previews
 

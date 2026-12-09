@@ -1,7 +1,7 @@
 import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { mountStepPlayers } from './step-player.js';
 
-export function useWalkthroughs(rootRef, stop, page, onStep) {
+export function useWalkthroughs(rootRef, stop, onStep) {
   const players = useRef(null);
   const notifyStep = useEffectEvent(onStep);
 
@@ -13,7 +13,7 @@ export function useWalkthroughs(rootRef, stop, page, onStep) {
       controller.destroy();
       players.current = null;
     };
-  }, [rootRef, stop, page]);
+  }, [rootRef, stop]);
 
   return players;
 }

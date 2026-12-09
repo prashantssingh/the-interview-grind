@@ -1,6 +1,6 @@
 export const chapterOpenings = {
   foundations: {
-    intro: 'Refresh the list, grid, string, and function behaviors that matter in interviews.',
+    intro: 'What changes when this line runs? Start with that question for a single list, then follow it through grids, strings, function defaults, and objects that keep state.',
     basics: [
       'Lists can change in place. Check whether two names share the same list.',
       'Give each grid row its own list when you need to edit rows independently.',
@@ -8,7 +8,7 @@ export const chapterOpenings = {
     ],
   },
   toolkit: {
-    intro: 'Practice the tools Python gives you for counting, looping, and sorting.',
+    intro: 'Once you know what Python shares and copies, you can spend less time on bookkeeping. Start by counting what you’ve seen, then look at how Python can carry an index, pair values, or sort records for you.',
     basics: [
       'Use dictionaries for counts and sets to track membership.',
       'Use <code>enumerate()</code> for positions and <code>zip()</code> for paired values.',
@@ -16,21 +16,21 @@ export const chapterOpenings = {
     ],
   },
   practice: {
-    intro: 'Recall the Python moves from Foundations and Toolkit before using them in problems.',
+    intro: 'Try writing the patterns from Foundations and Toolkit from memory. Then explain what the code is doing to the inputs. That second step is what makes a familiar bit of Python useful in a new problem.',
     basics: [
       'Try each prompt from memory first.',
       'Predict the output and explain any changes to the original inputs.',
     ],
   },
   problems: {
-    intro: 'Apply the Python refresher to a few interview problems.',
+    intro: 'Try the same Python ideas in three different settings. Count letters for an anagram, rebuild words in a string, and work out where to write when the caller needs the original array updated.',
     basics: [
       'For anagrams, letter counts matter more than character order.',
       'Check whether the array problem expects an in-place edit.',
     ],
   },
   meadows: {
-    intro: 'Use dictionaries to count occurrences, compare strings, and check one-to-one mappings.',
+    intro: 'The Village used a dictionary to count one string. Here you’ll use counts to compare two strings, then see how the same key lookup can enforce a pairing. What you store depends on what the problem needs you to remember.',
     basics: [
       'A frequency map stores one count for each distinct value.',
       'Dictionaries can have equal counts even when their keys were added in a different order.',
@@ -38,7 +38,7 @@ export const chapterOpenings = {
     ],
   },
   foothills: {
-    intro: 'Move through arrays with two pointers and control which values change in place.',
+    intro: 'A list gives you direct access to any position. Start by using two positions to narrow a search, then give each index a separate job when you need to read and write the same list.',
     basics: [
       'An in-place edit changes the original array.',
       'Deleting an element shifts the indices that follow it.',
@@ -46,7 +46,7 @@ export const chapterOpenings = {
     ],
   },
   chainwood: {
-    intro: 'Rewire linked lists safely and use stacks to track work in reverse order.',
+    intro: 'In an array, you reach the next item by changing an index. In a linked list, you follow a reference you could lose with one assignment. Practice keeping those references first, then use stacks and queues to decide which piece of unfinished work comes next.',
     basics: [
       'Save a node’s next link before changing it.',
       'Two nodes can hold the same value and still be different nodes.',
@@ -54,7 +54,7 @@ export const chapterOpenings = {
     ],
   },
   forest: {
-    intro: 'Traverse trees by branching into children or visiting one level at a time.',
+    intro: 'A linked list gives you one next node. A tree can give you two. Use the stack and queue from Chainwood to see how that choice changes the visit order, then use the order to answer a question about each level.',
     basics: [
       'Define what an empty child returns before writing the recursive call.',
       'Depth-first traversal follows a branch before moving to its siblings.',
@@ -62,7 +62,7 @@ export const chapterOpenings = {
     ],
   },
   isles: {
-    intro: 'Treat grids as graphs and reuse the same traversal to explore connected cells.',
+    intro: 'Keep the stack and queue from the Forest. In a graph, two routes can reach the same node, so you need one more piece of state. See where to record a discovery, then apply the same rule to open cells in a grid.',
     basics: [
       'Each cell is a node. Allowed moves determine its neighbors.',
       'Check the grid bounds before visiting a neighbor.',
@@ -70,7 +70,7 @@ export const chapterOpenings = {
     ],
   },
   highlands: {
-    intro: 'Use heaps to keep the best candidates and sorted intervals to track overlap.',
+    intro: 'A queue hands you the oldest item. Sometimes the next item you need is the cheapest candidate or the meeting that ends first. Start by learning what a heap can give you at a glance, then use it to keep track of those changing priorities.',
     basics: [
       'Python’s default heap puts the smallest entry at the root.',
       'A size-<code>k</code> heap can retain the best <code>k</code> candidates as values arrive.',
@@ -78,15 +78,15 @@ export const chapterOpenings = {
     ],
   },
   ridge: {
-    intro: 'Keep search boundaries, window counts, and bit updates precise.',
+    intro: 'In binary search, two bounds describe where an answer could be. In a sliding window, two edges describe the data you’re working with now. The bit lessons carry that habit over to individual digits in a number.',
     basics: [
-      'Each binary search step should shrink the remaining range.',
+      'Binary search compares the midpoint of a sorted range and discards the half that cannot contain the target.',
       'Update the window’s counts as elements enter and leave.',
-      'For positive <code>n</code>, <code>n &amp; (n - 1)</code> clears its lowest set bit.',
+      'Use <code>1 &lt;&lt; i</code> to make a mask for the bit at position <code>i</code>.',
     ],
   },
   mountains: {
-    intro: 'Generate choices, reuse subproblem answers, and design a cache that tracks recency.',
+    intro: 'Start by exploring choices with backtracking. If different paths keep asking the same smaller question, dynamic programming can save the answer. Then design a cache that decides what to keep when space is limited.',
     basics: [
       'Backtracking undoes each choice before trying the next one.',
       'Dynamic programming starts by defining what each stored answer means.',

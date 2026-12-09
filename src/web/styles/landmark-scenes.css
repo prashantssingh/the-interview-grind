@@ -1,0 +1,168 @@
+.tile-art:has(.landmark-scene) { container-type: size; }
+.landmark-scene {
+  position: relative;
+  isolation: isolate;
+  inline-size: min(100cqw, calc(100cqh * var(--art-ratio)), 20rem);
+  aspect-ratio: var(--art-ratio);
+}
+.landmark-scene img {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.landmark-effect {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+[data-effect="fireworks"] .landmark-effect {
+  --spark: #A8332A;
+  --spark-light: #DD831B;
+  --scene-animation: landmark-fireworks 2.7s ease-out;
+  z-index: -1;
+  inline-size: 5px;
+  block-size: 5px;
+  color: var(--spark);
+  box-shadow:
+    0 -29px var(--spark-light), 0 29px currentColor,
+    -29px 0 var(--spark-light), 29px 0 currentColor,
+    -21px -21px currentColor, 21px 21px var(--spark-light),
+    -21px 21px currentColor, 21px -21px var(--spark-light),
+    -12px -10px var(--spark-light), 12px 10px currentColor,
+    10px -12px currentColor, -10px 12px var(--spark-light),
+    -3px -20px var(--spark-light), 3px 20px currentColor,
+    -20px 3px var(--spark-light), 20px -3px currentColor,
+    4px -3px var(--spark-light), -4px 3px currentColor,
+    -36px -9px currentColor, 36px 9px currentColor,
+    10px -36px var(--spark-light), -10px 36px var(--spark-light);
+}
+[data-effect="fireworks"] .landmark-effect:nth-of-type(2) {
+  --spark: #BA6F22;
+  --spark-light: #E6A121;
+}
+[data-effect="fireworks"] .landmark-effect:nth-of-type(3) {
+  --spark: #B24C65;
+  --spark-light: #D88F41;
+}
+[data-effect="leaves"] .landmark-effect {
+  --scene-animation: landmark-leaf 2.7s ease-in-out;
+  --drift: -2.25rem;
+  inline-size: 15px;
+  block-size: 10px;
+  background: #A86F20;
+  clip-path: polygon(0 33%, 28% 33%, 28% 0, 100% 0, 100% 67%, 72% 67%, 72% 100%, 0 100%);
+}
+[data-effect="leaves"] .landmark-effect:nth-of-type(even) { --drift: 2.25rem; background: #56814A; }
+[data-effect="lanterns"] .landmark-effect {
+  --scene-animation: landmark-glow 1.8s ease-in-out;
+  inline-size: 4.25rem;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #FFF1BA 6%, #F8B64AC9 29%, #EE982C66 49%, transparent 70%);
+}
+[data-effect="fireflies"] .landmark-effect {
+  --scene-animation: landmark-firefly 2.8s ease-in-out;
+  inline-size: 7px;
+  block-size: 7px;
+  background: #FFF3AB;
+  box-shadow: 0 0 10px 3px #C38725, 0 0 0 1px #A36723;
+}
+[data-effect="branches"] .landmark-effect {
+  --scene-animation: landmark-branch 2.6s ease-out;
+  inline-size: 8px;
+  block-size: 8px;
+  rotate: 45deg;
+  background: #FFF0B4;
+  box-shadow: 0 0 11px 4px #CF832E, 0 0 0 1px #8E5521;
+}
+[data-effect="ripples"] .landmark-effect {
+  --scene-animation: landmark-ripple 2.2s ease-out;
+  inline-size: 26%;
+  block-size: 18%;
+  border: 2px solid #E4FFF5;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #36877D, inset 0 0 0 1px #36877D;
+}
+[data-effect="mist"] .landmark-effect {
+  --scene-animation: landmark-mist 3.1s ease-in-out;
+  inline-size: 70%;
+  block-size: 32%;
+  background: radial-gradient(ellipse closest-side, #D0E3E5, #B1C9CD96 51%, transparent);
+}
+[data-effect="beacon"] .landmark-effect {
+  --scene-animation: landmark-beacon 2.5s ease-out;
+  inline-size: 3.75rem;
+  aspect-ratio: 1;
+  border: 2px solid #AF6C1C;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #F0AE55;
+}
+[data-effect="snow"] .landmark-effect {
+  --scene-animation: landmark-snow 2.8s linear;
+  inline-size: 6px;
+  block-size: 6px;
+  background: #DCEFF9;
+  box-shadow: 0 0 0 1px #6488A0, 0 0 6px #9CC4DD;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile:is(:hover, :focus-visible) {
+    animation: tile-pulse 1.8s ease-in-out infinite;
+  }
+  .tile:is(:hover, :focus-visible) .landmark-effect {
+    animation: var(--scene-animation) var(--delay) infinite;
+  }
+}
+
+@keyframes tile-pulse {
+  0%, 100% { border-color: var(--tile-border); box-shadow: var(--hover-shadow), 0 0 0 0 transparent; }
+  50% { border-color: var(--tile-pulse); box-shadow: var(--hover-shadow), 0 0 0 2px color-mix(in srgb, var(--tile-pulse) 29%, transparent); }
+}
+@keyframes landmark-fireworks {
+  0% { scale: .12; opacity: 0; }
+  12%, 29% { opacity: 1; }
+  54%, 100% { scale: 1.55; opacity: 0; }
+}
+@keyframes landmark-leaf {
+  0% { transform: translate(0, -.2rem) rotate(-30deg); opacity: 0; }
+  12%, 67% { opacity: .95; }
+  90%, 100% { transform: translate(var(--drift), 3.8rem) rotate(155deg); opacity: 0; }
+}
+@keyframes landmark-glow {
+  0%, 100% { scale: .72; opacity: .35; }
+  50% { scale: 1.2; opacity: .95; }
+}
+@keyframes landmark-firefly {
+  0% { transform: translate(-.45rem, .75rem); opacity: 0; }
+  28% { opacity: .95; }
+  57% { transform: translate(.55rem, -.45rem); opacity: .44; }
+  84%, 100% { transform: translate(1rem, -.9rem); opacity: 0; }
+}
+@keyframes landmark-branch {
+  0% { scale: .3; opacity: 0; }
+  11% { scale: 1; opacity: .96; }
+  35%, 100% { scale: .6; opacity: 0; }
+}
+@keyframes landmark-ripple {
+  0% { scale: .42; opacity: 0; }
+  19% { opacity: .82; }
+  72%, 100% { scale: 1.55; opacity: 0; }
+}
+@keyframes landmark-mist {
+  0% { transform: translateX(-37%); opacity: 0; }
+  16%, 65% { opacity: .8; }
+  89%, 100% { transform: translateX(31%); opacity: 0; }
+}
+@keyframes landmark-beacon {
+  0% { scale: .18; opacity: 0; }
+  15% { opacity: .84; }
+  62%, 100% { scale: 1.4; opacity: 0; }
+}
+@keyframes landmark-snow {
+  0% { transform: translate(-.7rem, -.4rem); opacity: 0; }
+  14%, 73% { opacity: .91; }
+  94%, 100% { transform: translate(1.3rem, 3.3rem); opacity: 0; }
+}
