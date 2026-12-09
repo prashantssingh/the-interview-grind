@@ -41,6 +41,7 @@ function mountPlayer(player, onStep) {
   const sources = [...player.querySelectorAll('[data-source]')];
   const progress = player.querySelector('[data-progress]');
   const flight = player.querySelector('.demo-flight');
+  const flightValue = flight.querySelector('.demo-token-value');
   const pending = player.querySelector('.demo-pending');
   const segments = [...player.querySelectorAll('[data-step-segment]')];
   const transport = player.querySelector('.trace-transport');
@@ -130,7 +131,7 @@ function mountPlayer(player, onStep) {
       item.classList.toggle('demo-changed', key === frame.active);
       item.classList.toggle('demo-in-slice', Boolean(slice));
       if (dictionary) swapNumber(item.querySelector('.dc-val'), value, animated);
-      else if (!item.textContent) item.textContent = value;
+      else if (!item.textContent) item.firstElementChild.textContent = value;
       const sibling = destination.children[index] ?? null;
       if (item !== sibling) destination.insertBefore(item, sibling);
       existing.delete(key);
@@ -243,7 +244,7 @@ function mountPlayer(player, onStep) {
     const sourcePoint = `translate(${startX}px, ${startY}px)`;
     const targetPoint = `translate(${endX}px, ${endY}px)`;
 
-    flight.textContent = source.textContent;
+    flightValue.textContent = source.textContent;
     if (source.dataset.tokenLayout) flight.dataset.tokenLayout = source.dataset.tokenLayout;
     else flight.removeAttribute('data-token-layout');
     flight.hidden = false;

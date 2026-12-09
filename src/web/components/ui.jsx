@@ -9,14 +9,16 @@ export function Icon({ svg: Svg, className = 'icon' }) {
   return <span className={className} aria-hidden="true"><Svg /></span>;
 }
 
-export function SectionDivider({ section = false }) {
-  return <span className="section-divider" aria-hidden="true"><span data-delimiter={section ? '];' : '}'} /></span>;
-}
-
 export function SectionHeading({ as: Heading = 'h2', id, section = id, className = 'section-heading', children }) {
   return <Heading className={className} id={id} tabIndex={-1}>
     <SectionIcon section={section} />
-    {children}
-    {className === 'section-heading' && <SectionDivider section />}
+    <span className="section-heading-title">{children}</span>
   </Heading>;
+}
+
+export function ReaderSection({ headingId, title, icon = headingId, className = '', children, ...props }) {
+  return <section className={`lesson-section ${className}`} aria-labelledby={headingId} {...props}>
+    <SectionHeading id={headingId} section={icon}>{title}</SectionHeading>
+    {children}
+  </section>;
 }

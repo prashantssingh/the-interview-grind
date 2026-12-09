@@ -5,7 +5,7 @@ import { getProblemRating } from '../../data/problem-ratings.js';
 import { Disclosure } from './disclosure.jsx';
 import { ProblemDiagram } from './problem-diagram.jsx';
 import { ReadCard } from './read-card.jsx';
-import { RichText, SectionHeading } from './ui.jsx';
+import { ReaderSection, RichText } from './ui.jsx';
 
 export function ProblemExample({ input, output }) {
   return <div className="problem-example">
@@ -97,10 +97,9 @@ export function ProblemGrid({ problems, prefix, official = false, firstExampleFo
 
 export function ProblemSection({ problems, prefix, preview = false, children }) {
   if (!problems.length) return null;
-  return <section className="lesson-section reader-problems" aria-labelledby="problems">
-    <SectionHeading id="problems">Problems — your turn to solve</SectionHeading>
+  return <ReaderSection className="reader-problems" headingId="problems" title="Problems — your turn to solve">
     {children}
     {preview && <p className="problem-intro">Try these sample problems from the next two chapters. Work through an input by hand first, then try your solution on LeetCode.</p>}
     <ProblemGrid problems={problems} prefix={prefix} official={!preview} />
-  </section>;
+  </ReaderSection>;
 }

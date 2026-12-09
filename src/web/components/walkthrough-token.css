@@ -1,6 +1,6 @@
 .walkthrough-tokens {
   --walkthrough-token-size: 1.5em;
-  --walkthrough-pair-width: 2.5em;
+  --walkthrough-pair-width: 3.25em;
 }
 
 .demo-token {
@@ -13,20 +13,31 @@
   background: var(--surface);
   color: var(--text);
   font-size: inherit;
-  font-weight: 800;
+  font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
+.demo-token-value { font-size: .875em; }
+
 .demo-token[data-token-layout="word"] {
   inline-size: max-content;
-  padding-inline: .3em;
+  padding-inline: .45em;
 }
 
 .demo-token[data-token-layout="pair"] {
-  display: inline-flex;
-  justify-content: space-between;
-  align-items: center;
   inline-size: var(--walkthrough-pair-width);
-  padding-inline: .25em;
+  padding-inline: .2em;
+}
+
+[data-token-layout="pair"] .demo-token-value {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  inline-size: 100%;
+  text-align: center;
+}
+
+[data-token-layout="pair"] [data-token-key] {
+  border-inline-end: 1px solid color-mix(in srgb, currentColor 32%, transparent);
 }

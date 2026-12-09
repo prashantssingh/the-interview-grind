@@ -26,8 +26,19 @@ function focusDestination(root, route, players, previous) {
   const foldedBar = destination.closest('[data-folded]')?.querySelector('.read-card-bar');
   (foldedBar ?? destination).focus({ preventScroll: true });
   if (hasStep && players?.scrollTo(section)) return;
-  if (destination.id === 'lesson-title' || section === 'foundations') window.scrollTo(0, 0);
-  else (destination.closest('.lesson-card, .problem-card, .lesson-section') ?? destination).scrollIntoView({ block: 'start' });
+  if (destination.id === 'lesson-title' || section === 'foundations') {
+    window.scrollTo(0, 0);
+    return;
+  }
+  const target = destination.closest('.lesson-card, .problem-card, .lesson-section') ?? destination;
+  const sectionHeading = target.parentElement.closest('.lesson-section')?.querySelector(':scope > .section-heading');
+  if (sectionHeading) {
+    const stickyTop = parseFloat(getComputedStyle(sectionHeading).insetBlockStart);
+    const readingTop = stickyTop + sectionHeading.offsetHeight + 12;
+    window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - readingTop);
+  } else {
+    target.scrollIntoView({ block: 'start' });
+  }
 }
 
 export function useReaderNavigation(rootRef) {

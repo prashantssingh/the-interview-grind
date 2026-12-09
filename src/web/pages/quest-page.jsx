@@ -1,7 +1,7 @@
 import { CourseIndex } from '../components/course-index.jsx';
 import { QuestScene } from '../components/landmark-art.jsx';
 import { ProblemGrid } from '../components/problems.jsx';
-import { SectionHeading } from '../components/ui.jsx';
+import { ReaderSection } from '../components/ui.jsx';
 
 export function QuestPage({ route, readLessons }) {
   const { quest } = route;
@@ -23,11 +23,10 @@ export function QuestPage({ route, readLessons }) {
           </div>
           <QuestScene questId={quest.id} className="quest-interior-art" inside />
         </header>
-        {quest.categories.map(({ id, title, problems }) => <section className="lesson-section quest-problems"
-          aria-labelledby={id} key={id}>
-          <SectionHeading id={id} section="problems">{title}</SectionHeading>
+        {quest.categories.map(({ id, title, problems }) => <ReaderSection className="quest-problems"
+          headingId={id} title={title} icon="problems" key={id}>
           <ProblemGrid problems={problems} prefix={quest.id} official compact />
-        </section>)}
+        </ReaderSection>)}
       </div>
     </div>
   </div>;

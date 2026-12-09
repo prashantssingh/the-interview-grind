@@ -98,7 +98,7 @@
 .trace-stage .demo-head { font-size: var(--type-sm); font-weight: 500; }
 .trace-stage .lesson-label { font-size: .75rem; }
 .trace-input { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-block: var(--space-2); }
-.trace-input[data-conceal-input] [data-source]:not([data-read-letter]) > span { visibility: hidden; }
+.trace-input[data-conceal-input] [data-source]:not([data-read-letter]) > .demo-token-value { visibility: hidden; }
 .trace-stage .demo-token[data-active-letter], .trace-stage .demo-flight { background: var(--text); color: var(--surface); }
 .trace-result {
   display: grid;

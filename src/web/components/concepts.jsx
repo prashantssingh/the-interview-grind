@@ -7,7 +7,7 @@ import { HashingLesson } from '../features/hashing/hashing-lesson.jsx';
 import { ConceptDiagram } from './concept-diagram.jsx';
 import { LessonPassage } from './lesson-passage.jsx';
 import { ReadCard } from './read-card.jsx';
-import { Icon, RichText, SectionDivider } from './ui.jsx';
+import { Icon, RichText } from './ui.jsx';
 
 function RecommendedReading() {
   const [firstLesson] = village.concepts;
@@ -53,7 +53,6 @@ function ChapterPassages({ concept, takeaway }) {
 function ConceptOpening({ concept, title, intro, diagram, frequencyMaps }) {
   const paragraphs = [intro].flat().filter(Boolean);
   return <header className="concept-opening">
-    <SectionDivider />
     <div className="card-head">
       <h3 id={concept.id} tabIndex={-1}>{title}</h3>
     </div>

@@ -25,7 +25,7 @@ export function HashingLesson({ copy, children }) {
       <SwissCounts />
     </LessonPassage>
     <section className="hashing-practice" aria-labelledby="hashing-problems">
-      <SectionHeading as="h4" className="lesson-label section-label" id="hashing-problems" section="problems">Problems — your turn to solve</SectionHeading>
+      <SectionHeading as="h4" className="section-label" id="hashing-problems" section="problems">Problems — your turn to solve</SectionHeading>
       <ProblemGrid problems={[twoSum, anagram]} prefix="hashing" firstExampleFor={anagram.num} />
     </section>
     <details className="hashing-more">

@@ -76,7 +76,7 @@ export function Walkthrough({ name }) {
             {(demo.input ?? demo.values).map((value, index) => <Fragment key={index}>
               {demo.linked && index > 0 && <span className="chain-link" aria-hidden="true">→</span>}
               <WalkthroughToken data-source layout={demo.linked && value === 'None' ? 'word' : undefined}>
-                {demo.concealInput ? <span>{value}</span> : value}
+                {value}
               </WalkthroughToken>
             </Fragment>)}
           </div>

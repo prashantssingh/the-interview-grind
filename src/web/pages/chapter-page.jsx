@@ -4,7 +4,7 @@ import { ConceptCard } from '../components/concepts.jsx';
 import { CourseIndex } from '../components/course-index.jsx';
 import { LandmarkArt } from '../components/landmark-art.jsx';
 import { ProblemSection } from '../components/problems.jsx';
-import { RichText, SectionHeading } from '../components/ui.jsx';
+import { ReaderSection, RichText } from '../components/ui.jsx';
 import { chapterOpenings } from '../../data/chapter-openings.js';
 import { practicePreview, stops, village, villageSections } from '../../data/curriculum.js';
 
@@ -36,12 +36,12 @@ function SectionNotes({ id }) {
 }
 
 const ConceptSection = memo(function ConceptSection({ stop, group }) {
-  return <section className="lesson-section" id={`panel-${group.id}`} aria-labelledby={group.id}>
-    <SectionHeading id={group.id} section={stop === village ? group.id : 'concepts'}>{group.title}</SectionHeading>
+  return <ReaderSection id={`panel-${group.id}`} headingId={group.id} title={group.title}
+    icon={stop === village ? group.id : 'concepts'}>
     {stop === village && group.id !== 'foundations' && <SectionNotes id={group.id} />}
     {group.concepts.map((concept) => <ConceptCard key={concept.id} stop={stop}
       concept={concept} optional={group.optional} />)}
-  </section>;
+  </ReaderSection>;
 });
 
 export function ChapterPage({ route, readLessons }) {
