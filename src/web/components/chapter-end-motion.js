@@ -1,8 +1,12 @@
 import { motionPreference } from '../app/motion.js';
 
 const hold = 3000;
-const walkSpeed = 90;
-const frameTime = 230;
+const walkSpeed = 125;
+const frameTime = 140;
+const eofStart = 1000;
+const standUp = eofStart + 720;
+const upright = standUp + 250;
+const walkStart = upright + 220;
 
 function holdFrames(changes) {
   return changes.map(([time, value]) => [time, { opacity: value, easing: 'step-end' }]);
@@ -32,10 +36,9 @@ export function chapterEndMotion(scene) {
     const dx = end.left - start.left;
     const dy = end.top - start.top;
     const walking = Math.max(1400, Math.hypot(dx, dy) / walkSpeed * 1000);
-    const walkStart = 1150;
     const arrival = walkStart + walking;
     const hidden = arrival + 240;
-    const peek = hidden + 1000;
+    const peek = hidden + 130;
     const press = peek + 1780;
     const retreat = press + 620;
     const done = retreat + 480;
@@ -52,15 +55,18 @@ export function chapterEndMotion(scene) {
 
     const place = (x, y, opacity) => ({ transform: `translate(${x}px, ${y}px)`, opacity });
     animate(runner, [
-      [0, place(0, 0, 1)], [walkStart, place(0, 0, 1)],
+      [0, place(0, 0, 0)], [standUp - 1, place(0, 0, 0)],
+      [standUp, place(5, 0, 1)], [upright, place(14, 0, 1)], [walkStart, place(14, 0, 1)],
       [arrival, place(dx, dy, 1)], [hidden, place(dx + 10, dy, 0)],
-      [hidden + 1, place(0, 0, 0)], [done - 1, place(0, 0, 0)], [done, place(0, 0, 1)],
-      [duration, place(0, 0, 1)],
+      [duration, place(dx + 10, dy, 0)],
     ]);
 
+    animate(scene.querySelector('[data-seated]'), holdFrames([[0, 1], [standUp, 0], [duration, 0]]));
+    animate(scene.querySelector('[data-idle]'), holdFrames([[0, 0], [standUp, 1], [duration, 1]]));
+    animate(runner.querySelector('[data-rising]'), holdFrames([[0, 0], [standUp, 1], [upright, 0], [duration, 0]]));
     const steps = [...runner.querySelectorAll('[data-stride]')];
     animate(runner.querySelector('[data-standing]'), holdFrames([
-      [0, 1], [walkStart, 0], [arrival, 1], [duration, 1],
+      [0, 0], [upright, 1], [walkStart, 0], [arrival, 1], [duration, 1],
     ]));
     for (const step of steps) {
       const changes = [[0, 0]];
@@ -78,20 +84,20 @@ export function chapterEndMotion(scene) {
       const progress = Math.max(0, Math.min(1, distance / (dx || 1)));
       const step = walkStart + walking * progress + 140;
       animate(print, [
-        [0, { opacity: .16 }], [step - 100, { opacity: .16 }], [step, { opacity: .75 }],
-        [arrival + 200, { opacity: .75 }], [done, { opacity: .16 }], [duration, { opacity: .16 }],
+        [0, { opacity: 0 }], [step - 100, { opacity: 0 }], [step, { opacity: .63 }],
+        [arrival + 200, { opacity: .63 }], [done, { opacity: .25 }], [duration, { opacity: .25 }],
       ]);
     }
 
-    // The button and the hand gripping its edge move together through the press and rebound.
-    const buttonMotion = [
+    // Move the link and the hand gripping its edge together through the press and rebound.
+    const linkMotion = [
       [press - 85, 0], [press + 50, 4], [press + 180, 0],
       [press + 320, -5], [press + 435, 0], [press + 535, -3], [press + 665, 0],
     ];
     const peeker = scene.querySelector('.chapter-peeker');
     animate(peeker, [
       [0, place(0, 0, 0)], [peek - 90, place(0, 0, 0)], [peek, place(0, 0, 1)],
-      ...buttonMotion.map(([at, y]) => [at, place(0, y, 1)]),
+      ...linkMotion.map(([at, y]) => [at, place(0, y, 1)]),
       [done - 100, place(0, 0, 1)],
       [done, place(0, 0, 0)], [duration, place(0, 0, 0)],
     ]);
@@ -105,57 +111,42 @@ export function chapterEndMotion(scene) {
     for (const pose of peeker.querySelectorAll('[data-gesture]')) {
       animate(pose, holdFrames(gestures.map(([at, name]) => [at, Number(pose.dataset.gesture === name)])));
     }
-    animate(scene.querySelector('.chapter-greeting'), [
-      [0, { opacity: 0, transform: 'translateY(3px) scale(.85)' }],
-      [peek + 420, { opacity: 0, transform: 'translateY(3px) scale(.85)' }],
-      [peek + 570, { opacity: 1, transform: 'none' }],
-      [peek + 1130, { opacity: 1, transform: 'none' }],
-      [peek + 1360, { opacity: 0, transform: 'translateY(2px)' }],
-      [duration, { opacity: 0, transform: 'translateY(2px)' }],
-    ]);
-
     animate(scene.querySelector('.chapter-gate'), [
       [0, { transform: 'none' }],
-      ...buttonMotion.map(([at, y]) => [at, { transform: y ? `translateY(${y}px)` : 'none' }]),
+      ...linkMotion.map(([at, y]) => [at, { transform: y ? `translateY(${y}px)` : 'none' }]),
       [duration, { transform: 'none' }],
     ]);
 
-    const macPoses = [[0, 0, 7], [320, 0, 7], [550, -9, 13, 1.065], [900, -4, 9]];
-    for (let ms = 1600; ms < arrival; ms += 1000) {
-      macPoses.push([ms, macPoses.length % 2 ? -3 : -8, 9]);
-    }
-    macPoses.push([arrival + 450, 0, 7], [duration, 0, 7]);
-    animate(scene.querySelector('.chapter-machine'), macPoses.map(([at, lift, turn, scale = 1]) => [at, {
-      transform: `perspective(15rem) translateY(${lift}px) rotateY(${turn}deg) scale(${scale})`,
-      easing: 'ease-in-out',
-    }]));
-    animate(scene.querySelector('.chapter-computer-shadow'), macPoses.map(([at, lift]) => [at, {
-      transform: `scaleX(${1 + lift * .02})`,
-      opacity: 1 + lift * .044,
-      easing: 'ease-in-out',
-    }]));
+    animate(scene.querySelector('.chapter-mac-glow'), [
+      [0, { opacity: 0 }],
+      [eofStart, { opacity: 0 }],
+      [eofStart + 230, { opacity: .18 }],
+      [standUp, { opacity: .05 }],
+      [duration, { opacity: 0 }],
+    ]);
 
     const letters = [...scene.querySelectorAll('.eof-letters span')];
     const packets = [...scene.querySelectorAll('.eof-packet')];
+    for (const [index, line] of [...scene.querySelectorAll('.chapter-screen-code > span')].entries()) {
+      animate(line, holdFrames([
+        [0, 0], [30 + index * 260, 1], [eofStart, 0], [duration, 0],
+      ]));
+    }
     for (const [index, letter] of letters.entries()) {
-      const delay = index * 130;
+      const packet = eofStart + index * 115;
       animate(packets[index], [
         [0, { opacity: 0, transform: 'translateX(-.15em)' }],
-        [delay, { opacity: 0, transform: 'translateX(-.15em)' }],
-        [delay + 70, { opacity: 1 }],
-        [delay + 245, { opacity: 1 }],
-        [delay + 290, { opacity: 0, transform: 'translateX(1.75em)' }],
+        [packet, { opacity: 0, transform: 'translateX(-.15em)' }],
+        [packet + 65, { opacity: 1 }],
+        [packet + 175, { opacity: 1 }],
+        [packet + 215, { opacity: 0, transform: 'translateX(1.75em)' }],
         [duration, { opacity: 0, transform: 'translateX(1.75em)' }],
       ]);
       animate(letter, [
         [0, { opacity: 0, transform: 'translateY(4px) scale(.65)' }],
-        [200 + delay, { opacity: 0, transform: 'translateY(4px) scale(.65)' }],
-        [400 + delay, { opacity: 1, transform: 'translateY(-1px) scale(1.2)' }],
-        [570 + delay, { opacity: 1, transform: 'none' }],
-        [1550 + delay, { opacity: 1, transform: 'none' }],
-        [1810 + delay, { opacity: 0, transform: 'translateY(-4px) scale(.7)' }],
-        [2110 + delay, { opacity: 1, transform: 'translateY(-3px) rotate(-12deg) scale(1.14)' }],
-        [2370 + delay, { opacity: 1, transform: 'none' }],
+        [packet + 155, { opacity: 0, transform: 'translateY(4px) scale(.65)' }],
+        [packet + 250, { opacity: 1, transform: 'translateY(-1px) scale(1.15)' }],
+        [packet + 385, { opacity: 1, transform: 'none' }],
         [duration, { opacity: 1, transform: 'none' }],
       ]);
     }

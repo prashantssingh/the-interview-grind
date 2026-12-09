@@ -10,7 +10,7 @@ export function QuestPage({ route, readLessons }) {
       <CourseIndex route={route} readLessons={readLessons} />
       <div className="reader" data-quest={quest.id}>
         <header className="lesson-heading reader-opening quest-heading">
-          <div>
+          <div className="quest-opening-copy">
             <h1 id="lesson-title" tabIndex={-1}>{quest.name}</h1>
             <p className="intro">{quest.problemCount} interview problems grouped by topic and ranked by reported interview frequency.</p>
             <div className="quest-resources">

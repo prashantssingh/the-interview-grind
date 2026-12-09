@@ -33,8 +33,8 @@ function focusDestination(root, route, players, previous) {
   const target = destination.closest('.lesson-card, .problem-card, .lesson-section') ?? destination;
   const sectionHeading = target.parentElement.closest('.lesson-section')?.querySelector(':scope > .section-heading');
   if (sectionHeading) {
-    const stickyTop = parseFloat(getComputedStyle(sectionHeading).insetBlockStart);
-    const readingTop = stickyTop + sectionHeading.offsetHeight + 12;
+    const headingStyle = getComputedStyle(sectionHeading);
+    const readingTop = parseFloat(headingStyle.insetBlockStart) + sectionHeading.offsetHeight + parseFloat(headingStyle.marginBlockEnd);
     window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - readingTop);
   } else {
     target.scrollIntoView({ block: 'start' });

@@ -17,7 +17,7 @@ export function useCoursePosition(sidebar, route) {
 
       const stickyTop = parseFloat(getComputedStyle(index).top);
       const heading = reader.querySelector('.section-heading');
-      const readingLine = stickyTop + (heading?.offsetHeight ?? 0) + 12;
+      const readingLine = stickyTop + (heading ? heading.offsetHeight + parseFloat(getComputedStyle(heading).marginBlockEnd) : 0);
       const first = markers[0];
       let id = reader.querySelector('[data-concept-id]')?.dataset.conceptId ??
         first?.getAttribute('aria-labelledby') ?? route.indexSection;

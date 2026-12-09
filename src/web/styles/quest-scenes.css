@@ -1,8 +1,6 @@
 .quest-interior-art {
   position: relative;
-  display: grid;
-  justify-items: end;
-  min-inline-size: 0;
+  align-self: stretch;
 }
 .quest-animation-toggle {
   position: absolute;

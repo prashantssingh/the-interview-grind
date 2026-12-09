@@ -55,12 +55,12 @@ export function ChapterPage({ route, readLessons }) {
       <CourseIndex route={route} readLessons={readLessons} />
       <div className="reader">
         <ChapterHeader stop={stop} />
-        <div key={stop.id}>
+        <div className="chapter-content" key={stop.id}>
           {groups.map((group) => <ConceptSection key={group.id} stop={stop} group={group} />)}
           <ProblemSection problems={isVillage ? practicePreview : stop.problems} prefix={stop.id} preview={isVillage}>
             {isVillage && <SectionNotes id="problems" />}
           </ProblemSection>
-          <ChapterEnd name={stop.name} next={next} />
+          <ChapterEnd next={next} />
         </div>
       </div>
     </div>

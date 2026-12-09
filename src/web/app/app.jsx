@@ -1,4 +1,3 @@
-import back from 'lucide-react/dist/esm/icons/arrow-left.js';
 import rotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
 import { useRef } from 'react';
 import { Icon } from '../components/ui.jsx';
@@ -27,9 +26,6 @@ export function App() {
     </header>
     <main id="app" ref={reader}>
       {reading ? <ReadCardsContext value={readState}>
-        <div className="reader-return">
-          <a className="back-link wrap" href="#/"><Icon svg={back} /> Back to track</a>
-        </div>
         {route.quest ? <QuestPage key={route.quest.id} route={route} readLessons={readState.readLessons} /> :
           <ChapterPage route={route} readLessons={readState.readLessons} />}
       </ReadCardsContext> : <OverviewPage />}
