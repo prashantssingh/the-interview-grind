@@ -8,18 +8,30 @@ import { landmarkSource } from './landmark-art.jsx';
 import { Icon } from './ui.jsx';
 import './chapter-end.css';
 
-const [atlasWidth, atlasHeight] = [1774, 887];
-const standing = [92, 455, 260, 421];
-const walk = [92, 535, 978, 1422].map(x => [x, 9, 260, 414]);
 const roomTrail = landmarkSource('chapter-room-trail', 'jpg');
 const trailEnd = landmarkSource('chapter-trail-end', 'jpg');
+const peekFrames = [
+  ['lean', 2, 317, 171], ['wave-in', 3, 317, 171], ['wave-out', 4, 322, 170],
+  ['point', 5, 322, 170], ['duck', 7, 319, 170],
+];
+const bagPoses = ['walk-a', 'walk-b', 'carry', 'pick-up', 'reach'];
 
-function AvatarPose({ frame: [x, y, width, height], ...props }) {
-  return <span className="chapter-pose" {...props} style={{
-    '--pose-ratio': width / height,
-    backgroundSize: `${atlasWidth / width * 100}% ${atlasHeight / height * 100}%`,
-    backgroundPosition: `${x / (atlasWidth - width) * 100}% ${y / (atlasHeight - height) * 100}%`,
-  }} />;
+function landmarkBackground(id) {
+  return `url("${new URL(landmarkSource(id), document.baseURI).href}")`;
+}
+
+function PeekingAvatar() {
+  return <div className="chapter-peek" aria-hidden="true">
+    {peekFrames.map(([name, cell, gripX, gripY]) => {
+      const x = Math.floor((cell % 4) * 1774 / 4);
+      const y = Math.floor(cell / 4) * 443 + 52;
+      return <span className="chapter-peek-frame" key={name} data-peek={name} style={{
+        '--grip-x': -gripX / 364,
+        '--grip-y': (52 - gripY) / 364,
+        backgroundPosition: `${x / (1774 - 443) * 100}% ${y / (887 - 364) * 100}%`,
+      }} />;
+    })}
+  </div>;
 }
 
 function ChapterLandscape() {
@@ -39,9 +51,10 @@ function ChapterLandscape() {
 function Workstation() {
   return <div className="chapter-workstation" aria-hidden="true">
     {['idle', 'seated', 'yawn', 'stretch'].map(pose => <img className="chapter-workstation-art" key={pose}
-      src={landmarkSource(`chapter-workstation-${pose}`)} data-workstation={pose} alt="" draggable={false} />)}
+      src={landmarkSource(pose === 'stretch' ? 'chapter-workstation-full-stretch' : `chapter-workstation-${pose}`)}
+      data-workstation={pose} alt="" draggable={false} />)}
     <span className="chapter-mac-glow" />
-    <div className="chapter-monitor">
+    <div className="chapter-monitor" style={{ '--monitor-art': landmarkBackground('chapter-workstation-idle') }}>
       <span className="eof-display">
         <span className="chapter-screen-code">
           <span><b>def</b> end():</span>
@@ -81,28 +94,43 @@ export function ChapterEnd({ next }) {
 
   return <footer className="chapter-end">
     <div className="chapter-scene" ref={scene} style={{
-      '--avatar-atlas': `url("${landmarkSource('chapter-developer')}")`,
+      '--avatar-atlas': landmarkBackground('chapter-developer'),
+      '--peek-atlas': landmarkBackground('chapter-gestures'),
+      '--bag-atlas': landmarkBackground('chapter-bag-poses'),
     }}>
       <div className="chapter-picture">
         <ChapterLandscape />
+        <span className="chapter-stone-shadow" aria-hidden="true" />
         <Workstation />
-        <div className="chapter-footprints" aria-hidden="true">
-          {Array.from({ length: 19 }, (_, index) => <span className="chapter-print" key={index} />)}
+        <div className="chapter-parking" aria-hidden="true">
+          {['parked', 'open'].map(seat => <img className="chapter-scooter" key={seat}
+            src={landmarkSource(`chapter-scooter-${seat}`)} data-storage={seat} alt="" draggable={false} />)}
         </div>
-        <div className="chapter-walk-start" aria-hidden="true">
-          <span className="chapter-walker">
+        <div className="chapter-avatar-start" aria-hidden="true">
+          <span className="chapter-avatar">
             <img className="chapter-rise" src={landmarkSource('chapter-rise')} data-rising alt="" draggable={false} />
-            <AvatarPose frame={standing} data-standing />
-            {walk.map(frame => <AvatarPose key={frame[0]} frame={frame} data-stride />)}
-            {['wave', 'point'].map(pose => <img className="chapter-finale-pose" key={pose}
-              src={landmarkSource(`chapter-stand-${pose}`)} data-finale={pose} alt="" draggable={false} />)}
-            <span className="chapter-speech" data-dialogue="greeting">Hi!</span>
-            <span className="chapter-speech" data-dialogue="prompt">Click this</span>
+            <span className="chapter-pose chapter-standing" />
+            <span className="chapter-pose chapter-standing chapter-peek-foot" />
+            {[92, 535, 978, 1422].map(x => <span className="chapter-pose chapter-step" key={x} style={{ '--step-x': x }} />)}
+            {bagPoses.map((pose, index) => <span className="chapter-bag-pose" key={pose}
+              data-bag-pose={pose} style={{ backgroundPositionX: `${index * 25}%` }} />)}
+            {['ride', 'dismount'].map(pose => <img className="chapter-scooter" key={pose}
+              src={landmarkSource(`chapter-scooter-${pose}`)} data-scooter={pose} alt="" draggable={false} />)}
+            <img className="chapter-finale-pose" src={landmarkSource('chapter-stand-point')}
+              data-finale="point" alt="" draggable={false} />
           </span>
         </div>
+        <div className="chapter-bag-anchor" aria-hidden="true">
+          <img className="chapter-bag" src={landmarkSource('chapter-bag')} alt="" draggable={false} />
+        </div>
         <img className="chapter-doorframe" src={roomTrail} alt="" draggable={false} />
-        <div className="chapter-stone-pop" aria-hidden="true">
-          <img className="chapter-stone" src={trailEnd} alt="" draggable={false} />
+        <img className="chapter-stone" src={landmarkSource('chapter-next-stone')} alt="" draggable={false} />
+        <PeekingAvatar />
+        <div className="chapter-dialogue-anchor" aria-hidden="true">
+          <span className="chapter-dialogue">
+            <span data-dialogue="wave">Hi!</span>
+            <span data-dialogue="point">Click this</span>
+          </span>
         </div>
       </div>
       <div className="chapter-exit">
