@@ -1,6 +1,7 @@
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.js';
 import Pause from 'lucide-react/dist/esm/icons/pause.js';
 import Play from 'lucide-react/dist/esm/icons/play.js';
+import RotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
 import { useEffect, useRef, useState } from 'react';
 import { chapterEndMotion } from './chapter-end-motion.js';
 import { landmarkSource } from './landmark-art.jsx';
@@ -12,32 +13,13 @@ const standing = [92, 455, 260, 421];
 const walk = [92, 535, 978, 1422].map(x => [x, 9, 260, 414]);
 const roomTrail = landmarkSource('chapter-room-trail', 'jpg');
 const trailEnd = landmarkSource('chapter-trail-end', 'jpg');
-// Align each gesture's gripping fingers with the left edge of the next-chapter link.
-const gestures = [
-  ['low', 351, 178], ['rise', 351, 178], ['lean', 317, 171], ['wave-in', 317, 171],
-  ['wave-out', 322, 170], ['point', 322, 170], ['press', 319, 170], ['duck', 319, 170],
-];
-const gestureTop = 52;
 
-function AvatarPose({ frame: [x, y, width, height], grip, ...props }) {
+function AvatarPose({ frame: [x, y, width, height], ...props }) {
   return <span className="chapter-pose" {...props} style={{
     '--pose-ratio': width / height,
-    '--grip-x': grip && -grip[0] / height,
-    '--grip-y': grip && -grip[1] / height,
     backgroundSize: `${atlasWidth / width * 100}% ${atlasHeight / height * 100}%`,
     backgroundPosition: `${x / (atlasWidth - width) * 100}% ${y / (atlasHeight - height) * 100}%`,
   }} />;
-}
-
-function PeekingAvatar() {
-  return <div className="chapter-peek-window" aria-hidden="true">
-    <div className="chapter-peeker">
-      {gestures.map(([name, gripX, gripY], index) => <AvatarPose key={name}
-        frame={[Math.floor(index % 4 * atlasWidth / 4), Math.floor(index / 4) * 443 + gestureTop, 443, 364]}
-        grip={[gripX, gripY - gestureTop]} data-gesture={name} />)}
-    </div>
-    <span className="chapter-greeting">Hi!</span>
-  </div>;
 }
 
 function ChapterLandscape() {
@@ -78,11 +60,12 @@ export function ChapterEnd({ next }) {
   const playback = useRef(null);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
-  const action = paused ? 'Resume chapter animation' : 'Pause chapter animation';
+  const [finished, setFinished] = useState(false);
+  const action = finished ? 'Replay chapter animation' : paused ? 'Resume chapter animation' : 'Pause chapter animation';
 
   useEffect(() => {
     const element = scene.current;
-    const motion = chapterEndMotion(element);
+    const motion = chapterEndMotion(element, setFinished);
     playback.current = motion;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= .5), { threshold: .5 });
     observer.observe(element);
@@ -99,7 +82,6 @@ export function ChapterEnd({ next }) {
   return <footer className="chapter-end">
     <div className="chapter-scene" ref={scene} style={{
       '--avatar-atlas': `url("${landmarkSource('chapter-developer')}")`,
-      '--gesture-atlas': `url("${landmarkSource('chapter-gestures')}")`,
     }}>
       <div className="chapter-picture">
         <ChapterLandscape />
@@ -112,13 +94,16 @@ export function ChapterEnd({ next }) {
             <img className="chapter-rise" src={landmarkSource('chapter-rise')} data-rising alt="" draggable={false} />
             <AvatarPose frame={standing} data-standing />
             {walk.map(frame => <AvatarPose key={frame[0]} frame={frame} data-stride />)}
+            {['wave', 'point'].map(pose => <img className="chapter-finale-pose" key={pose}
+              src={landmarkSource(`chapter-stand-${pose}`)} data-finale={pose} alt="" draggable={false} />)}
+            <span className="chapter-speech" data-dialogue="greeting">Hi!</span>
+            <span className="chapter-speech" data-dialogue="prompt">Click this</span>
           </span>
         </div>
         <img className="chapter-doorframe" src={roomTrail} alt="" draggable={false} />
         <div className="chapter-stone-pop" aria-hidden="true">
           <img className="chapter-stone" src={trailEnd} alt="" draggable={false} />
         </div>
-        <PeekingAvatar />
       </div>
       <div className="chapter-exit">
         <a className="chapter-next" href={`#/${next?.id ?? ''}`}>
@@ -132,8 +117,10 @@ export function ChapterEnd({ next }) {
           </span>
         </a>
       </div>
-      <button type="button" className="chapter-motion-toggle" onClick={() => setPaused(value => !value)}
-        aria-label={action} title={action}><Icon svg={paused ? Play : Pause} /></button>
+      <button type="button" className="chapter-motion-toggle" onClick={() => {
+        if (finished) playback.current?.replay();
+        else setPaused(value => !value);
+      }} aria-label={action} title={action}><Icon svg={finished ? RotateCcw : paused ? Play : Pause} /></button>
     </div>
   </footer>;
 }
