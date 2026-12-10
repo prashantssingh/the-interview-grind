@@ -14,7 +14,7 @@ const peekFrames = [
   ['lean', 2, 317, 171], ['wave-in', 3, 317, 171], ['wave-out', 4, 322, 170],
   ['point', 5, 322, 170], ['duck', 7, 319, 170],
 ];
-const bagPoses = ['walk-a', 'walk-b', 'carry', 'pick-up', 'reach'];
+const bagPoses = ['walk-a', 'walk-pass', 'walk-b', 'carry', 'pick-up', 'reach', 'reach-high'];
 
 function landmarkBackground(id) {
   return `url("${new URL(landmarkSource(id), document.baseURI).href}")`;
@@ -108,15 +108,12 @@ export function ChapterEnd({ next }) {
         </div>
         <div className="chapter-avatar-start" aria-hidden="true">
           <span className="chapter-avatar">
-            <img className="chapter-rise" src={landmarkSource('chapter-rise')} data-rising alt="" draggable={false} />
-            <span className="chapter-pose chapter-standing" />
             <span className="chapter-pose chapter-standing chapter-peek-foot" />
-            {[92, 535, 978, 1422].map(x => <span className="chapter-pose chapter-step" key={x} style={{ '--step-x': x }} />)}
             {bagPoses.map((pose, index) => <span className="chapter-bag-pose" key={pose}
-              data-bag-pose={pose} style={{ backgroundPositionX: `${index * 25}%` }} />)}
+              data-bag-pose={pose} style={{ backgroundPositionX: `${index * 100 / (bagPoses.length - 1)}%` }} />)}
             {['ride', 'dismount'].map(pose => <img className="chapter-scooter" key={pose}
               src={landmarkSource(`chapter-scooter-${pose}`)} data-scooter={pose} alt="" draggable={false} />)}
-            <img className="chapter-finale-pose" src={landmarkSource('chapter-stand-point')}
+            <img className="chapter-finale-pose" src={landmarkSource('chapter-point-with-bag')}
               data-finale="point" alt="" draggable={false} />
           </span>
         </div>

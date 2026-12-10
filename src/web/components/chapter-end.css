@@ -207,7 +207,7 @@
   background: #55432F43;
   filter: blur(2px);
 }
-.chapter-pose, .chapter-rise, .chapter-finale-pose, .chapter-scooter, .chapter-bag-pose, .chapter-bag {
+.chapter-pose, .chapter-finale-pose, .chapter-scooter, .chapter-bag-pose, .chapter-bag {
   position: absolute;
   inset: auto auto 0 50%;
   block-size: var(--avatar-size);
@@ -224,23 +224,17 @@
   background-position: calc(92 / (1774 - 260) * 100%) calc(455 / (887 - 421) * 100%);
   transform: translateX(-43%);
 }
-.chapter-step {
-  aspect-ratio: 260 / 414;
-  background-size: calc(1774 / 260 * 100%) calc(887 / 414 * 100%);
-  background-position: calc(var(--step-x) / (1774 - 260) * 100%) calc(9 / (887 - 414) * 100%);
-}
 .chapter-scooter {
   block-size: calc(var(--avatar-size) * 1.04);
   filter: drop-shadow(0 .1rem .12rem #43332940);
 }
 .chapter-bag-pose {
-  aspect-ratio: 340 / 400;
-  background: var(--bag-atlas) no-repeat 0 0 / 500% 100%;
+  aspect-ratio: 380 / 400;
+  background: var(--bag-atlas) no-repeat 0 0 / 700% 100%;
 }
 .chapter-bag { block-size: calc(var(--avatar-size) * .27); }
-.chapter-step, .chapter-rise, .chapter-finale-pose, .chapter-avatar .chapter-scooter,
+.chapter-finale-pose, .chapter-avatar .chapter-scooter,
 .chapter-scooter[data-storage="open"], .chapter-bag-pose, .chapter-bag-anchor { opacity: 0; }
-.chapter-rise { transform: translateX(-36%); }
 
 .chapter-peek-foot {
   inset-inline-start: calc(var(--avatar-size) * -.315);

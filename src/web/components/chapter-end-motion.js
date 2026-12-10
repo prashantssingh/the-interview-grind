@@ -1,13 +1,13 @@
 import { motionPreference } from '../app/motion.js';
 
-const scooterSpeed = 360;
+const scooterSpeed = 320;
 const parkingPoint = 5;
 const eofStart = 1000;
 const yawn = eofStart + 720;
 const stretch = yawn + 720;
-const standUp = stretch + 780;
-const upright = standUp + 250;
-const walkStart = upright + 100;
+const standUp = stretch + 850;
+const bagInHand = standUp + 460;
+const walkStart = bagInHand + 150;
 
 // Coordinates on the cropped illustration, split where the flexible trail starts and ends.
 const roomTrail = [
@@ -76,9 +76,10 @@ export function chapterEndMotion(scene, onFinished) {
     if (!points.at(-1).distance) return;
     const walker = scene.querySelector('.chapter-avatar');
     const parking = scene.querySelector('.chapter-parking');
+    const bag = scene.querySelector('.chapter-bag-anchor');
     const peeker = scene.querySelector('.chapter-peek');
     const stone = scene.querySelector('.chapter-stone');
-    const avatarHeight = walker.querySelector('.chapter-standing').offsetHeight;
+    const avatarHeight = walker.querySelector('.chapter-peek-foot').offsetHeight;
     const mount = points[parkingPoint];
     const pointingX = stone.offsetLeft - avatarHeight * .48;
     const stopX = pointingX - avatarHeight * .8;
@@ -88,6 +89,10 @@ export function chapterEndMotion(scene, onFinished) {
     const stop = { x: stopX, y: stopY, distance: beforeStop.distance + Math.hypot(stopX - beforeStop.x, stopY - beforeStop.y) };
     const end = { x: pointingX, y: stop.y + avatarHeight * .045 };
     const behindStone = { x: stone.offsetLeft + avatarHeight * .27, y: end.y - avatarHeight * .025 };
+    const besideScooter = point => ({ x: point.x - avatarHeight * .5, y: point.y + avatarHeight * .025 });
+    const loadSide = besideScooter(mount);
+    const unloadSide = besideScooter(stop);
+    const roomBag = { x: start.x + avatarHeight * .25, y: start.y + avatarHeight * .065 };
 
     const position = (target, point) => {
       target.style.left = `${point.x}px`;
@@ -95,20 +100,35 @@ export function chapterEndMotion(scene, onFinished) {
     };
     position(scene.querySelector('.chapter-avatar-start'), motionPreference.matches ? end : start);
     position(parking, motionPreference.matches ? stop : mount);
+    position(bag, roomBag);
     position(scene.querySelector('.chapter-dialogue-anchor'), end);
     // Measure the grip up from the planted foot so the torso sits at the rider's height.
     position(peeker, { x: stone.offsetLeft + stone.offsetWidth * .044, y: behindStone.y - avatarHeight * .69 });
     if (motionPreference.matches) return;
 
-    const approach = Math.max(360, mount.distance / 165 * 1000);
+    const approachPoints = points.slice(1, parkingPoint).filter(point => point.x < loadSide.x);
+    const lastApproachPoint = approachPoints.at(-1) ?? start;
+    const approachDistance = lastApproachPoint.distance + Math.hypot(loadSide.x - lastApproachPoint.x, loadSide.y - lastApproachPoint.y);
+    const approach = Math.max(360, approachDistance / 155 * 1000);
     const atScooter = walkStart + approach;
-    const byScooter = atScooter + 110;
+    const openBeforeRide = atScooter + 140;
+    const stow = openBeforeRide + 130;
+    const stowed = stow + 440;
+    const closeBeforeRide = stowed + 160;
+    const mounted = closeBeforeRide + 285;
+    const byScooter = mounted + 205;
     const rideDistance = stop.distance - mount.distance;
-    const rideTime = Math.max(640, rideDistance / scooterSpeed * 1000);
+    const rideTime = Math.max(710, rideDistance / scooterSpeed * 1000);
     const arrival = byScooter + rideTime;
     const hop = arrival + 90;
-    const onFoot = hop + 215;
-    const behindSign = onFoot + 735;
+    const onFoot = hop + 270;
+    const atStorage = onFoot + 240;
+    const openAfterRide = atStorage + 100;
+    const retrieve = openAfterRide + 125;
+    const retrieved = retrieve + 470;
+    const closeAfterRide = retrieved + 165;
+    const leaveScooter = closeAfterRide + 130;
+    const behindSign = leaveScooter + Math.max(480, (behindStone.x - unloadSide.x) / 185 * 1000);
     const peek = behindSign + 225;
     const wave = peek + 390;
     const point = wave + 850;
@@ -133,15 +153,18 @@ export function chapterEndMotion(scene, onFinished) {
     const route = animate(walker, [
       [0, place(start, 0)], [standUp - 1, place(start, 0)],
       [standUp, place(start)], [walkStart, place(start)],
-      ...points.slice(1, parkingPoint + 1).map(point => [
-        walkStart + approach * point.distance / mount.distance, place(point),
+      ...approachPoints.map(point => [
+        walkStart + approach * point.distance / approachDistance, place(point),
       ]),
+      [atScooter, place(loadSide)], [closeBeforeRide, place(loadSide, 1, 'ease-in-out')],
+      [mounted, place(mount)],
       [byScooter, place(mount, 1, 'ease-in')],
       ...points.slice(parkingPoint + 1, stopIndex).map((point, index, ride) => [
         byScooter + rideTime * (point.distance - mount.distance) / rideDistance,
         place(point, 1, index === ride.length - 1 ? 'ease-out' : 'linear'),
       ]),
       [arrival, place(stop)], [onFoot, place(stop, 1, 'ease-in-out')],
+      [atStorage, place(unloadSide)], [leaveScooter, place(unloadSide, 1, 'ease-in-out')],
       [behindSign, place(behindStone)], [stepBack, place(behindStone, 1, 'ease-in-out')],
       [besideSign, place(end)], [duration, place(end)],
     ]);
@@ -154,43 +177,60 @@ export function chapterEndMotion(scene, onFinished) {
     for (const pose of scene.querySelectorAll('[data-workstation]')) {
       animate(pose, holdFrames(workstationPoses.map(([at, name]) => [at, Number(pose.dataset.workstation === name)])));
     }
-    animate(walker.querySelector('[data-rising]'), holdFrames([[0, 0], [standUp, 1], [upright, 0], [duration, 0]]));
-    animate(walker.querySelector('.chapter-standing'), holdFrames([
-      [0, 0], [upright, 1], [walkStart, 0], [atScooter, 1], [byScooter, 0], [duration, 0],
-    ]));
     animate(walker.querySelector('.chapter-peek-foot'), holdFrames([
       [0, 0], [behindSign, 1], [stepBack, 0], [duration, 0],
     ]));
-    const steps = [...walker.querySelectorAll('.chapter-step')];
-    const walkingPoses = [[walkStart, atScooter], [onFoot, behindSign], [stepBack, besideSign, true]].flatMap(([start, finish, left]) => {
-      const poses = [];
-      for (let time = start, index = 0; time < finish; time += 105, index++) {
-        poses.push([time, index % steps.length, left]);
-      }
-      return [...poses, [finish, -1]];
-    });
-    for (const [index, step] of steps.entries()) {
-      animate(step, [
-        [0, { opacity: 0, easing: 'step-end' }],
-        ...walkingPoses.map(([time, pose, left]) => [time, {
-          opacity: Number(pose === index),
-          transform: `translateX(-50%) scaleX(${left ? -1 : 1})`,
-          easing: 'step-end',
-        }]),
-        [duration, { opacity: 0, easing: 'step-end' }],
-      ]);
+    const gait = ['walk-a', 'walk-pass', 'walk-b', 'walk-pass'];
+    const carryingSteps = (start, finish, left = false) => Array.from({ length: Math.ceil((finish - start) / 105) },
+      (_, index) => [start + index * 105, gait[index % gait.length], left]);
+    const bagPoses = [
+      [0, ''], [standUp, 'pick-up'], [bagInHand, 'carry'],
+      ...carryingSteps(walkStart, atScooter), [atScooter, 'carry'],
+      [stow, 'reach'], [stow + 140, 'reach-high'], [stow + 315, 'reach'], [mounted, ''],
+      [onFoot, 'reach'], [retrieve + 110, 'reach-high'], [retrieve + 295, 'reach'], [retrieved, 'carry'],
+      ...carryingSteps(leaveScooter, behindSign), [behindSign, ''],
+      ...carryingSteps(stepBack, besideSign, true), [besideSign, ''], [duration, ''],
+    ];
+    for (const pose of walker.querySelectorAll('[data-bag-pose]')) {
+      animate(pose, bagPoses.map(([at, name, left]) => [at, {
+        opacity: Number(pose.dataset.bagPose === name),
+        transform: `translateX(-50%) scaleX(${left ? -1 : 1})`,
+        easing: 'step-end',
+      }]));
     }
     animate(walker.querySelector('[data-scooter="ride"]'), holdFrames([
       [0, 0], [byScooter, 1], [hop, 0], [duration, 0],
     ]));
     animate(walker.querySelector('[data-scooter="dismount"]'), holdFrames([
-      [0, 0], [hop, 1], [onFoot, 0], [duration, 0],
+      [0, 0], [mounted, 1], [byScooter, 0], [hop, 1], [onFoot, 0], [duration, 0],
     ]));
     animate(parking, [
       [0, { opacity: 1, transform: 'none', easing: 'step-end' }],
-      [byScooter, { opacity: 0, transform: 'none', easing: 'step-end' }],
+      [mounted, { opacity: 0, transform: 'none', easing: 'step-end' }],
       [onFoot, { opacity: 1, transform: translate(mount, stop) }],
       [duration, { opacity: 1, transform: translate(mount, stop) }],
+    ]);
+    const storage = [[0, 'parked'], [openBeforeRide, 'open'], [closeBeforeRide, 'parked'],
+      [openAfterRide, 'open'], [closeAfterRide, 'parked'], [duration, 'parked']];
+    for (const seat of parking.querySelectorAll('[data-storage]')) {
+      animate(seat, holdFrames(storage.map(([at, name]) => [at, Number(seat.dataset.storage === name)])));
+    }
+    const carried = point => ({ x: point.x - avatarHeight * .07, y: point.y - avatarHeight * .15 });
+    const opening = point => ({ x: point.x - avatarHeight * .17, y: point.y - avatarHeight * .43 });
+    const belowSeat = point => ({ ...opening(point), y: point.y - avatarHeight * .36 });
+    const moveBag = (point, opacity, scale = 1, easing = 'linear') =>
+      ({ transform: `${translate(roomBag, point)} scale(${scale})`, opacity, easing });
+    animate(bag, [
+      [0, moveBag(roomBag, 1, 1, 'step-end')],
+      [standUp, moveBag(roomBag, 0, 1, 'step-end')],
+      [stow, moveBag(carried(loadSide), 1, 1, 'ease-out')],
+      [stow + 205, moveBag(opening(mount), 1, .92, 'ease-in')],
+      [stowed - 80, moveBag(belowSeat(mount), .55, .72)],
+      [stowed, moveBag(belowSeat(mount), 0, .62, 'step-end')],
+      [retrieve, moveBag(belowSeat(stop), 0, .62, 'ease-out')],
+      [retrieve + 185, moveBag(opening(stop), 1, .92, 'ease-in-out')],
+      [retrieved - 1, moveBag(carried(unloadSide), 1)],
+      [retrieved, moveBag(carried(unloadSide), 0)], [duration, moveBag(carried(unloadSide), 0)],
     ]);
     animate(walker.querySelector('[data-finale="point"]'), holdFrames([
       [0, 0], [besideSign, 1], [duration, 1],
