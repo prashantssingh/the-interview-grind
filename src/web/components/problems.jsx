@@ -57,6 +57,9 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
   const headingId = `${prefix}-problem-${num}`;
   const exampleCards = (firstExample ? examples.slice(0, 1) : examples)
     .map((example, index) => <ProblemExample key={index} {...example} />);
+  const exampleContent = num === 20 && exampleCards.length > 1
+    ? <div className="problem-examples--two-up">{exampleCards}</div>
+    : exampleCards;
   return <ReadCard as="article" className="problem-card" bodyClassName="problem-card-content" id={headingId} title={`#${num} ${title}`}>
     {(readControl) => <>
       <header className="problem-card-head">
@@ -70,8 +73,8 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
       <RichText className="problem-statement">{desc}</RichText>
       {compact && exampleCards.length > 0 ? <details className="quest-examples">
         <summary>{exampleCards.length === 1 ? 'Example' : 'Examples'}</summary>
-        {exampleCards}
-      </details> : exampleCards}
+        {exampleContent}
+      </details> : exampleContent}
       <div className="problem-card-footer">
         {practiceSlug && <a href={`https://neetcode.io/problems/${practiceSlug}/question`}>Practice on NeetCode <span aria-hidden="true">↗</span></a>}
         <a href={`https://leetcode.com/problems/${slug}/`}>{practiceSlug ? 'LeetCode Premium' : 'Solve on LeetCode'} <span aria-hidden="true">↗</span></a>

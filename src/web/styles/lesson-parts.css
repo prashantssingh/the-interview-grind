@@ -485,6 +485,16 @@
 .problem-example { padding: 12px 13px; border: var(--panel-border); border-radius: var(--radius-stage); background: var(--surface); }
 .problem-statement + .problem-example { margin-block-start: auto; }
 .problem-card .problem-example + .problem-example { margin-block-start: 8px; }
+.problem-examples--two-up { display: flex; flex-wrap: wrap; gap: 8px; }
+.problem-examples--two-up > .problem-example {
+  flex: 1 1 calc((100% - 8px) / 2);
+  min-inline-size: min(8rem, 100%);
+}
+.problem-examples--two-up > .problem-example + .problem-example { margin-block-start: 0; }
+/* Keep the neighboring example with its statement when the row contains two-up examples. */
+.problem-card:nth-child(odd):not([data-folded]):has(.problem-examples--two-up) + .problem-card .problem-statement + .problem-example {
+  margin-block-start: 0;
+}
 .quest-examples summary {
   width: fit-content;
   color: var(--text);
@@ -492,7 +502,8 @@
   font-weight: 850;
   cursor: pointer;
 }
-.quest-examples .problem-example { margin-block-start: var(--space-2); }
+.quest-examples > .problem-example,
+.quest-examples > .problem-examples--two-up { margin-block-start: var(--space-2); }
 .problem-example pre { margin: 5px 0 0; font: 12.5px/1.65 var(--code-font); white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-example code { padding: 0; color: var(--muted); font: inherit; }
 .problem-card-footer { margin-block-start: auto; align-items: center; flex-wrap: wrap; padding-block-start: 13px; }

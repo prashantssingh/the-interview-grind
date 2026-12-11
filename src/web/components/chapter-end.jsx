@@ -71,10 +71,11 @@ function Workstation() {
 export function ChapterEnd({ next }) {
   const scene = useRef(null);
   const playback = useRef(null);
+  const motionToggle = useRef(null);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [finished, setFinished] = useState(false);
-  const action = finished ? 'Replay chapter animation' : paused ? 'Resume chapter animation' : 'Pause chapter animation';
+  const action = paused ? 'Resume chapter animation' : 'Pause chapter animation';
 
   useEffect(() => {
     const element = scene.current;
@@ -93,10 +94,11 @@ export function ChapterEnd({ next }) {
   }, [paused, visible]);
 
   return <footer className="chapter-end">
-    <div className="chapter-scene" ref={scene} style={{
+    <div className="chapter-scene" ref={scene} data-playing={visible && !paused ? '' : undefined} style={{
       '--avatar-atlas': landmarkBackground('chapter-developer'),
       '--peek-atlas': landmarkBackground('chapter-gestures'),
       '--bag-atlas': landmarkBackground('chapter-bag-poses'),
+      '--stone-art': landmarkBackground('chapter-next-stone'),
     }}>
       <div className="chapter-picture">
         <ChapterLandscape />
@@ -105,6 +107,9 @@ export function ChapterEnd({ next }) {
         <div className="chapter-parking" aria-hidden="true">
           {['parked', 'open'].map(seat => <img className="chapter-scooter" key={seat}
             src={landmarkSource(`chapter-scooter-${seat}`)} data-storage={seat} alt="" draggable={false} />)}
+        </div>
+        <div className="chapter-bag-anchor" aria-hidden="true">
+          <img className="chapter-bag" src={landmarkSource('chapter-bag')} alt="" draggable={false} />
         </div>
         <div className="chapter-avatar-start" aria-hidden="true">
           <span className="chapter-avatar">
@@ -117,10 +122,8 @@ export function ChapterEnd({ next }) {
               data-finale="point" alt="" draggable={false} />
           </span>
         </div>
-        <div className="chapter-bag-anchor" aria-hidden="true">
-          <img className="chapter-bag" src={landmarkSource('chapter-bag')} alt="" draggable={false} />
-        </div>
         <img className="chapter-doorframe" src={roomTrail} alt="" draggable={false} />
+        <span className="chapter-stone-pulse" aria-hidden="true" />
         <img className="chapter-stone" src={landmarkSource('chapter-next-stone')} alt="" draggable={false} />
         <PeekingAvatar />
         <div className="chapter-dialogue-anchor" aria-hidden="true">
@@ -142,10 +145,15 @@ export function ChapterEnd({ next }) {
           </span>
         </a>
       </div>
-      <button type="button" className="chapter-motion-toggle" onClick={() => {
-        if (finished) playback.current?.replay();
-        else setPaused(value => !value);
-      }} aria-label={action} title={action}><Icon svg={finished ? RotateCcw : paused ? Play : Pause} /></button>
+      <div className="chapter-motion-controls">
+        {finished && <button type="button" aria-label="Replay chapter animation" title="Replay chapter animation" onClick={() => {
+          playback.current?.replay();
+          setPaused(false);
+          motionToggle.current?.focus();
+        }}><Icon svg={RotateCcw} /></button>}
+        <button type="button" ref={motionToggle} aria-label={action} title={action}
+          onClick={() => setPaused(value => !value)}><Icon svg={paused ? Play : Pause} /></button>
+      </div>
     </div>
   </footer>;
 }

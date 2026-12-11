@@ -8,6 +8,7 @@ const stretch = yawn + 720;
 const standUp = stretch + 850;
 const bagInHand = standUp + 460;
 const walkStart = bagInHand + 150;
+const bagTransferTime = 920;
 
 // Coordinates on the cropped illustration, split where the flexible trail starts and ends.
 const roomTrail = [
@@ -77,9 +78,11 @@ export function chapterEndMotion(scene, onFinished) {
     const walker = scene.querySelector('.chapter-avatar');
     const parking = scene.querySelector('.chapter-parking');
     const bag = scene.querySelector('.chapter-bag-anchor');
+    const laptopBag = bag.querySelector('.chapter-bag');
     const peeker = scene.querySelector('.chapter-peek');
     const stone = scene.querySelector('.chapter-stone');
     const avatarHeight = walker.querySelector('.chapter-peek-foot').offsetHeight;
+    const scooterHeight = parking.querySelector('.chapter-scooter').offsetHeight;
     const mount = points[parkingPoint];
     const pointingX = stone.offsetLeft - avatarHeight * .48;
     const stopX = pointingX - avatarHeight * .8;
@@ -89,7 +92,7 @@ export function chapterEndMotion(scene, onFinished) {
     const stop = { x: stopX, y: stopY, distance: beforeStop.distance + Math.hypot(stopX - beforeStop.x, stopY - beforeStop.y) };
     const end = { x: pointingX, y: stop.y + avatarHeight * .045 };
     const behindStone = { x: stone.offsetLeft + avatarHeight * .27, y: end.y - avatarHeight * .025 };
-    const besideScooter = point => ({ x: point.x - avatarHeight * .5, y: point.y + avatarHeight * .025 });
+    const besideScooter = point => ({ x: point.x - avatarHeight * .55, y: point.y + avatarHeight * .025 });
     const loadSide = besideScooter(mount);
     const unloadSide = besideScooter(stop);
     const roomBag = { x: start.x + avatarHeight * .25, y: start.y + avatarHeight * .065 };
@@ -101,7 +104,9 @@ export function chapterEndMotion(scene, onFinished) {
     position(scene.querySelector('.chapter-avatar-start'), motionPreference.matches ? end : start);
     position(parking, motionPreference.matches ? stop : mount);
     position(bag, roomBag);
-    position(scene.querySelector('.chapter-dialogue-anchor'), end);
+    position(scene.querySelector('.chapter-dialogue-anchor'), {
+      x: end.x + avatarHeight * .38, y: end.y - avatarHeight * .76,
+    });
     // Measure the grip up from the planted foot so the torso sits at the rider's height.
     position(peeker, { x: stone.offsetLeft + stone.offsetWidth * .044, y: behindStone.y - avatarHeight * .69 });
     if (motionPreference.matches) return;
@@ -112,9 +117,9 @@ export function chapterEndMotion(scene, onFinished) {
     const approach = Math.max(360, approachDistance / 155 * 1000);
     const atScooter = walkStart + approach;
     const openBeforeRide = atScooter + 140;
-    const stow = openBeforeRide + 130;
-    const stowed = stow + 440;
-    const closeBeforeRide = stowed + 160;
+    const stow = openBeforeRide + 220;
+    const stowed = stow + bagTransferTime;
+    const closeBeforeRide = stowed + 220;
     const mounted = closeBeforeRide + 285;
     const byScooter = mounted + 205;
     const rideDistance = stop.distance - mount.distance;
@@ -124,9 +129,9 @@ export function chapterEndMotion(scene, onFinished) {
     const onFoot = hop + 270;
     const atStorage = onFoot + 240;
     const openAfterRide = atStorage + 100;
-    const retrieve = openAfterRide + 125;
-    const retrieved = retrieve + 470;
-    const closeAfterRide = retrieved + 165;
+    const retrieve = openAfterRide + 220;
+    const retrieved = retrieve + bagTransferTime;
+    const closeAfterRide = retrieved + 220;
     const leaveScooter = closeAfterRide + 130;
     const behindSign = leaveScooter + Math.max(480, (behindStone.x - unloadSide.x) / 185 * 1000);
     const peek = behindSign + 225;
@@ -186,8 +191,8 @@ export function chapterEndMotion(scene, onFinished) {
     const bagPoses = [
       [0, ''], [standUp, 'pick-up'], [bagInHand, 'carry'],
       ...carryingSteps(walkStart, atScooter), [atScooter, 'carry'],
-      [stow, 'reach'], [stow + 140, 'reach-high'], [stow + 315, 'reach'], [mounted, ''],
-      [onFoot, 'reach'], [retrieve + 110, 'reach-high'], [retrieve + 295, 'reach'], [retrieved, 'carry'],
+      [stow, 'reach'], [stow + 330, 'reach-high'], [stow + 690, 'reach'], [mounted, ''],
+      [onFoot, 'reach'], [retrieve + 250, 'reach-high'], [retrieve + 590, 'reach'], [retrieved, 'carry'],
       ...carryingSteps(leaveScooter, behindSign), [behindSign, ''],
       ...carryingSteps(stepBack, besideSign, true), [besideSign, ''], [duration, ''],
     ];
@@ -216,21 +221,40 @@ export function chapterEndMotion(scene, onFinished) {
       animate(seat, holdFrames(storage.map(([at, name]) => [at, Number(seat.dataset.storage === name)])));
     }
     const carried = point => ({ x: point.x - avatarHeight * .07, y: point.y - avatarHeight * .15 });
-    const opening = point => ({ x: point.x - avatarHeight * .17, y: point.y - avatarHeight * .43 });
-    const belowSeat = point => ({ ...opening(point), y: point.y - avatarHeight * .36 });
-    const moveBag = (point, opacity, scale = 1, easing = 'linear') =>
-      ({ transform: `${translate(roomBag, point)} scale(${scale})`, opacity, easing });
+    const moveBag = (point, opacity, width = 1, easing = 'ease-in-out') =>
+      ({ transform: `${translate(roomBag, point)} scaleX(${width})`, opacity, easing });
+    function transfer(scooter, side, startTime, loading) {
+      // Locate the storage lip on the open-saddle sprite. As the bag lowers,
+      // reveal only the part of it that is still above this edge.
+      const rim = { x: scooter.x - scooterHeight * .215, y: scooter.y - scooterHeight * .412 };
+      const raised = { x: rim.x, y: rim.y - avatarHeight * .06 };
+      const lifting = { x: side.x + avatarHeight * .22, y: side.y - avatarHeight * .26 };
+      const inside = { x: rim.x, y: rim.y + laptopBag.offsetHeight };
+      const frames = [
+        [0, carried(side), 1, 0], [210, lifting, .91, 0], [470, raised, .76, 0],
+        [610, rim, .65, 0], [bagTransferTime, inside, .63, 100],
+      ];
+      if (!loading) frames.reverse();
+      return frames.map(([time, point, width, clip]) => ({
+        time: startTime + (loading ? time : bagTransferTime - time), point, width, clip,
+      }));
+    }
+    const loading = transfer(mount, loadSide, stow, true);
+    const unloading = transfer(stop, unloadSide, retrieve, false);
+    const packed = loading.at(-1);
     animate(bag, [
       [0, moveBag(roomBag, 1, 1, 'step-end')],
       [standUp, moveBag(roomBag, 0, 1, 'step-end')],
-      [stow, moveBag(carried(loadSide), 1, 1, 'ease-out')],
-      [stow + 205, moveBag(opening(mount), 1, .92, 'ease-in')],
-      [stowed - 80, moveBag(belowSeat(mount), .55, .72)],
-      [stowed, moveBag(belowSeat(mount), 0, .62, 'step-end')],
-      [retrieve, moveBag(belowSeat(stop), 0, .62, 'ease-out')],
-      [retrieve + 185, moveBag(opening(stop), 1, .92, 'ease-in-out')],
-      [retrieved - 1, moveBag(carried(unloadSide), 1)],
-      [retrieved, moveBag(carried(unloadSide), 0)], [duration, moveBag(carried(unloadSide), 0)],
+      ...loading.map(({ time, point, width }) => [time, moveBag(point, 1, width, time === stowed ? 'step-end' : undefined)]),
+      [stowed + 1, moveBag(packed.point, 0, packed.width, 'step-end')],
+      ...unloading.map(({ time, point, width }) => [time, moveBag(point, 1, width, time === retrieved ? 'step-end' : undefined)]),
+      [retrieved + 1, moveBag(carried(unloadSide), 0)], [duration, moveBag(carried(unloadSide), 0)],
+    ]);
+    animate(laptopBag, [
+      [0, { clipPath: 'inset(0)' }],
+      ...[...loading, ...unloading].map(({ time, clip }) =>
+        [time, { clipPath: `inset(0 0 ${clip}% 0)`, easing: 'ease-in-out' }]),
+      [duration, { clipPath: 'inset(0)' }],
     ]);
     animate(walker.querySelector('[data-finale="point"]'), holdFrames([
       [0, 0], [besideSign, 1], [duration, 1],
@@ -250,18 +274,16 @@ export function chapterEndMotion(scene, onFinished) {
     for (const frame of peeker.querySelectorAll('[data-peek]')) {
       animate(frame, holdFrames(peekingPoses.map(([at, pose]) => [at, Number(frame.dataset.peek === pose)])));
     }
-    const closerToFace = `translateY(${avatarHeight * .08}px)`;
-    animate(scene.querySelector('.chapter-dialogue'), [
-      [0, { transform: closerToFace }],
-      [stepBack, { transform: closerToFace, easing: 'ease-in-out' }],
-      [besideSign, { transform: 'none' }], [duration, { transform: 'none' }],
-    ]);
     animate(scene.querySelector('[data-dialogue="wave"]'), [
       [0, { opacity: 0 }], [wave, { opacity: 0 }], [wave + 120, { opacity: 1 }],
       [point - 120, { opacity: 1 }], [point, { opacity: 0 }], [duration, { opacity: 0 }],
     ]);
     animate(scene.querySelector('[data-dialogue="point"]'), [
-      [0, { opacity: 0 }], [point, { opacity: 0 }], [point + 140, { opacity: 1 }], [duration, { opacity: 1 }],
+      [0, { opacity: 0 }], [point, { opacity: 0 }], [point + 140, { opacity: 1 }],
+      [tuck - 110, { opacity: 1 }], [tuck, { opacity: 0 }], [duration, { opacity: 0 }],
+    ]);
+    animate(scene.querySelector('.chapter-stone-pulse'), [
+      [0, { opacity: 0 }], [point, { opacity: 0 }], [point + 240, { opacity: 1 }], [duration, { opacity: 1 }],
     ]);
     animate(scene.querySelector('.chapter-mac-glow'), [
       [0, { opacity: 0 }],
