@@ -12,7 +12,7 @@ const roomTrail = landmarkSource('chapter-room-trail', 'jpg');
 const trailEnd = landmarkSource('chapter-trail-end', 'jpg');
 const peekFrames = [
   ['lean', 2, 317, 171], ['wave-in', 3, 317, 171], ['wave-out', 4, 322, 170],
-  ['point', 5, 322, 170], ['duck', 7, 319, 170],
+  ['point', 5, 322, 170],
 ];
 const bagPoses = ['walk-a', 'walk-pass', 'walk-b', 'carry', 'pick-up', 'reach', 'reach-high'];
 
@@ -118,8 +118,6 @@ export function ChapterEnd({ next }) {
               data-bag-pose={pose} style={{ backgroundPositionX: `${index * 100 / (bagPoses.length - 1)}%` }} />)}
             {['ride', 'dismount'].map(pose => <img className="chapter-scooter" key={pose}
               src={landmarkSource(`chapter-scooter-${pose}`)} data-scooter={pose} alt="" draggable={false} />)}
-            <img className="chapter-finale-pose" src={landmarkSource('chapter-point-with-bag')}
-              data-finale="point" alt="" draggable={false} />
           </span>
         </div>
         <img className="chapter-doorframe" src={roomTrail} alt="" draggable={false} />

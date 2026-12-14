@@ -77,7 +77,7 @@ export function CourseIndex({ route, readLessons }) {
   const current = useCoursePosition(sidebar, route);
   return <aside className="course-shell" data-quest={quest?.id} ref={sidebar}>
     <div className="reader-return">
-      <a className="back-link" href="#/"><Icon svg={back} /> Back to track</a>
+      <a className="back-link" href="#/"><Icon svg={back} /><span>Back to track</span></a>
     </div>
     <nav className="course-index" aria-labelledby="course-index-label">
       <h2 id="course-index-label"><Icon svg={book} /> Course index</h2>

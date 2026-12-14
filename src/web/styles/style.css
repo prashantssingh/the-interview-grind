@@ -228,11 +228,39 @@ ol { margin: 0; padding: 0; list-style: none; }
 
 .lesson { padding-block-start: var(--space-3); }
 .reader-return {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   flex: none;
 }
-.back-link, .recommended-reading {
+.reader-return .back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  padding: var(--space-1) var(--space-4);
+  border-radius: 999px;
+  background: var(--lesson-ink);
+  color: #FFFAF1;
+  font-size: var(--type-lead);
+  font-weight: 850;
+  line-height: 1.2;
+}
+.reader-return .back-link:is(:hover, :focus-visible) { background: #593924; }
+.reader-return .back-link:focus-visible {
+  outline: 2px solid var(--lesson-ink);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .back-link:is(:hover, :focus-visible) > span { animation: back-link-wave 680ms ease-in-out both; }
+  .back-link:is(:hover, :focus-visible) > .icon { animation-delay: 80ms; }
+}
+@keyframes back-link-wave {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-.18rem); }
+  68% { transform: translateY(.085rem); }
+}
+.recommended-reading {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -242,7 +270,6 @@ ol { margin: 0; padding: 0; list-style: none; }
   color: var(--text);
   font-weight: 800;
 }
-.back-link { text-decoration: none; }
 .workspace {
   display: grid;
   grid-template-columns: clamp(12.5rem, 17vw, 17rem) minmax(0, 1fr);
