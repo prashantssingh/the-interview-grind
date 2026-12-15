@@ -11,17 +11,28 @@ const lettering = [
 const unwindEnd = .86;
 const lerp = (start, end, ratio) => start + (end - start) * ratio;
 
-function pulledThread(tipX, tipY, joinX, joinY, arrowSize) {
+function pulledThread(tipX, tipY, joinX, joinY, arrowSize, phase, strength) {
   const span = joinX - tipX;
-  const wave = Math.min(2.5, span / 20);
-  const middleY = (tipY + joinY) / 2;
+  const amplitude = Math.min(2.8, span / 20);
+  const segments = Math.max(8, Math.ceil(span / 5));
+  const shaft = [`M ${tipX} ${tipY}`];
+  for (let segment = 1; segment < segments; segment++) {
+    const position = segment / segments;
+    const distance = span * position;
+    // Taper the traveling ripples toward both fixed ends.
+    const taper = Math.sin(Math.PI * position);
+    const rest = .6 * Math.sin(2 * Math.PI * position);
+    const ripple = Math.sin(phase - 2 * Math.PI * distance / 56);
+    const y = lerp(tipY, joinY, position) + amplitude * taper * lerp(rest, ripple, strength);
+    shaft.push(`L ${(tipX + distance).toFixed(2)} ${y.toFixed(2)}`);
+  }
   const arrowX = tipX + 10 * arrowSize;
   const arrowY = 5.5 * arrowSize;
-  return [
-    `M ${tipX} ${tipY} C ${tipX + .19 * span} ${tipY - wave}, ${tipX + .34 * span} ${middleY + wave}, ${tipX + .54 * span} ${middleY + wave}`,
-    `S ${tipX + .83 * span} ${joinY - wave}, ${joinX} ${joinY}`,
+  shaft.push(
+    `L ${joinX} ${joinY}`,
     `M ${arrowX} ${tipY - arrowY} L ${tipX} ${tipY} L ${arrowX} ${tipY + arrowY}`,
-  ].join(' ');
+  );
+  return shaft.join(' ');
 }
 
 export function BackLink() {
@@ -36,27 +47,34 @@ export function BackLink() {
     const svg = word.ownerSVGElement;
     const length = word.getTotalLength();
     const start = word.getPointAtLength(0);
+    const end = word.getPointAtLength(length);
     let tipLimit;
     let progress = 0;
+    let wavePhase = 0;
+    let waveStrength = 0;
     let frame;
     let active = false;
     let hovered = matchMedia('(hover: hover)').matches && link.matches(':hover');
 
     function draw(value) {
-      progress = value;
       const pulled = Math.min(value / unwindEnd, 1);
       const cut = length * pulled;
-      const join = word.getPointAtLength(cut);
+      const join = pulled === 1 ? end : word.getPointAtLength(cut);
       // Once the k and tail are drawn out, straighten the last bend toward the pill's center.
       const settle = Math.max(0, (value - unwindEnd) / (1 - unwindEnd));
-      word.setAttribute('stroke-dashoffset', -cut);
-      word.setAttribute('visibility', pulled === 1 ? 'hidden' : 'visible');
+      if (progress !== value) {
+        word.setAttribute('stroke-dashoffset', -cut);
+        word.setAttribute('visibility', pulled === 1 ? 'hidden' : 'visible');
+        progress = value;
+      }
       thread.setAttribute('d', value === 0 ? '' : pulledThread(
         lerp(start.x, tipLimit, value),
         lerp(start.y, 16, Math.min(1, value / .3)),
         lerp(join.x, 56, settle),
         lerp(join.y, 20, settle),
         Math.min(1, value * 8),
+        wavePhase,
+        waveStrength,
       ));
     }
 
@@ -75,19 +93,30 @@ export function BackLink() {
       link.toggleAttribute('data-thread-active', active);
       cancelAnimationFrame(frame);
       const target = active ? 1 : 0;
-      if (motionPreference.matches || progress === target) {
+      if (motionPreference.matches || (!active && progress === 0)) {
+        waveStrength = 0;
         draw(target);
         return;
       }
       const from = progress;
-      const duration = (active ? 900 : 800) * Math.abs(target - from);
+      const fromPhase = wavePhase;
+      const fromStrength = waveStrength;
+      const duration = (active ? 620 : 550) * Math.abs(target - from);
       // Let the pill finish its background transition before rethreading the letters.
       const startTime = performance.now() + (active ? 0 : 160);
+      const rippleStart = startTime + .85 * duration;
       function tick(now) {
-        const elapsed = Math.max(0, Math.min(1, (now - startTime) / duration));
+        const elapsed = duration ? Math.max(0, Math.min(1, (now - startTime) / duration)) : 1;
         const eased = (1 - Math.cos(Math.PI * elapsed)) / 2;
+        if (active) {
+          const rippleTime = Math.max(0, now - rippleStart);
+          wavePhase = fromPhase + rippleTime / 36;
+          waveStrength = lerp(fromStrength, 1, Math.min(1, rippleTime / 160));
+        } else {
+          waveStrength = fromStrength * (1 - eased);
+        }
         draw(lerp(from, target, eased));
-        if (elapsed < 1) frame = requestAnimationFrame(tick);
+        if (active || elapsed < 1) frame = requestAnimationFrame(tick);
       }
       frame = requestAnimationFrame(tick);
     }

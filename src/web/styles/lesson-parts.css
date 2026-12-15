@@ -22,17 +22,17 @@
   min-block-size: 2.25rem;
   flex: none;
   padding: var(--space-1) var(--space-3);
-  border: 2px solid var(--label);
+  border: 2px solid var(--control-line);
   border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text);
+  background: var(--surface);
+  color: var(--control-ink);
   font-size: var(--type-sm);
   font-weight: 900;
   cursor: pointer;
   scroll-margin-block-start: var(--space-7);
   transition: background-color var(--hover-transition);
 }
-.read-card-mark:hover, .read-card-bar:hover { background: var(--wash); color: var(--text); }
+.read-card-mark:is(:hover, :focus-visible), .read-card-bar:is(:hover, :focus-visible) { background: var(--control-tint); }
 .read-card-bar {
   display: flex;
   align-items: center;
@@ -49,7 +49,7 @@
 }
 .read-card-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
 .read-card-check { color: var(--read-green); }
-.read-card-undo { color: var(--quiet); font-size: var(--type-xs); font-weight: 800; }
+.read-card-undo { color: var(--control-ink); font-size: var(--type-xs); font-weight: 800; }
 .read-card-bar:focus-visible { outline-offset: -4px; }
 
 .passage-copy { min-width: 0; }
@@ -231,8 +231,8 @@
 .step-navigation :is([aria-label="Replay"], [aria-label="Restart"]) .lucide-rotate-ccw { display: block; }
 .step-navigation :is(.lucide-play, .lucide-pause) { fill: currentColor; stroke-width: 1.25; }
 .step-navigation .lucide-play { translate: 1px 0; }
-.trace-transport .button[data-step-play]:not([aria-disabled="true"]) { background: var(--text); border-color: var(--text); color: var(--surface); }
-.trace-transport .button[data-step-play]:not([aria-disabled="true"]):hover { background: var(--wash); color: var(--text); }
+.trace-transport .button[data-step-play]:not([aria-disabled="true"]) { background: var(--control-ink); border-color: var(--control-ink); color: var(--surface); }
+.trace-transport .button[data-step-play]:not([aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--control-pressed); }
 .trace-step-label { color: var(--quiet); font-size: var(--type-sm); overflow-wrap: anywhere; }
 .trace-step-label strong { font-weight: 900; }
 .step-segments { display: flex; align-items: center; gap: .1875rem; min-block-size: 1.5rem; }
@@ -243,7 +243,7 @@
   background: var(--wash);
   transition: background-color var(--hover-transition);
 }
-.step-segments [data-step-done] { background: var(--text); }
+.step-segments [data-step-done] { background: var(--control-ink); }
 
 .lesson-editor {
   display: flex;
@@ -294,13 +294,13 @@
   cursor: pointer;
   transition: color var(--hover-transition);
 }
-.lesson-tabs button:hover, .lesson-tabs button[aria-selected="true"] { color: var(--editor-text); }
+.lesson-tabs button:is(:hover, [aria-selected="true"]) { color: var(--editor-pointer); }
 .lesson-tabs button[aria-selected="true"]::after {
   content: '';
   position: absolute;
   inset: auto var(--space-1) 0;
   block-size: 2.5px;
-  background: var(--editor-text);
+  background: var(--editor-pointer);
 }
 .lesson-editor :focus-visible { outline: 2px solid var(--surface); outline-offset: -3px; }
 .lesson-code-area { position: relative; flex: 1; min-height: 0; }
@@ -372,14 +372,14 @@
   border: 0;
   border-radius: var(--radius-control);
   background: none;
-  color: var(--quiet);
+  color: var(--control-ink);
   font-size: 13px;
   font-weight: 850;
   cursor: pointer;
   transition: background-color var(--hover-transition), color var(--hover-transition);
 }
 
-.lesson-disclosure-toggle:hover, .lesson-disclosure-toggle[aria-expanded="true"] { background: var(--wash); color: var(--text); }
+.lesson-disclosure-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--control-tint); }
 .lesson-why .lesson-disclosure-toggle {
   gap: 6px;
   min-height: 34px;
@@ -437,15 +437,15 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--wash);
-  color: var(--label);
+  background: var(--control-tint);
+  color: var(--control-ink);
   font-size: 19px;
   line-height: 1;
   cursor: pointer;
   transition: color var(--hover-transition);
 }
 
-.lesson-dialog-close:hover { color: var(--text); }
+.lesson-dialog-close:is(:hover, :focus-visible) { color: var(--control-pressed); }
 .lesson-dialog ul { margin: 0; padding: 0; list-style: none; }
 .lesson-dialog li { position: relative; padding: 8px 0 8px 22px; font-size: 15px; line-height: 1.45; }
 .lesson-dialog li + li { border-block-start: 1px solid var(--line); }
@@ -471,8 +471,6 @@
 .problem-card-head h3 { font-size: 1.1875rem; font-weight: 850; line-height: 1.25; }
 .problem-card-head h3 span { color: var(--label); }
 .quest-problems .problem-card-head h3 span { color: var(--quest-accent); }
-.quest-problems .read-card-mark { border-color: var(--quest-accent); color: var(--quest-accent); }
-.quest-problems .read-card-mark:hover { background: var(--quest-tint); }
 .problem-rating-note { margin-block-start: var(--space-1); color: var(--muted); font-size: var(--type-xs); }
 .problem-stars { display: flex; flex: none; gap: 1px; }
 .problem-stars svg { display: block; inline-size: 17px; block-size: 17px; }
@@ -497,7 +495,7 @@
 }
 .quest-examples summary {
   width: fit-content;
-  color: var(--text);
+  color: var(--control-ink);
   font-size: var(--type-sm);
   font-weight: 850;
   cursor: pointer;
@@ -507,7 +505,7 @@
 .problem-example pre { margin: 5px 0 0; font: 12.5px/1.65 var(--code-font); white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-example code { padding: 0; color: var(--muted); font: inherit; }
 .problem-card-footer { margin-block-start: auto; align-items: center; flex-wrap: wrap; padding-block-start: 13px; }
-.problem-card-footer a { color: var(--text); font-size: 15px; font-weight: 900; text-decoration: none; }
+.problem-card-footer a { color: var(--control-ink); font-size: 15px; font-weight: 900; text-decoration: none; }
 .problem-card-footer .lesson-dialog { width: min(288px, 35cqw); }
 .problem-diagram .lesson-dialog {
   position: fixed;
@@ -584,7 +582,7 @@
   border: 0;
   padding: 0;
   background: none;
-  color: var(--text);
+  color: var(--control-ink);
   font: inherit;
   font-weight: 850;
   text-align: start;

@@ -29,13 +29,13 @@
   --wash: #EFECE6;
   --stage: #FBFAF7;
   --tree-guide: #D8CFBB;
-  --amber: #D88F41;
   --quest-gold-wash: #F3E8CB;
   --quest-accent: #285C55;
   --quest-border: #78998D;
   --quest-paper: #F3F8F6;
   --section-ink: #254E48;
   --lesson-ink: #71482F;
+  --control-ink: var(--section-ink);
   --panel-border: 1px solid var(--line);
   --card-shadow: 0 2px 4px rgba(20,19,17,.08), 0 7px 16px rgba(20,19,17,.08);
   --card-lift-shadow: 0 3px 7px rgba(20,19,17,.12), 0 12px 24px rgba(20,19,17,.17);
@@ -103,6 +103,13 @@
   --quest-paper: #F0ECF6;
 }
 
+:root, [data-quest] {
+  --control-line: color-mix(in srgb, var(--control-ink) 64%, var(--surface));
+  --control-tint: color-mix(in srgb, var(--control-ink) 10%, var(--page));
+  --control-pressed: color-mix(in srgb, var(--control-ink) 82%, var(--text));
+}
+[data-quest] { --control-ink: var(--quest-accent); }
+
 *, *::before, *::after { box-sizing: border-box; }
 body { min-width: 0; margin: 0; overflow: visible; }
 #root { display: block; height: auto; min-height: 100%; }
@@ -114,11 +121,11 @@ button, summary { font: inherit; }
 ol { margin: 0; padding: 0; list-style: none; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+button:focus-visible, summary:focus-visible { outline-color: var(--control-ink); }
 :is(h1, h2, h3)[tabindex]:focus { outline: none; }
 :is(h1, h2, h3)[tabindex]:focus-visible:not(.section-heading),
 .section-heading:focus-visible > .section-heading-title {
   text-decoration: underline;
-  text-decoration-color: var(--text);
   text-underline-offset: .18em;
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -238,16 +245,15 @@ ol { margin: 0; padding: 0; list-style: none; }
 .reader-return .back-link {
   display: grid;
   place-items: center;
-  background: var(--lesson-ink);
+  min-block-size: var(--control-height);
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+  color: var(--control-ink);
+  font-size: var(--type-lead);
 }
-.reader-return .back-link, .index-stop {
-  min-block-size: 2.5rem;
-  font-size: var(--type-body);
-  line-height: 1.25;
-}
-.reader-return .back-link[data-thread-active] { background: #593924; }
+.reader-return .back-link[data-thread-active] { background: var(--control-tint); }
 .reader-return .back-link:focus-visible {
-  outline: 2px solid var(--lesson-ink);
+  outline: 2px solid var(--control-ink);
   outline-offset: 3px;
 }
 .back-thread {
@@ -257,7 +263,7 @@ ol { margin: 0; padding: 0; list-style: none; }
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: var(--amber);
+  stroke: currentColor;
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -269,7 +275,7 @@ ol { margin: 0; padding: 0; list-style: none; }
   width: fit-content;
   min-height: var(--control-height);
   border-radius: var(--radius-control);
-  color: var(--text);
+  color: var(--control-ink);
   font-weight: 800;
 }
 .workspace {
@@ -318,9 +324,9 @@ ol { margin: 0; padding: 0; list-style: none; }
   text-decoration: none;
   transition: background-color var(--hover-transition), color var(--hover-transition);
 }
-.course-shell a:hover, .course-shell a[aria-current] { background: var(--wash); }
-.course-shell a:focus-visible { outline-offset: -2px; }
-.index-stop { padding-block: 10px; font-weight: 800; }
+.course-index a:is(:hover, [aria-current]) { background: var(--control-tint); color: var(--control-ink); }
+.course-shell a:focus-visible { outline-color: var(--control-ink); outline-offset: -2px; }
+.index-stop { padding-block: 10px; font-size: var(--type-body); font-weight: 800; line-height: 1.25; }
 .index-landmark {
   padding-block: 2px;
   border-block: 1px solid transparent;
@@ -343,11 +349,11 @@ ol { margin: 0; padding: 0; list-style: none; }
 .course-index .index-lesson:hover:not([aria-current]) { transition: background-color var(--hover-transition); }
 .course-index .index-lesson[aria-current] {
   border-radius: 999px;
-  background: var(--text);
-  color: var(--page);
+  background: var(--control-ink);
+  color: var(--surface);
   font-weight: 700;
 }
-.course-index .index-lesson[aria-current]:focus-visible { outline: 2px solid var(--page); outline-offset: -3px; }
+.course-index .index-lesson[aria-current]:focus-visible { outline: 2px solid var(--surface); outline-offset: -3px; }
 
 .index-branches { margin-inline-start: 12px; padding-inline-start: 16px; }
 .index-branches > li { position: relative; }
@@ -465,7 +471,7 @@ ol { margin: 0; padding: 0; list-style: none; }
   margin-block-start: var(--space-3);
   font-size: var(--type-sm);
 }
-.quest-resources a, .quest-resources summary { font-weight: 800; }
+.quest-resources a, .quest-resources summary { color: var(--control-ink); font-weight: 800; }
 .quest-resources summary { cursor: pointer; }
 .quest-resources details p { margin-block-start: var(--space-2); color: var(--muted); }
 .chapter-intro { grid-area: intro; margin-block-start: var(--space-4); }
@@ -592,17 +598,17 @@ code { font: var(--type-sm)/var(--line-code) var(--code-font); overflow-wrap: an
 
 .button {
   min-height: var(--control-height);
-  border: var(--panel-border);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-control);
   padding: var(--space-1) var(--space-3);
   background: var(--surface);
-  color: var(--text);
+  color: var(--control-ink);
   font-size: var(--type-sm);
   font-weight: 850;
   cursor: pointer;
   transition: background-color var(--hover-transition), color var(--hover-transition);
 }
-.button:not(:disabled, [aria-disabled="true"]):hover { background: var(--wash); color: var(--text); }
+.button:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--control-tint); }
 .button:is(:disabled, [aria-disabled="true"]) { background: var(--surface); color: var(--quiet); border-color: var(--wash); cursor: default; }
 .step-navigation { display: flex; }
 #app a:hover { text-decoration: underline; text-underline-offset: .15em; }
