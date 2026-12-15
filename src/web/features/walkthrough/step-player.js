@@ -1,26 +1,22 @@
 import { motionPreference, reduceMotion } from '../../app/motion.js';
 import { walkthroughs } from '../../../data/walkthroughs/walkthroughs.js';
-import { pointToCodeLine } from '../../components/code-line-pointer.js';
+import { showCodeStep } from '../../components/code-line-pointer.js';
 
 const arrivalMotion = { duration: 240, easing: 'ease-out' };
+const stepDuration = 620;
 const linger = 1050;
 
-function showHashingFrame(passage, frame, position, last) {
-  const complete = position === last;
-  const counts = frame.items.map(({ key, value }) => `'${key}': ${value}`).join(', ');
-  const value = `{${counts}}`;
-  const hand = passage.querySelector('#hashing-panel-hand');
-  const counterPanel = passage.querySelector('#hashing-panel-counter');
-  for (const [panel, line, result] of [
-    [hand, frame.trace, value],
-    [counterPanel, complete ? 3 : position ? 1 : 0],
-  ]) {
-    pointToCodeLine(panel, line);
-    panel.querySelector('.lesson-live samp').textContent = `counts = ${value}`;
-    const output = panel.querySelector('.lesson-output');
-    output.querySelector('samp').textContent = complete ? result ?? output.dataset.traceOutput : '';
-  }
-  hand.querySelector('.hashing-see-counter').hidden = !complete;
+function gridSlot(row, index, origin) {
+  const bounds = row.getBoundingClientRect();
+  const style = getComputedStyle(row);
+  const columns = style.gridTemplateColumns.split(' ');
+  const width = parseFloat(columns[0]);
+  const height = parseFloat(style.gridAutoRows);
+  return {
+    x: bounds.left - origin.left + (index % columns.length) * (width + parseFloat(style.columnGap)),
+    y: bounds.top - origin.top + Math.floor(index / columns.length) * (height + parseFloat(style.rowGap)),
+    width, height,
+  };
 }
 
 function mountPlayer(player, onStep) {
@@ -31,12 +27,10 @@ function mountPlayer(player, onStep) {
   const panels = [...passage.querySelectorAll('.lesson-code-panel')];
   const stage = player.querySelector('.demo-stage');
   const visual = player.querySelector('.demo-visual');
-  const destination = player.querySelector('[data-destination]');
+  const rows = [...player.querySelectorAll('[data-destination]')];
   const resultToken = player.querySelector('[data-result-token]');
   const queue = player.querySelector('[data-traversal-queue]');
-  const frequencyMaps = [...player.querySelectorAll('[data-frequency-map]')].map((group) => ({
-    group, value: group.querySelector('[data-frequency-value]'),
-  }));
+  const handoff = passage.querySelector('.hashing-see-counter');
   const caption = player.querySelector('.demo-caption');
   const sources = [...player.querySelectorAll('[data-source]')];
   const progress = player.querySelector('[data-progress]');
@@ -44,15 +38,12 @@ function mountPlayer(player, onStep) {
   const flightValue = flight.querySelector('.demo-token-value');
   const pending = player.querySelector('.demo-pending');
   const segments = [...player.querySelectorAll('[data-step-segment]')];
-  const transport = player.querySelector('.trace-transport');
   const back = player.querySelector('[data-step-back]');
   const next = player.querySelector('[data-step-next]');
   const play = player.querySelector('[data-step-play]');
   const playText = play.querySelector('[data-play-label]');
   const status = player.querySelector('[data-step-status]');
   const last = config.values.length;
-  const dictionary = player.dataset.demo === 'count';
-  const introductionOrder = config.ordered ? new Map([...new Set(config.values)].map((key, index) => [key, index])) : null;
   const sourceIndex = config.sourceIndex ?? ((index) => index);
   const stepNumber = player.querySelector('[data-step-number]');
   const stepName = player.querySelector('[data-step-name]');
@@ -80,18 +71,9 @@ function mountPlayer(player, onStep) {
     play.setAttribute('aria-label', playLabel);
     playText.textContent = playLabel;
     stepNumber.textContent = `Step ${position + 1} of ${last + 1}`;
-    stepName.textContent = ` · ${config.labels[position]}`;
+    stepName.textContent = config.labels[position];
     play.setAttribute('aria-disabled', String(reduceMotion() && position === 0));
     segments.forEach((segment, index) => segment.toggleAttribute('data-step-done', index <= position));
-  }
-
-  function frameAt(step) {
-    const frame = config.frame(step);
-    if (introductionOrder) {
-      // The shelf readout follows Python's recency order. Its tiles keep their relative positions.
-      frame.items.sort((a, b) => introductionOrder.get(a.key) - introductionOrder.get(b.key));
-    }
-    return frame;
   }
 
   function swapNumber(element, number, animated) {
@@ -118,57 +100,61 @@ function mountPlayer(player, onStep) {
     ], arrivalMotion));
   }
 
-  function showItems(frame, animated) {
-    const existing = new Map([...destination.children].map((item) => [item.dataset.key, item]));
-    for (const [index, { key, value, slice }] of frame.items.entries()) {
+  function showItems(row, items, active, animated) {
+    const existing = new Map([...row.children].map(item => [item.dataset.key, item]));
+    for (const [index, { key, value, slice }] of items.entries()) {
       let item = existing.get(key);
       if (!item) {
         item = resultToken.cloneNode(true);
         item.removeAttribute('data-result-token');
         item.dataset.key = key;
-        if (dictionary) item.querySelector('[data-token-key]').textContent = key;
+        if (config.pairs) item.querySelector('[data-token-key]').textContent = key;
+        else item.firstElementChild.textContent = value;
       }
-      item.classList.toggle('demo-changed', key === frame.active);
+      item.classList.toggle('demo-changed', key === active);
       item.classList.toggle('demo-in-slice', Boolean(slice));
-      if (dictionary) swapNumber(item.querySelector('.dc-val'), value, animated);
-      else if (!item.textContent) item.firstElementChild.textContent = value;
-      const sibling = destination.children[index] ?? null;
-      if (item !== sibling) destination.insertBefore(item, sibling);
+      if (config.pairs) {
+        item.setAttribute('aria-label', `${key}: ${value}`);
+        swapNumber(item.querySelector('[data-count]'), value, animated);
+      }
+      const sibling = row.children[index] ?? null;
+      if (item !== sibling) row.insertBefore(item, sibling);
       existing.delete(key);
     }
     for (const item of existing.values()) item.remove();
   }
 
+  function selectSource(index) {
+    sources.forEach((source, position) => source.toggleAttribute('data-active-letter', position === index));
+  }
+
+  function showFrameSource(frame) {
+    selectSource(frame.source ?? (position ? sourceIndex(position - 1) : -1));
+  }
+
   function showFrame(animated = false) {
     feedback.forEach((animation) => animation.cancel());
     feedback = [];
-    const frame = frameAt(position);
+    const frame = config.frame(position);
     player.dataset.demoFrame = String(position + 1);
-    if (destination) showItems(frame, animated);
-    if (queue) queue.textContent = frame.queue;
-    frequencyMaps.forEach(({ group, value }, index) => {
-      group.toggleAttribute('data-active-map', index === frame.inputIndex);
-      value.textContent = frame.dictionaries[index];
+    rows.forEach((row, index) => {
+      const selected = index === (frame.inputIndex ?? 0);
+      showItems(row, frame.maps?.[index] ?? frame.items, selected ? frame.active : undefined, animated);
     });
-
-    swapNumber(progress, position, animated);
-    const read = new Set(config.values.slice(0, position).map((_, index) => sourceIndex(index)));
-    sources.forEach((source, index) => {
-      source.toggleAttribute('data-read-letter', read.has(index));
-      source.toggleAttribute('data-active-letter', index === (frame.source ?? (position ? sourceIndex(position - 1) : -1)));
-    });
-    if (dictionary) {
-      caption.textContent = position ? frame.caption : 'No entries yet. The first character creates the first key.';
-      showHashingFrame(passage, frame, position, last);
-    } else {
-      caption.textContent = frame.caption;
-      panels.forEach((panel, index) => {
-        pointToCodeLine(panel, frame.lines?.[index] ?? frame.line);
-        panel.querySelector('.lesson-live samp').textContent = frame.live;
-        const output = panel.querySelector('.lesson-output');
-        output.querySelector('samp').textContent = position === last ? output.dataset.traceOutput : '';
-      });
+    if (queue) {
+      showItems(queue, frame.queue.map(value => ({ key: value, value })), frame.queue[0], false);
+      sources.forEach(node => node.toggleAttribute('data-pending', frame.queue.includes(node.textContent)));
     }
+
+    swapNumber(progress, frame.progress ?? position, animated);
+    const read = new Set(config.values.slice(0, position).map((_, index) => sourceIndex(index)));
+    sources.forEach((source, index) => source.toggleAttribute('data-read-letter', read.has(index)));
+    showFrameSource(frame);
+    caption.textContent = frame.caption;
+    panels.forEach((panel, index) => {
+      showCodeStep(panel, frame.lines?.[index] ?? frame.line, frame.live, position === last);
+    });
+    if (handoff) handoff.hidden = position !== last;
     status.textContent = `Step ${position + 1} of ${last + 1}. ${frame.caption}`;
     syncControls();
 
@@ -179,34 +165,30 @@ function mountPlayer(player, onStep) {
     ], arrivalMotion));
   }
 
-  function slot(frame) {
-    const origin = visual.getBoundingClientRect();
-    const map = frequencyMaps[frame.inputIndex];
-    if (map) {
-      const { left, top, width, height } = map.value.getBoundingClientRect();
-      return { x: left - origin.left, y: top - origin.top, width, height };
-    }
-    const bounds = destination.getBoundingClientRect();
-    const style = getComputedStyle(destination);
-    const index = frame.items.findIndex(({ key }) => key === frame.active);
-    if (index < 0) return null;
-    const x = bounds.left - origin.left;
-    const y = bounds.top - origin.top;
-    const columns = style.gridTemplateColumns.split(' ');
-    const width = parseFloat(columns[0]);
-    const height = parseFloat(style.gridAutoRows);
-    return {
-      x: x + (index % columns.length) * (width + parseFloat(style.columnGap)),
-      y: y + Math.floor(index / columns.length) * (height + parseFloat(style.rowGap)),
-      width,
-      height,
-    };
+  function moveShelf(frame, origin) {
+    const row = rows[0];
+    return [...row.children].map((tile, index) => {
+      const key = tile.dataset.key;
+      const next = frame.items.findIndex(item => item.key === key);
+      const start = gridSlot(row, index, origin);
+      const end = gridSlot(row, next < 0 ? index : next, origin);
+      const lift = key === frame.active && index !== next ? -start.height * .75 : 0;
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      return tile.animate([
+        { transform: 'none', opacity: 1, offset: .24 },
+        { transform: `translate(${dx / 2}px, ${dy / 2 + lift}px)`, opacity: next < 0 ? .4 : 1, offset: .60 },
+        { transform: `translate(${dx}px, ${dy}px)`, opacity: next < 0 ? 0 : 1 },
+      ], { duration: stepDuration, fill: 'both' });
+    });
   }
 
   function clearTransit() {
     if (transit) {
       transit.animation.onfinish = null;
       transit.animation.cancel();
+      transit.shelf.forEach(motion => motion.cancel());
+      if (transit.previewSource) showFrameSource(config.frame(position));
       transit = undefined;
     }
     flight.hidden = true;
@@ -228,38 +210,54 @@ function mountPlayer(player, onStep) {
 
   function travel(to, mode) {
     const forward = to > position;
-    const frame = frameAt(Math.max(to, position));
-    const targetSource = sources[frame.toSource];
-    const target = targetSource ? null : slot(frame);
+    const frame = config.frame(Math.max(to, position));
     const visualBounds = visual.getBoundingClientRect();
-    const source = sources[sourceIndex(Math.max(to, position) - 1)];
+    const row = rows[frame.inputIndex ?? 0];
+    const items = frame.maps?.[frame.inputIndex] ?? frame.items;
+    const slot = items.findIndex(item => item.key === (frame.target ?? frame.active));
+    const target = slot >= 0 ? gridSlot(row, slot, visualBounds) : null;
+    const targetSource = sources[frame.toSource];
+    const input = sourceIndex(Math.max(to, position) - 1);
+    const source = sources[input];
     const sourceBounds = source.getBoundingClientRect();
+    const targetBounds = targetSource?.getBoundingClientRect();
+    const shelf = config.reorder ? moveShelf(config.frame(to), visualBounds) : [];
+    const requestHit = config.reorder && config.frame(Math.min(to, position)).items.some(item => item.key === frame.active);
+    const transfer = targetSource || (target && !requestHit);
+    if (forward) selectSource(input);
+
+    // Only values that enter the result travel. A link moves the pointer, never the node.
+    flight.hidden = !transfer;
+    flight.toggleAttribute('data-pointer', Boolean(targetSource));
+    flightValue.textContent = targetSource ? '' : frame.transferValue ?? source.textContent;
     const startX = sourceBounds.left - visualBounds.left;
     const startY = sourceBounds.top - visualBounds.top;
-    const targetBounds = targetSource?.getBoundingClientRect();
-    const endX = targetBounds ? targetBounds.left - visualBounds.left :
-      target ? target.x + (target.width - sourceBounds.width) / 2 : startX;
-    const endY = targetBounds ? targetBounds.top - visualBounds.top :
-      target ? target.y + (target.height - sourceBounds.height) / 2 : startY;
     const sourcePoint = `translate(${startX}px, ${startY}px)`;
-    const targetPoint = `translate(${endX}px, ${endY}px)`;
-
-    flightValue.textContent = source.textContent;
-    if (source.dataset.tokenLayout) flight.dataset.tokenLayout = source.dataset.tokenLayout;
-    else flight.removeAttribute('data-token-layout');
-    flight.hidden = false;
-    if (target) {
-      pending.style.cssText = `left:${target.x}px;top:${target.y}px;width:${target.width}px;height:${target.height}px`;
-      pending.hidden = false;
+    let targetPoint = sourcePoint;
+    if (targetBounds) {
+      targetPoint = `translate(${targetBounds.left - visualBounds.left}px, ${targetBounds.top - visualBounds.top}px)`;
+    } else if (target && transfer) {
+      const center = config.pairs ? target.width / 4 : target.width / 2;
+      const x = target.x + center - sourceBounds.width / 2;
+      const y = target.y + (target.height - sourceBounds.height) / 2;
+      targetPoint = `translate(${x}px, ${y}px)`;
+      if (!config.reorder && !row.children[slot]) {
+        pending.style.cssText = `left:${target.x}px;top:${target.y}px;width:${target.width}px;height:${target.height}px`;
+        pending.hidden = false;
+      }
     }
-    const start = forward ? sourcePoint : targetPoint;
-    const end = forward ? targetPoint : sourcePoint;
-    const animation = flight.animate([
-      { transform: start, opacity: .42 },
-      { transform: start, opacity: .76, offset: .18 },
-      { transform: end, opacity: target || targetBounds ? 1 : .15 },
-    ], { duration: 620, easing: 'cubic-bezier(.3, .65, .25, 1)', fill: 'both' });
-    transit = { animation, to, mode, paused: false, arrived: false };
+    const origin = { transform: sourcePoint, width: `${sourceBounds.width}px` };
+    const destination = { transform: targetPoint, width: `${targetBounds?.width ?? sourceBounds.width}px` };
+    const start = forward ? origin : destination;
+    const end = forward ? destination : origin;
+    const keyframes = [
+      { ...start, opacity: 0 },
+      { ...start, opacity: 0, offset: .22 },
+      { ...start, opacity: 1, offset: .24, easing: 'cubic-bezier(.3, .65, .25, 1)' },
+      { ...end, opacity: 1 },
+    ];
+    const animation = flight.animate(transfer ? keyframes : [], { duration: stepDuration, fill: 'both' });
+    transit = { animation, shelf, to, mode, previewSource: forward, paused: false, arrived: false };
     animation.onfinish = () => {
       transit.arrived = true;
       finishTransit();
@@ -276,9 +274,13 @@ function mountPlayer(player, onStep) {
       else animation.pause();
     }
     if (transit) {
-      if (!visible || transit.paused) transit.animation.pause();
-      else if (transit.arrived) finishTransit();
-      else transit.animation.play();
+      if (visible && !transit.paused && transit.arrived) finishTransit();
+      else {
+        for (const motion of [transit.animation, ...transit.shelf]) {
+          if (!visible || transit.paused) motion.pause();
+          else motion.play();
+        }
+      }
       return;
     }
     if (!visible || reduceMotion()) return;
@@ -379,12 +381,6 @@ function mountPlayer(player, onStep) {
   back.addEventListener('click', () => move(-1), listener);
   next.addEventListener('click', () => move(1), listener);
   play.addEventListener('click', togglePlayback, listener);
-  transport.addEventListener('keydown', (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    move(event.key === 'ArrowRight' ? 1 : -1);
-  }, listener);
   const observer = new IntersectionObserver(watchVisibility, { threshold: [.5] });
   observer.observe(visual);
   document.addEventListener('visibilitychange', reconcile);

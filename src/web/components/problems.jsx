@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { problemCardId } from '../../data/curriculum.js';
 import problemDiagrams from '../../data/problem-diagrams.json';
 import problemExamples from '../../data/problem-examples.json';
 import { getProblemRating } from '../../data/problem-ratings.js';
@@ -54,7 +55,7 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
   const examples = problemExamples[num] ?? problem.examples ?? [];
   const diagram = problemDiagrams[num];
   const { stars, label, acceptance, level, reason } = getProblemRating(problem);
-  const headingId = `${prefix}-problem-${num}`;
+  const headingId = problemCardId(prefix, num);
   const exampleCards = (firstExample ? examples.slice(0, 1) : examples)
     .map((example, index) => <ProblemExample key={index} {...example} />);
   const exampleContent = num === 20 && exampleCards.length > 1

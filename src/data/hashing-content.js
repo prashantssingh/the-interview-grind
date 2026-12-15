@@ -14,12 +14,14 @@ export const twoSum = {
   help: ['Which two values in the example add up to the target?'],
 };
 
+export const hashingProblems = [twoSum, anagram];
+
 export const countPassage = {
   examples: [
-    { key: 'hand', title: 'By hand', code: walkthroughs.count.trace.join('\n') },
+    { key: 'hand', title: 'By hand', code: walkthroughs.count.trace.join('\n'), output: "{'b': 1, 'a': 3, 'n': 2}" },
     { ...counter, key: 'counter', title: 'Counter' },
   ],
-  instruction: 'Advance one character at a time, and watch the code on the right keep pace with the stage.',
+  instruction: 'The loop creates a key on the first encounter and increments it on each repeat.',
   why: [
     '<code>Counter</code> starts a missing key at zero, just like the hand-written loop.',
     'Once the counts are built, <code>most_common(2)</code> returns the two highest counts in descending order.',

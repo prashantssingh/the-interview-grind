@@ -44,7 +44,7 @@ const ConceptSection = memo(function ConceptSection({ stop, group }) {
   </ReaderSection>;
 });
 
-export function ChapterPage({ route, readLessons }) {
+export function ChapterPage({ route }) {
   const { stop } = route;
   const isVillage = stop === village;
   const groups = isVillage ? villageSections : stop.groups;
@@ -52,7 +52,7 @@ export function ChapterPage({ route, readLessons }) {
 
   return <div className="wrap lesson" data-stop={stop.id}>
     <div className="workspace">
-      <CourseIndex route={route} readLessons={readLessons} />
+      <CourseIndex route={route} />
       <div className="reader">
         <ChapterHeader stop={stop} />
         <div className="chapter-content" key={stop.id}>

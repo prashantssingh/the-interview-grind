@@ -1,18 +1,34 @@
 import book from 'lucide-react/dist/esm/icons/book-open.js';
+import Check from 'lucide-react/dist/esm/icons/check.js';
 import chevron from 'lucide-react/dist/esm/icons/chevron-down.js';
 import shield from 'lucide-react/dist/esm/icons/shield.js';
 import trophy from 'lucide-react/dist/esm/icons/trophy.js';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { chapterLessons } from '../../data/chapter-lessons.js';
-import { stops, village, villageSections, villageTitles } from '../../data/curriculum.js';
+import { practicePreview, problemCardId, stops, village, villageSections, villageTitles } from '../../data/curriculum.js';
 import { ultimateQuests } from '../../data/ultimate-quests.js';
 import { useCoursePosition } from '../app/use-course-position.js';
+import { ReadCardsContext } from '../app/use-read-cards.js';
 import { BackLink } from './back-link.jsx';
 import { Icon } from './ui.jsx';
 
-function ChapterLinks({ stop, current, readLessons }) {
+function IndexLabel({ children, read }) {
+  return <>
+    <span className="index-label">{children}</span>
+    {read && <>
+      <Check className="index-node" aria-hidden="true" />
+      <Check className="index-check" aria-hidden="true" />
+      <span className="sr-only"> (Read)</span>
+    </>}
+  </>;
+}
+
+function ChapterLinks({ stop, current }) {
+  const { readCards, readLessons } = useContext(ReadCardsContext);
   const isVillage = stop === village;
   const groups = isVillage ? villageSections : stop.groups;
+  const problems = isVillage ? practicePreview : stop.problems;
+  const problemsRead = problems.length > 0 && problems.every(({ num }) => readCards.has(problemCardId(stop.id, num)));
   const linkProps = (id) => ({
     href: `#/${stop.id}/${id}`,
     'aria-current': current === id ? 'location' : undefined,
@@ -20,17 +36,24 @@ function ChapterLinks({ stop, current, readLessons }) {
 
   return <ol className="index-branches" aria-label={`${stop.name} lessons`} role="list">
     {groups.map(({ id, title, concepts }) => <li key={id}>
-      <a className="index-section" {...linkProps(id)}>{title}</a>
+      <a className="index-section" {...linkProps(id)}>
+        <IndexLabel read={concepts.length > 0 && concepts.every((concept) => readLessons.has(concept.id))}>
+          {title}
+        </IndexLabel>
+      </a>
       <ol className="index-branches" role="list">
         {concepts.map((concept) => <li key={concept.id}>
           <a className="index-lesson" {...linkProps(concept.id)} data-lesson-link={concept.id}>
-            {concept.indexTitle ?? villageTitles[concept.id] ?? chapterLessons[concept.id]?.indexTitle ?? concept.title}
-            {isVillage && readLessons.has(concept.id) && <span className="sr-only"> (Read)</span>}
+            <IndexLabel read={readLessons.has(concept.id)}>
+              {concept.indexTitle ?? villageTitles[concept.id] ?? chapterLessons[concept.id]?.indexTitle ?? concept.title}
+            </IndexLabel>
           </a>
         </li>)}
       </ol>
     </li>)}
-    <li><a className="index-section" {...linkProps('problems')}>Problems</a></li>
+    <li><a className="index-section" {...linkProps('problems')}>
+      <IndexLabel read={problemsRead}>Problems</IndexLabel>
+    </a></li>
   </ol>;
 }
 
@@ -71,7 +94,7 @@ function QuestEntry({ quest, active, current, sidebar }) {
   </li>;
 }
 
-export function CourseIndex({ route, readLessons }) {
+export function CourseIndex({ route }) {
   const { stop, quest } = route;
   const sidebar = useRef(null);
   const current = useCoursePosition(sidebar, route);
@@ -87,7 +110,7 @@ export function CourseIndex({ route, readLessons }) {
           return <li className="index-landmark" data-open={open || undefined} key={item.id}>
             <a className="index-stop" href={`#/${item.id}`} aria-current={open ? 'page' : undefined}>{item.name}</a>
             <div className="index-reveal" inert={!open}>
-              <ChapterLinks stop={item} current={open ? current : undefined} readLessons={readLessons} />
+              <ChapterLinks stop={item} current={open ? current : undefined} />
             </div>
           </li>;
         })}

@@ -342,11 +342,14 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   border-radius: 999px;
   background: var(--control-ink);
   color: var(--surface);
-  font-weight: 700;
 }
+/* Emphasize the selection without changing text metrics or moving the tick. */
+.index-lesson[aria-current] .index-label { -webkit-text-stroke: .3px; }
 .course-index .index-lesson[aria-current]:focus-visible { outline: 2px solid var(--surface); outline-offset: -3px; }
 
 .index-branches { margin-inline-start: 12px; padding-inline-start: 16px; }
+/* Keep the outer nodes inside the collapsing branch's clipping edge. */
+.index-landmark > .index-reveal > .index-branches { margin-inline-start: 0; padding-inline-start: 28px; }
 .index-branches > li { position: relative; }
 .index-branches > li::before, .index-branches > li::after {
   content: '';
@@ -358,6 +361,61 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .index-branches > li::before { inset-block: 0; inline-size: 1.5px; }
 .index-branches > li:last-child::before { inset-block-end: auto; block-size: 15.75px; }
 .index-branches > li::after { inset-block-start: calc(15px - .75px); inline-size: 16px; block-size: 1.5px; }
+
+/* Borrow from the panel gutter so a tick fits after the last word
+   without changing the label's line breaks or the branch height. */
+.index-stops { margin-inline-end: -8px; padding-inline-end: 8px; }
+.index-landmark > .index-reveal { margin-inline-end: -8px; }
+.course-index :is(.index-section, .index-lesson) { padding-inline-end: 16px; }
+.index-node, .index-check {
+  position: absolute;
+  pointer-events: none;
+  stroke-width: 3.5;
+}
+.index-check {
+  width: 14px;
+  height: 14px;
+  margin: 2px 0 0 2px;
+  color: var(--control-ink);
+}
+.index-lesson[aria-current] .index-check { color: var(--surface); }
+.index-node {
+  z-index: 2;
+  inset-inline-start: -23px;
+  inset-block-start: 7px;
+  width: 16px;
+  height: 16px;
+  padding: 1px;
+  border-radius: 50%;
+  background: var(--control-ink);
+  color: var(--surface);
+}
+.index-branches > li:has(> a .index-node)::after {
+  background: var(--control-ink);
+  block-size: 2px;
+  inset-block-start: 14px;
+}
+/* Each lesson owns the segment from its junction to the next one.
+   Its row height includes all wrapped lines. */
+:where(.index-branches > li:not(:last-child)) > .index-lesson::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: -16px;
+  inset-block-start: 15px;
+  inline-size: 2px;
+  block-size: 100%;
+  background: var(--control-ink);
+  pointer-events: none;
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.index-lesson:has(.index-node)::before {
+  transform: scaleY(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .index-lesson:has(.index-node)::before { transition: transform 220ms ease-out; }
+}
 .index-quests {
   flex-shrink: 0;
   margin-block-start: auto;
@@ -579,10 +637,6 @@ code { font: var(--type-sm)/var(--line-code) var(--code-font); overflow-wrap: an
 .demo-number { position: relative; display: inline-grid; min-width: 1ch; justify-items: center; }
 .demo-number > span { display: block; }
 .demo-number .number-leaving { position: absolute; inset-block-start: 0; }
-.dc-row.demo-changed {
-  background: var(--text);
-  color: var(--surface);
-}
 .demo-flight, .demo-pending { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
 .demo-flight { z-index: 1; }
 .demo-token.demo-pending { background: var(--wash); }

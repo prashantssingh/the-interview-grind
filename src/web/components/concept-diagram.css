@@ -56,10 +56,18 @@
 .mapping-source { grid-column: 1; }
 .letter-mapping .mapping-target { grid-area: 1 / 3 / 3; background: var(--wash); }
 .letter-mapping svg { grid-area: 1 / 2 / 3; inline-size: 3rem; block-size: calc(2 * var(--walkthrough-token-size) + var(--space-2)); }
-.hashing-diagrams[data-entered] :is(td, .letter-mapping path) { animation: show-count 360ms ease both; }
-.hashing-diagrams[data-entered] :is(tr:nth-child(2) td, .letter-mapping path:nth-child(2)) { animation-delay: 160ms; }
-@keyframes show-count { from { opacity: .4; translate: 0 .15rem; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .hashing-diagrams[data-entered] :is(td, .letter-mapping path) { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hashing-diagrams[data-entered] td .demo-token {
+    animation: compare-count 420ms ease calc(var(--column) * 180ms);
+  }
+  .hashing-diagrams[data-entered] .letter-mapping path {
+    stroke-dasharray: 1;
+    animation: connect-letter 320ms ease-out 760ms both;
+  }
+  .hashing-diagrams[data-entered] .letter-mapping path + path { animation-delay: 1080ms; }
+  .hashing-diagrams[data-entered] .mapping-target { animation: compare-count 420ms ease 1350ms; }
 }
+@keyframes compare-count {
+  50% { background: var(--control-ink); color: var(--surface); }
+}
+@keyframes connect-letter { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

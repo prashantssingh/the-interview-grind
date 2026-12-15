@@ -27,6 +27,10 @@ export const stops = curriculum.stops.map(({ id, name, levelTag, concepts, probl
 export const practicePreview = stops.slice(1, 3).flatMap(({ problems }) =>
   problems.filter(({ num }) => previewNumbers.has(num)));
 
+export function problemCardId(prefix, num) {
+  return `${prefix}-problem-${num}`;
+}
+
 export const village = stops[0];
 export const villageTitles = {
   'lists-dojo': 'Lists',

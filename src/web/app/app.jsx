@@ -16,8 +16,7 @@ export function App() {
     <SiteHeader hasReadCards={readState.readCards.size > 0} resetRead={readState.resetRead} />
     <main id="app" ref={reader}>
       {reading ? <ReadCardsContext value={readState}>
-        {route.quest ? <QuestPage key={route.quest.id} route={route} readLessons={readState.readLessons} /> :
-          <ChapterPage route={route} readLessons={readState.readLessons} />}
+        {route.quest ? <QuestPage key={route.quest.id} route={route} /> : <ChapterPage route={route} />}
       </ReadCardsContext> : <OverviewPage />}
     </main>
   </>;

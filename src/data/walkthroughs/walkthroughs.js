@@ -30,7 +30,10 @@ function listFrame(position) {
   const values = listValues.slice(0, position);
   return {
     items: values.map((value, slot) => ({ key: String(slot), value, slice: complete && slot >= 1 && slot < 3 })),
-    active: String(index),
+    active: complete ? undefined : String(index),
+    // The last append still needs a destination before we show the slice.
+    target: String(index),
+    source: complete ? -1 : undefined,
     caption: complete ? 'The slice takes 20 and 30. Index 3 is the stop, so 40 stays outside the slice.' :
       position ? `The value ${value} lands at index ${index}.` :
         'Advance one value at a time. Predict which values this list would return for values[1:3].',
@@ -47,14 +50,15 @@ function countFrame(position) {
   const active = characters[position - 1];
   const count = counts.get(active);
   const complete = position === characters.length;
-  let caption = 'Advance one character at a time. Watch whether it adds a key or updates a count.';
+  let caption = 'Each tile pairs a letter on the left with its count on the right.';
   if (count === 1) caption = `The first “${active}” creates a key with a count of 1.`;
   if (count > 1) caption = `The key “${active}” already exists, so its count goes from ${count - 1} to ${count}.`;
   if (complete) caption = 'The last “a” raises its count to 3. The dictionary now holds the counts for all six characters.';
   return {
     items: [...counts].map(([key, value]) => ({ key, value })),
     active, caption,
-    trace: position ? (count === 1 ? 1 : 2) : 0,
+    lines: [complete ? 6 : position ? (count === 1 ? 3 : 5) : 0, complete ? 3 : position ? 1 : 0],
+    live: `counts = {${[...counts].map(([key, value]) => `'${key}': ${value}`).join(', ')}}`,
   };
 }
 
@@ -65,9 +69,9 @@ function reverseFrame(position) {
   return {
     items: slice.map((value, index) => ({ key: String(index), value })),
     active: String(position - 1),
-    caption: complete ? 'The reversed string is complete. The original stays intact.' :
-      position ? `Read “${character}” from the end and add it to the result.` :
-        'Start with an empty result and read the string from right to left.',
+    caption: complete ? 'The result is “nohtyp”. The original string still reads “python”.' :
+      position ? `Read “${character}” at index ${reverseText.length - position} and append it to the result.` :
+        'A step of −1 starts at the last character and moves left one place at a time.',
     line: complete ? 2 : position ? 1 : 0,
     live: `backward = "${slice.join('')}"`,
   };
@@ -81,9 +85,10 @@ function filterFrame(position) {
   const items = values.flatMap((value, index) => value % 2 === 0 ? [{ key: String(index), value: value ** 2 }] : []);
   return {
     items,
+    transferValue: even ? current ** 2 : undefined,
     active: String(position - 1),
-    caption: !position ? 'Start empty. Read the numbers from left to right.' :
-      even ? `${current} is even. Add its square, ${current ** 2}.` : `${current} is odd. Skip it.`,
+    caption: !position ? 'Test each number for evenness before squaring it.' :
+      even ? `${current} is even. Append ${current} × ${current} = ${current ** 2}.` : `${current} is odd. Skip it and leave the result alone.`,
     lines: complete ? [5, 4] : !position ? [1, 0] : even ? [4, 2] : [3, 2],
     live: `squares = [${items.map(({ value }) => value).join(', ')}]`,
   };
@@ -96,9 +101,11 @@ export const walkthroughs = {
     examples: [listExample],
   },
   count: {
-    title: 'Trace the count', targetLabel: 'Counts — dictionary', values: characters, frame: countFrame,
+    title: 'Trace the count', targetLabel: 'Letter and count', values: characters, frame: countFrame,
+    pairs: true,
     labels: ['Start', 'Add first key', 'Add second key', 'Add third key', 'Increase count', 'Count again', 'Finish count'],
-    trace: ['counts = {}', 'counts[character] = 1', 'counts[character] += 1'],
+    trace: ['counts = {}', 'for character in "banana":', '    if character not in counts:',
+      '        counts[character] = 1', '    else:', '        counts[character] += 1', 'print(counts)'],
   },
   reverse: {
     title: 'Trace the reverse slice', targetLabel: 'Reversed string', values: [...reverseText],

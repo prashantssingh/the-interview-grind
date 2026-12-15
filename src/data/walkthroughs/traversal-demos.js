@@ -1,5 +1,5 @@
 import { topicStarters } from '../topic-starters.js';
-import { treeEdges, treeSetup } from '../tree-traversal.js';
+import { treeEdges, treePositions, treeSetup } from '../tree-traversal.js';
 
 const showQueue = (items) => `[${items.map((item) => `'${item}'`).join(', ')}]`;
 
@@ -39,15 +39,13 @@ function queueDemo({ diagram, code, captions }) {
         items: visited.map((value) => ({ key: value, value })),
         active: visited.at(-1),
         caption: captions[position],
-        queue: pending,
+        queue: queues[position],
         line: position === values.length ? lines.length - 1 : position ? visitLine : queueLine,
         live: `pending = ${pending}\nvisited = ${showQueue(visited)}`,
       };
     },
   };
 }
-
-const topNodes = { A: [64, 20], B: [24, 62], C: [104, 62] };
 
 function linkedListDemo() {
   const [example] = topicStarters['chain-pitfall'].examples;
@@ -69,7 +67,8 @@ function linkedListDemo() {
   return {
     title: 'Follow the next links',
     targetLabel: 'Collected values',
-    progressLabel: 'steps',
+    progressLabel: 'collected',
+    progressTotal: nodes.length,
     linked: true,
     input,
     values: steps.map(({ source }) => input[source]),
@@ -81,7 +80,7 @@ function linkedListDemo() {
       const collected = nodes.slice(0, count);
       return {
         items: collected.map((value) => ({ key: value, value })),
-        active, source, toSource, caption,
+        active, source, toSource, caption, progress: count,
         line: lines.indexOf(code),
         live: `node = ${input[source]}\nvalues = ${showQueue(collected)}`,
       };
@@ -94,7 +93,7 @@ export const traversalDemos = {
   'tree-queue': queueDemo({
     diagram: {
       label: 'Tree with A at the root, B and C as its children, and D below B.',
-      nodes: { ...topNodes, D: [24, 106] },
+      nodes: treePositions,
       edges: treeEdges,
     },
     code: `from collections import deque
@@ -121,7 +120,7 @@ print(visited)`,
   'graph-queue': queueDemo({
     diagram: {
       label: 'Graph with A linked to B and C, and both B and C linked to D.',
-      nodes: { ...topNodes, D: [64, 106] },
+      nodes: { ...treePositions, D: [50, 82] },
       edges: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D']],
       undirected: true,
     },
@@ -150,7 +149,7 @@ print(visited)`,
       'Queue A and mark it seen before visiting it.',
       'Visit A. Both B and C are new, so mark them seen and queue them in that order.',
       'Visit B. A is already seen. Queue D behind C and mark D seen now.',
-      'Visit C. It also leads to D, which is already waiting in the queue.',
+      'Visit C. D is already marked seen, so the queue keeps just one copy of D.',
       'Visit D. Both of its neighbors are already seen, so the queue empties.',
     ],
   }),

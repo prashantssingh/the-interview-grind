@@ -46,7 +46,7 @@ export const villageLessons = {
       {
         title: 'Rebuild in reverse',
         demo: 'reverse',
-        text: 'Read the characters in reverse order and join them with an empty separator. Compare the two printed lines to see that <strong>the original string stays intact</strong>.',
+        text: 'Use <code>s[::-1]</code> to read from right to left. The second tab joins the characters from <code>reversed(s)</code> with an empty separator. Both approaches <strong>leave the original string intact</strong>.',
       },
       {
         title: 'Inspect characters',

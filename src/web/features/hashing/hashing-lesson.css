@@ -1,23 +1,19 @@
 .hashing-swiss {
-  margin-block-start: 17px;
-  padding: 12px 14px;
+  margin-block-start: var(--space-3);
+  padding: var(--space-3);
   border: var(--panel-border);
   border-radius: var(--radius-stage);
   background: var(--stage);
 }
 
-.hashing-swiss ul { display: flex; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.hashing-swiss li {
-  padding: 3px 9px;
-  border: var(--panel-border);
-  border-radius: var(--radius-tile);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 850;
+.hashing-swiss ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
 }
-
-.hashing-swiss strong { color: var(--text); }
 
 .hashing-practice { margin-block-start: 26px; }
 .hashing-practice > h4 { margin-block-end: 10px; }

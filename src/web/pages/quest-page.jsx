@@ -3,11 +3,11 @@ import { QuestScene } from '../components/landmark-art.jsx';
 import { ProblemGrid } from '../components/problems.jsx';
 import { ReaderSection } from '../components/ui.jsx';
 
-export function QuestPage({ route, readLessons }) {
+export function QuestPage({ route }) {
   const { quest } = route;
   return <div className="wrap lesson quest-page">
     <div className="workspace">
-      <CourseIndex route={route} readLessons={readLessons} />
+      <CourseIndex route={route} />
       <div className="reader" data-quest={quest.id}>
         <header className="lesson-heading reader-opening quest-heading">
           <div className="quest-opening-copy">

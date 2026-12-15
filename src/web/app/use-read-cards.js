@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
-import { village } from '../../data/curriculum.js';
+import { problemCardId, stops, village } from '../../data/curriculum.js';
+import { hashingProblems } from '../../data/hashing-content.js';
 import { getChapterPassages, getVillagePassages } from '../../data/lesson-content.js';
 import { villageLessons } from '../../data/village-lessons.js';
 
@@ -16,6 +17,20 @@ const villageCards = new Map(village.concepts.map((concept) => {
   if (hashing) ids.unshift(`${id}-idea-0`, `${id}-idea-1`);
   return [id, ids];
 }));
+
+// Legacy lesson marks covered passages only. Keep their migration separate
+// from the full set of cards that can be marked in today's reader.
+const lessonCards = new Map(villageCards);
+lessonCards.set('hashing-dojo', [
+  ...villageCards.get('hashing-dojo'),
+  ...hashingProblems.map(({ num }) => problemCardId('hashing', num)),
+]);
+for (const stop of stops) {
+  if (stop === village) continue;
+  for (const concept of stop.concepts) {
+    lessonCards.set(concept.id, getChapterPassages(concept).map(({ id }) => id));
+  }
+}
 
 function loadReadCards() {
   try {
@@ -47,10 +62,11 @@ function loadReadCards() {
 }
 
 export function useReadCards() {
-  const [{ readCards, savedFrames }, setProgress] = useState(loadReadCards);
+  const [{ readCards, savedFrames, resetVersion = 0 }, setProgress] = useState(loadReadCards);
 
-  const toggleRead = useCallback((id, frame) => {
+  const toggleRead = useCallback((id, frame, resetVersion) => {
     setProgress((current) => {
+      if (resetVersion !== (current.resetVersion ?? 0)) return current;
       const nextReadCards = new Set(current.readCards);
       if (nextReadCards.delete(id)) return { ...current, readCards: nextReadCards };
 
@@ -63,7 +79,9 @@ export function useReadCards() {
   }, []);
 
   const resetRead = useCallback(() => {
-    setProgress((current) => current.readCards.size ? { ...current, readCards: new Set() } : current);
+    setProgress((current) => current.readCards.size ? {
+      ...current, readCards: new Set(), resetVersion: (current.resetVersion ?? 0) + 1,
+    } : current);
   }, []);
 
   useEffect(() => {
@@ -78,9 +96,9 @@ export function useReadCards() {
     }
   }, [readCards, savedFrames]);
 
-  const readLessons = useMemo(() => new Set([...villageCards]
-    .filter(([, ids]) => ids.every((id) => readCards.has(id)))
+  const readLessons = useMemo(() => new Set([...lessonCards]
+    .filter(([, ids]) => ids.length && ids.every((id) => readCards.has(id)))
     .map(([id]) => id)), [readCards]);
 
-  return { readCards, savedFrames, toggleRead, resetRead, readLessons };
+  return { readCards, savedFrames, toggleRead, resetRead, readLessons, resetVersion };
 }

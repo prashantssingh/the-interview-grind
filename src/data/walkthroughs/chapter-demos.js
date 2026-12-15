@@ -19,14 +19,15 @@ function fingerprintFrame(position) {
   const countsName = `counts_${name}`;
   const count = maps[inputIndex].get(letter);
   const dictionaries = maps.map(showMap);
-  let caption = 'Both dictionaries start empty. Count string a first, then string b.';
+  let caption = 'Count each letter in “eat”, then do the same for “tea”.';
   if (position) {
-    caption = `Read “${letter}” from string ${name}. Its count in ${countsName} goes from ${count - 1} to ${count}.`;
+    caption = `Read “${letter}”. Its count in ${countsName} goes from ${count - 1} to ${count}.`;
     if (position === firstWord.length) caption += ' Next, count string b.';
-    if (complete) caption += ' Both dictionaries now have the same letter counts.';
+    if (complete) caption = 'Both maps contain one e, one a and one t. The counts match even though the letters arrived in a different order.';
   }
   return {
-    dictionaries, inputIndex: position ? inputIndex : undefined, caption,
+    maps: maps.map((map) => [...map].map(([key, value]) => ({ key, value }))),
+    inputIndex: position ? inputIndex : undefined, active: letter, caption,
     lines: complete ? [7, 4] : position ? [readingFirst ? 4 : 6, readingFirst ? 2 : 3] : [2, 1],
     live: strings.map(({ name }, index) => `counts_${name} = ${dictionaries[index]}`).join('\n'),
   };
@@ -37,7 +38,7 @@ const capacity = 3;
 
 function cacheFrame(position) {
   const shelf = [];
-  let caption = 'The shelf starts empty. The front will hold the most recently used item.';
+  let caption = `The shelf holds ${capacity} items. The newest goes on the left. The oldest leaves from the right.`;
   for (const key of requests.slice(0, position)) {
     const previous = shelf.indexOf(key);
     if (previous >= 0) {
@@ -63,7 +64,7 @@ function cacheFrame(position) {
 
 export const chapterDemos = {
   fingerprint: {
-    title: 'Trace the frequency maps', strings,
+    title: 'Trace the frequency maps', strings, pairs: true,
     values: letters,
     frame: fingerprintFrame,
     labels: ['Start', 'Read a[0]', 'Read a[1]', 'Read a[2]', 'Read b[0]', 'Read b[1]', 'Compare counts'],
@@ -98,8 +99,8 @@ print(counts_a == counts_b)`,
     targetLabel: 'Shelf · most recent first',
     values: requests,
     frame: cacheFrame,
-    concealInput: true,
-    ordered: true,
+    progressLabel: 'requests',
+    reorder: true,
     labels: ['Start', 'Shelve A', 'Shelve B', 'Shelve C', 'Touch A', 'Evict B', 'Touch C'],
     examples: [
       {

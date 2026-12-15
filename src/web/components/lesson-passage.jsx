@@ -34,7 +34,7 @@ export function LessonPassage({ id, title, text, why, demo, examples, label, not
         {footer}
         <div className="passage-actions">{readControl}</div>
       </div>
-      {examples && <CodeExample id={editorId} examples={examples} label={editorLabel} handoff={handoff} trace={hasSteps}
+      {examples && <CodeExample id={editorId} examples={examples} label={editorLabel} handoff={handoff} trace={hasSteps || treeComparison}
         onSelect={treeComparison ? (mode) => setTraversal({ mode }) : undefined} />}
     </>}
   </ReadCard>;

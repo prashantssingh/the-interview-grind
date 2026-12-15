@@ -14,7 +14,7 @@ function FrequencyMapDiagrams({ diagramRef, words, caption, sources, target }) {
       </tr></thead>
       <tbody>{words.map((word) => <tr key={word}>
         <th scope="row"><code>{word}</code></th>
-        {letters.map((letter) => <td key={letter}>
+        {letters.map((letter, index) => <td key={letter} style={{ '--column': index }}>
           <WalkthroughToken>{[...word].filter((char) => char === letter).length}</WalkthroughToken>
         </td>)}
       </tr>)}</tbody>
@@ -24,8 +24,8 @@ function FrequencyMapDiagrams({ diagramRef, words, caption, sources, target }) {
       <div className="letter-mapping" role="img" aria-label={`Both ${sources.join(' and ')} map to ${target}.`}>
         {sources.map((letter) => <WalkthroughToken className="mapping-source" key={letter}>{letter}</WalkthroughToken>)}
         <svg viewBox="0 0 48 64" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M1 14 46 29 M42 24l4 5-6 2" />
-          <path d="M1 50 46 35 M40 33l6 2-4 5" />
+          <path pathLength="1" d="M1 14 46 29 M42 24l4 5-6 2" />
+          <path pathLength="1" d="M1 50 46 35 M40 33l6 2-4 5" />
         </svg>
         <WalkthroughToken className="mapping-target">{target}</WalkthroughToken>
       </div>
