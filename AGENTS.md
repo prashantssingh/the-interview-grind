@@ -3,13 +3,15 @@
 ## Navigation
 
 - Keep each landmark in one reading stream. Python Village opens at Foundations with Lists selected, then continues through Toolkit, Practice, and Problems. Sidebar links jump within the same stream.
-- Center **Back to track** across the sidebar and between the site header and Course index. Use a larger label and an umber background, with a gentle wave on hover and keyboard focus and a steady highlight in reduced motion. Keep the link and index pinned below the header. Start the reader alongside that row so content can scroll directly beneath the site header. Match the index order to the reader, highlight the current lesson or topic as the reader scrolls, and keep inactive branches out of the keyboard order.
+- Align **Back** to the sidebar’s right edge above the Course index. Use a light surface and one continuous cursive thread in the current control color. On hover or keyboard focus, unravel from B through k in 620 ms and keep short, fast ripples moving while the arrow stays at the sidebar’s left edge. Let the button background lighten before rethreading in 550 ms. Reduced motion switches immediately between the lettering and the still arrow. Keep the link’s accessible name **Back to track** and its hit area confined to the button.
+- Keep the Back link and Course index pinned below the header. Start the reader alongside the Back row so content can scroll directly beneath the site header. Match the index order to the reader, highlight the current lesson or topic as the reader scrolls, and keep inactive branches out of the keyboard order.
 - Pin the separate **Ultimate quests** panel to the bottom of the sidebar, with Blind 75 above NeetCode 150. Let the Course index use the available space above it. Rank quest topics and problems by reported interview frequency. Entering a quest opens its topic list. Its title toggle, Escape, or a click outside the sidebar closes the list while the quest stays active.
 - Preserve hash links and browser Back and Forward. Focus the destination and keep it visible below sticky headings. Restore focus to the originating tile when returning to the overview.
 
 ## Reader design
 
 - Use the warm neutral background, bundled [Nunito Sans](src/web/public/fonts/), and approved [landmark art](src/web/public/landmarks/) at its natural aspect ratio. Center the artwork horizontally and vertically in its area across the full chapter or quest opening, with breathing room on all sides. Use dark teal for course sections and warm umber for lesson headings. Carry Blind 75’s oxblood and NeetCode 150’s slate violet through their tiles, headings, and sidebar.
+- Use shared control colors for the Back link, selected sidebar entries, and reader buttons. Course controls use dark teal. Blind 75 and NeetCode 150 inherit their oxblood and slate violet accents. In code editors, use the editor’s gold pointer color for selected tabs.
 - Show the hierarchy through responsive heading sizes and whitespace. Size lesson headings at 75% of section headings, with smaller sizes for nested headings and card titles. Use the shared `ReaderSection` for chapter sections, problem groups, and quest topics. Fade cards as they pass behind sticky section headings and place focused destinations below the fade. Give each Takeaway room before the next section and leave section and lesson breaks free of decorative rules.
 - Make the full overview tile open its destination. Hover and keyboard focus animate the landmark art and pulse the border. Keep the effects visible, including the fireworks behind the Python Village rooftops. Hover lifts both overview and reader cards by 4 px and fades surrounding cards to 90% opacity. Keep a steady highlight in reduced motion.
 - The quest adventurer approaches the entrance on tile hover or focus. Inside the quest, animate the room while visible and provide a pause control. Reduced motion keeps the adventurer standing.
@@ -44,6 +46,13 @@
 
 - The chapter-ending artwork and bag sequence landed in `68c5c40` and `92063e5`. The latter also added the Valid Parentheses layout in the shared problem card.
 - The shared chapter footer and Course index updates landed in `5f79a09`, including the held pointing cue, larger destination artwork, and centered **Back to track** control. The Course index is shared by chapters and both quests.
+- The cursive Back link landed in `4d8f014`. The current version adds the shared control palette and faster, closely spaced ripples. See [Back link](src/web/components/back-link.jsx) and [shared styles](src/web/styles/style.css).
 - Both editions built and passed Chrome checks at 1100, 1440, and 1920 px, including keyboard navigation, animation controls, and reduced motion. The Valid Parentheses examples stacked at 640 px. At 375 px, the pinned sidebar crowds the problem grid.
+
+## Site title handoff
+
+- The site title is back to its original compact Nunito Sans styling. The current header and page-opening layout are the baseline for the next review.
+- The open design goal is to give **The Interview Grind** a distinct typeface and make the start of the content clear on the overview, chapters, and quest pages.
+- Bricolage Grotesque on white was the closest early option. Review also covered Fraunces, Source Serif 4, a trail motif, a centered title, and a framed chapter opening. The review ended without a selected design. Resume with a representative preview before making another site-wide change.
 
 See the [design implementation](DESIGN.md), [curriculum routes and sources](docs/curriculum-inventory.md), [verification record](docs/verification.md), and [open work](PLAN.md).
