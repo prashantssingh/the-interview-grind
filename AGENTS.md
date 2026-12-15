@@ -44,6 +44,15 @@
 
 ## Completed reader updates
 
+- The connected Course index progress indicator is implemented in the current working tree. A lesson is complete when all its markable cards are read. Its filled node, name check, and 220 ms downward guide fill use the course control color. A section receives its check only after every lesson within it is complete. Navigation and selection do not change completion. Undo and Reset remove the corresponding progress. Reduced motion fills immediately.
+- The progress implementation currently spans [Course index](src/web/components/course-index.jsx), [read state](src/web/app/use-read-cards.js), and [shared styles](src/web/styles/style.css). Web and offline editions built. Chrome checks covered ordered completion, navigation without marking, keyboard input, Back and Forward, Undo, Reset, reduced motion, and desktop layouts. These changes remain uncommitted.
+
+## Course index progress follow-up
+
+- Extract the guide, filled node, name check, and fill animation into a reusable React component. Keep completion derived from actual read marks. Do not make a separately maintained progress counter.
+- Extend the green guide to the currently selected lesson, including Strings when it is selected. The selection may illuminate its path without adding a completion check or changing saved progress. Keep the dark selection pill.
+- Preserve the existing filesystem-tree layout, label wrapping, keyboard order, pale upcoming branches, and the 220 ms completion animation. Verify selection changes separately from completion changes in Chrome.
+
 - The chapter-ending artwork and bag sequence landed in `68c5c40` and `92063e5`. The latter also added the Valid Parentheses layout in the shared problem card.
 - The shared chapter footer and Course index updates landed in `5f79a09`, including the held pointing cue, larger destination artwork, and centered **Back to track** control. The Course index is shared by chapters and both quests.
 - The cursive Back link landed in `4d8f014`. The current version adds the shared control palette and faster, closely spaced ripples. See [Back link](src/web/components/back-link.jsx) and [shared styles](src/web/styles/style.css).
