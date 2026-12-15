@@ -46,7 +46,7 @@
 }
 [data-effect="fireworks"] .landmark-effect:nth-of-type(3) {
   --spark: #B24C65;
-  --spark-light: #D88F41;
+  --spark-light: var(--amber);
 }
 [data-effect="leaves"] .landmark-effect {
   --scene-animation: landmark-leaf 2.7s ease-in-out;

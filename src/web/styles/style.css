@@ -29,6 +29,7 @@
   --wash: #EFECE6;
   --stage: #FBFAF7;
   --tree-guide: #D8CFBB;
+  --amber: #D88F41;
   --quest-gold-wash: #F3E8CB;
   --quest-accent: #285C55;
   --quest-border: #78998D;
@@ -229,36 +230,37 @@ ol { margin: 0; padding: 0; list-style: none; }
 .lesson { padding-block-start: var(--space-3); }
 .reader-return {
   display: grid;
-  place-items: center;
+  align-items: center;
+  justify-items: end;
   flex: none;
+  min-block-size: var(--control-height);
 }
 .reader-return .back-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-block-size: var(--control-height);
-  padding: var(--space-1) var(--space-4);
-  border-radius: 999px;
+  display: grid;
+  place-items: center;
   background: var(--lesson-ink);
-  color: #FFFAF1;
-  font-size: var(--type-lead);
-  font-weight: 850;
-  line-height: 1.2;
 }
-.reader-return .back-link:is(:hover, :focus-visible) { background: #593924; }
+.reader-return .back-link, .index-stop {
+  min-block-size: 2.5rem;
+  font-size: var(--type-body);
+  line-height: 1.25;
+}
+.reader-return .back-link[data-thread-active] { background: #593924; }
 .reader-return .back-link:focus-visible {
   outline: 2px solid var(--lesson-ink);
   outline-offset: 3px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .back-link:is(:hover, :focus-visible) > span { animation: back-link-wave 680ms ease-in-out both; }
-  .back-link:is(:hover, :focus-visible) > .icon { animation-delay: 80ms; }
-}
-@keyframes back-link-wave {
-  0%, 100% { transform: translateY(0); }
-  35% { transform: translateY(-.18rem); }
-  68% { transform: translateY(.085rem); }
+.back-thread {
+  display: block;
+  inline-size: 4.25em;
+  block-size: auto;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .recommended-reading {
   display: inline-flex;
@@ -318,7 +320,7 @@ ol { margin: 0; padding: 0; list-style: none; }
 }
 .course-shell a:hover, .course-shell a[aria-current] { background: var(--wash); }
 .course-shell a:focus-visible { outline-offset: -2px; }
-.index-stop { padding-block: 10px; font-size: 16px; font-weight: 800; line-height: 1.25; }
+.index-stop { padding-block: 10px; font-weight: 800; }
 .index-landmark {
   padding-block: 2px;
   border-block: 1px solid transparent;

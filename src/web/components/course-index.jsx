@@ -1,4 +1,3 @@
-import back from 'lucide-react/dist/esm/icons/arrow-left.js';
 import book from 'lucide-react/dist/esm/icons/book-open.js';
 import chevron from 'lucide-react/dist/esm/icons/chevron-down.js';
 import shield from 'lucide-react/dist/esm/icons/shield.js';
@@ -8,6 +7,7 @@ import { chapterLessons } from '../../data/chapter-lessons.js';
 import { stops, village, villageSections, villageTitles } from '../../data/curriculum.js';
 import { ultimateQuests } from '../../data/ultimate-quests.js';
 import { useCoursePosition } from '../app/use-course-position.js';
+import { BackLink } from './back-link.jsx';
 import { Icon } from './ui.jsx';
 
 function ChapterLinks({ stop, current, readLessons }) {
@@ -77,7 +77,7 @@ export function CourseIndex({ route, readLessons }) {
   const current = useCoursePosition(sidebar, route);
   return <aside className="course-shell" data-quest={quest?.id} ref={sidebar}>
     <div className="reader-return">
-      <a className="back-link" href="#/"><Icon svg={back} /><span>Back to track</span></a>
+      <BackLink />
     </div>
     <nav className="course-index" aria-labelledby="course-index-label">
       <h2 id="course-index-label"><Icon svg={book} /> Course index</h2>
