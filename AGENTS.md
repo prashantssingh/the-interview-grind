@@ -35,6 +35,15 @@
 - Use two examples per row only for **#20 Valid Parentheses**, including when its quest examples are expanded. Stack them when space is tight. Give **#155 Min Stack** a full-width example directly below its statement when it shares the row in Chainwood.
 - Place **Mark as read** at the lower left. It folds the card and **Undo** reopens it. Keep card IDs and saved walkthrough steps stable. The sticky header’s **Reset read progress** clears read marks across the course and quests while keeping saved steps.
 
+## Lesson animation review decisions and current work
+
+- Review each walkthrough against the operation it teaches. Highlight the source before a value moves, then update the result, caption, live Python state, code pointer, and output together. Pause motion off-screen, keep keyboard stepping available, and show the completed state with reduced motion.
+- In Python Village, the slice trace selects a source before placing it and outlines only the returned values at completion. Reverse slicing reads from the end. Filtering leaves skipped odd values in place and transfers the calculated squares for even values. Character counting uses runnable hand-written code and visible key–count pairs.
+- The frequency-map trace displays both maps as key–count tiles and makes their final equality clear. The linked-list trace follows the pointer through `None` while collecting values separately. Tree and graph traces display the queue with its front on the left. The DFS/BFS comparison shares stepping controls and displays each pending collection and visit order. The cache trace moves existing keys on hits, inserts misses at the front, and removes the oldest key when capacity is exceeded.
+- Reuse [walkthrough parts](src/web/components/walkthrough-parts.jsx), [tokens](src/web/components/walkthrough-token.jsx), and the shared [step player](src/web/features/walkthrough/step-player.js) for repeated controls, diagrams, values, and timing. Keep control colors, button sizing, font sizes, and responsive spacing aligned with the reader. The frequency-map illustration draws counts before its mapping arrows.
+- **Mark as read** gives a visible upward particle burst before the elastic card retraction. The synthesized pop, whoosh, and chime follow the burst, fold, and landing. Reduced motion folds immediately. Keep the animation in the shared [read card](src/web/components/read-card.jsx) so passages and problems behave alike.
+- Both editions built. Chrome checks covered the walkthroughs, keyboard stepping, reduced motion, and 1100, 1440, and 1920 px layouts. All 16 Python examples paired with the lesson animations produced their displayed outputs. Narrow walkthroughs were also inspected at 640 px. The current animation and layout changes remain uncommitted.
+
 ## Working in the repository
 
 - Keep [track-content.json](src/data/track-content.json) frozen unless Prashant requests an edit to the original. Keep added templates and quest data separate. Treat [source/index.html](source/index.html) and [the-interview-grind.html](the-interview-grind.html) as read-only references.
