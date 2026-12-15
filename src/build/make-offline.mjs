@@ -36,7 +36,9 @@ const landmarks = await Promise.all(
   }),
 );
 const landmarkAssets = JSON.stringify(Object.fromEntries(landmarks));
+const titleFontLicense = await readFile(resolve(dist, 'fonts/title-OFL.txt'), 'utf8');
 html = html.replace('</head>', () => `<script id="landmark-assets" type="application/json">${landmarkAssets}</script>
+<script id="title-font-license" type="text/plain">${titleFontLicense}</script>
 </head>`);
 
 await writeFile('interview-grind-reader.html', html);

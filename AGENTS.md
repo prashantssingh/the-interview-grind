@@ -49,10 +49,13 @@
 - The cursive Back link landed in `4d8f014`. The current version adds the shared control palette and faster, closely spaced ripples. See [Back link](src/web/components/back-link.jsx) and [shared styles](src/web/styles/style.css).
 - Both editions built and passed Chrome checks at 1100, 1440, and 1920 px, including keyboard navigation, animation controls, and reduced motion. The Valid Parentheses examples stacked at 640 px. At 375 px, the pinned sidebar crowds the problem grid.
 
-## Site title handoff
+## Site header handoff
 
-- The site title is back to its original compact Nunito Sans styling. The current header and page-opening layout are the baseline for the next review.
-- The open design goal is to give **The Interview Grind** a distinct typeface and make the start of the content clear on the overview, chapters, and quest pages.
-- Bricolage Grotesque on white was the closest early option. Review also covered Fraunces, Source Serif 4, a trail motif, a centered title, and a framed chapter opening. The review ended without a selected design. Resume with a representative preview before making another site-wide change.
+- Keep the name **The Interview Grind** on the overview, chapters, and quests. The reference image supplied the typography idea only. Use the shared [SiteHeader](src/web/components/site-header.jsx) and [header styles](src/web/components/site-header.css).
+- Keep the three words on one baseline with clear gaps. Set “The” in light DM Sans, “Interview” in DM Sans Black Italic at up to 56 px, and “Grind” in Fraunces Italic. Keep the lettering still, including on hover. Use near-black ink on cream and reserve the original Back thread amber for the full stop.
+- The [bundled fonts](src/web/public/fonts/) contain only the title glyphs. Preload them, reserve each word’s width while loading, and include the fonts and license in the offline edition. Keep Nunito Sans for the reader.
+- Leave breathing room below the title. At the default desktop size the header is 89 px tall including the rule. Leave 20 px between the rule and the Back row and reader opening. Keep the overview’s 48 px opening space. Use the shared `--topbar-height` and `--sticky-gap` in [shared styles](src/web/styles/style.css) so the sidebar, sticky headings, and hash destinations stay aligned.
+- Keep the quest pause button clear of the first sticky heading. Its [bottom inset](src/web/styles/quest-scenes.css) includes the sticky gap plus 8 px for the focus outline.
+- Keep motion on **Reset read progress**. Hover and keyboard focus turn a page as the arrow rewinds around the book. A successful reset briefly shows a checkmark and **Done**. Reduced motion shows the feedback immediately. At narrow widths shorten the visible label to **Reset** and keep the full accessible name.
 
 See the [design implementation](DESIGN.md), [curriculum routes and sources](docs/curriculum-inventory.md), [verification record](docs/verification.md), and [open work](PLAN.md).

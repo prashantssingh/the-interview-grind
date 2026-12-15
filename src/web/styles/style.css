@@ -71,8 +71,9 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --topbar-height: calc(var(--space-7) + var(--space-3) + 1px);
-  --sticky-gap: var(--space-3);
+  --brand-size: clamp(1.375rem, min(8vw, 12vw - 1rem), 3.5rem);
+  --topbar-height: calc(max(4.25rem, var(--brand-size) + var(--space-6)) + 1px);
+  --sticky-gap: calc(var(--space-3) + var(--space-2));
   --sticky-top: calc(var(--topbar-height) + var(--sticky-gap));
   scroll-padding-block-start: var(--sticky-top);
   --page-gutter: clamp(var(--space-4), 1.5vw, var(--space-6));
@@ -133,16 +134,6 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .icon { vertical-align: middle; }
 .wrap, .topbar-inner { margin-inline: var(--page-gutter); }
 
-.topbar { position: sticky; top: 0; z-index: 4; background: var(--page); border-block-end: 1px solid var(--line); }
-.topbar-inner {
-  min-height: calc(var(--topbar-height) - 1px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.brand { font-size: var(--type-lead); font-weight: 850; letter-spacing: -.025em; }
-.reset-read { display: inline-flex; align-items: center; gap: var(--space-2); }
 .eyebrow { color: var(--label); font-size: var(--type-xs); font-weight: 850; letter-spacing: .075em; text-transform: uppercase; }
 
 .overview { padding-block: var(--space-7); }
@@ -234,7 +225,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   }
 }
 
-.lesson { padding-block-start: var(--space-3); }
+.lesson { padding-block-start: var(--sticky-gap); }
 .reader-return {
   display: grid;
   align-items: center;

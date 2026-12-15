@@ -1,6 +1,5 @@
-import rotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
 import { useRef } from 'react';
-import { Icon } from '../components/ui.jsx';
+import { SiteHeader } from '../components/site-header.jsx';
 import { ChapterPage } from '../pages/chapter-page.jsx';
 import { OverviewPage } from '../pages/overview-page.jsx';
 import { QuestPage } from '../pages/quest-page.jsx';
@@ -14,16 +13,7 @@ export function App() {
   const reading = route.stop || route.quest;
 
   return <>
-    <header className="topbar">
-      <div className="topbar-inner">
-        <span className="brand">The Interview Grind</span>
-        <button className="button reset-read" type="button" onClick={readState.resetRead}
-          aria-disabled={readState.readCards.size === 0}>
-          <Icon svg={rotateCcw} />
-          Reset read progress
-        </button>
-      </div>
-    </header>
+    <SiteHeader hasReadCards={readState.readCards.size > 0} resetRead={readState.resetRead} />
     <main id="app" ref={reader}>
       {reading ? <ReadCardsContext value={readState}>
         {route.quest ? <QuestPage key={route.quest.id} route={route} readLessons={readState.readLessons} /> :

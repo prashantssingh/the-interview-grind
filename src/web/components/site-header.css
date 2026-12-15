@@ -1,0 +1,129 @@
+/* These local subsets contain the title lettering only. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans-title-light.woff2') format('woff2');
+  font-weight: 350;
+  font-display: block;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans-title-black-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-title-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 550;
+  font-display: block;
+}
+
+.topbar {
+  --header-ink: color-mix(in srgb, var(--text) 84%, var(--section-ink));
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--page);
+  border-block-end: var(--panel-border);
+}
+.topbar-inner {
+  min-height: calc(var(--topbar-height) - 1px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .25em;
+  font: 350 var(--brand-size)/1 'DM Sans', sans-serif;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  color: var(--header-ink);
+}
+/* Keep the display cut and reserve each word's width during font loading. */
+.brand-the, .brand-interview { font-variation-settings: 'opsz' 40; }
+.brand-the { inline-size: 1.43em; font-size: .75em; }
+.brand-interview { inline-size: 4.07em; font-style: italic; font-weight: 900; }
+.brand-grind {
+  inline-size: 2.7em;
+  text-align: end;
+  font: italic 550 .85em/1 'Fraunces', serif;
+  letter-spacing: -.025em;
+}
+.brand-grind::after {
+  content: '';
+  display: inline-block;
+  width: .19em;
+  height: .19em;
+  margin-inline-start: .085em;
+  border-radius: 50%;
+  background: #D88F41; /* Original Back thread amber */
+}
+
+.reset-read {
+  --reset-paper: var(--header-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .625rem;
+  min-height: 3rem;
+  padding: .375rem 1.125rem .375rem .625rem;
+  border: 1px solid var(--header-ink);
+  border-radius: 2rem;
+  background: var(--reset-paper);
+  color: var(--page);
+  font-size: .9375rem;
+  font-weight: 850;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--hover-transition), color var(--hover-transition);
+}
+.reset-read[aria-disabled="true"]:not([data-complete]) {
+  --reset-paper: var(--stage);
+  border-color: var(--line);
+  color: var(--label);
+  cursor: default;
+}
+.reset-read:focus-visible { outline-color: var(--header-ink); }
+.reset-read[aria-disabled="false"]:is(:hover, :focus-visible) { --reset-paper: var(--muted); }
+.reset-label { display: grid; }
+.reset-label > span { grid-area: 1 / 1; }
+.reset-read[data-complete] .reset-label > :first-child { visibility: hidden; }
+.reset-book { width: 2rem; height: 2rem; }
+.reset-arrow, .reset-page { transform-origin: center; }
+.reset-page { fill: var(--reset-paper); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reset-read:is(:hover, :focus-visible) .reset-arrow {
+    animation: reset-rewind 720ms cubic-bezier(.5, 0, .22, 1);
+  }
+  .reset-read:is(:hover, :focus-visible) .reset-page {
+    animation: reset-turn 570ms 65ms ease-in-out;
+  }
+  .reset-check { stroke-dasharray: 1; animation: reset-draw 360ms ease-out; }
+  @keyframes reset-rewind {
+    15% { transform: rotate(22deg); }
+    83% { transform: rotate(-371deg); }
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes reset-turn {
+    48% { transform: scaleX(.08) skewY(24deg); }
+    to { transform: scaleX(-1); }
+  }
+  @keyframes reset-draw { from { stroke-dashoffset: 1; } }
+}
+
+@media (max-width: 45rem) {
+  .reset-detail { display: none; }
+  .reset-read {
+    gap: .375rem;
+    min-height: var(--control-height);
+    padding-inline: .5rem .75rem;
+    font-size: var(--type-sm);
+  }
+  .reset-book { width: 1.625rem; height: 1.625rem; }
+}
