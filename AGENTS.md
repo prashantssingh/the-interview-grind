@@ -76,4 +76,17 @@
 - Keep the quest pause button clear of the first sticky heading. Its [bottom inset](src/web/styles/quest-scenes.css) includes the sticky gap plus 8 px for the focus outline.
 - Keep motion on **Reset read progress**. Hover and keyboard focus turn a page as the arrow rewinds around the book. A successful reset briefly shows a checkmark and **Done**. Reduced motion shows the feedback immediately. At narrow widths shorten the visible label to **Reset** and keep the full accessible name.
 
+## Code-copy audit handoff
+
+- The shared [code editor](src/web/components/code-example.jsx) now has an always-visible **Copy** button that copies the active example's stored Python source verbatim. Its fallback writes the same source through the browser's copy command. Success and failure use motion-free live announcements and keep keyboard focus on the button. The [line-number gutter](src/web/styles/lesson-parts.css) is excluded from text selection and hidden from assistive technology.
+- Desktop Chrome on macOS verified the system clipboard and fresh Python runs for the Branching Forest nested loop, both tabs of **Traverse a binary tree with DFS and BFS**, and the first non-tabbed Lists example. Checks covered mouse selection, keyboard activation, tab switching, reduced motion, both fallback cases, and total copy failure. Editor and tab geometry matched the earlier build at 1100, 1440, and 1920 px.
+- `npm run build` passed for the web and offline editions. All 82 stored Python examples produced their declared output. The repo has no test script. **P0 · Copying code** is marked **DONE** in the [reader audit](docs/reader-audit-2026-12-15.md#1-fix-these-first). The fix and rebuilt offline reader are in the working tree.
+
+## Grid data type audit handoff
+
+- The [Isles starter](src/data/chapter-lessons.js#L292) shows integer and string land checks in its existing passage. Before the fix, `[["1","0","1"]]` reached all three cells because Python treats `"0"` as true.
+- The [shared #200 example override](src/data/problem-examples.json) checks starts and neighbors against `"1"` and scans the whole grid with one visited set shared across traversals. The existing example inset shows the same code in Isles, Blind 75, and NeetCode 150. The frozen source, card IDs, hash destinations, and saved steps were preserved.
+- Python verified that the left traversal reaches one cell, the full scan counts two islands, and an all-water grid counts zero. The existing #200 examples returned `1` and `3`, and all 92 rendered Python editor examples matched their declared outputs during the grid fix. `npm run build` passed for both editions. Chrome verified the three #200 routes at 1100, 1440, and 1920 px, including keyboard expansion, history, and focus.
+- The grid fix is in the working tree and **P0 · Grid data type** is marked **DONE** in the [reader audit](docs/reader-audit-2026-12-15.md#1-fix-these-first). The other open P0 rows are the #852 logarithmic-time requirement and narrow reading.
+
 See the [design implementation](DESIGN.md), [curriculum routes and sources](docs/curriculum-inventory.md), [verification record](docs/verification.md), and [open work](PLAN.md).
