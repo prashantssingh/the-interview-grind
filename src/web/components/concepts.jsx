@@ -1,8 +1,10 @@
 import bookmark from 'lucide-react/dist/esm/icons/bookmark.js';
 import lightbulb from 'lucide-react/dist/esm/icons/lightbulb.js';
 import { village, villageTitles } from '../../data/curriculum.js';
+import { firstProgram } from '../../data/first-program.js';
 import { getChapterPassages, getConceptContent, getVillagePassages } from '../../data/lesson-content.js';
 import { villageLessons } from '../../data/village-lessons.js';
+import { FirstProgramPassage } from '../features/first-program/first-program-passage.jsx';
 import { HashingLesson } from '../features/hashing/hashing-lesson.jsx';
 import { ConceptDiagram } from './concept-diagram.jsx';
 import { LessonPassage } from './lesson-passage.jsx';
@@ -36,17 +38,21 @@ function PracticePrompts({ id, title, copy: { intro, prompts, drill }, optional 
   </ReadCard>;
 }
 
+function Takeaway({ id, text }) {
+  return <aside className="lesson-takeaway" aria-labelledby={id}>
+    <Icon svg={lightbulb} />
+    <div>
+      <h4 id={id}>Takeaway</h4>
+      <RichText>{text}</RichText>
+    </div>
+  </aside>;
+}
+
 function ChapterPassages({ concept, takeaway }) {
   return <>
     {getChapterPassages(concept).map(({ id, recommended, ...props }) => <LessonPassage key={id} id={id}
       {...props} footer={recommended ? <RecommendedReading /> : null} />)}
-    <aside className="lesson-takeaway" aria-labelledby={`${concept.id}-takeaway`}>
-      <Icon svg={lightbulb} />
-      <div>
-        <h4 id={`${concept.id}-takeaway`}>Takeaway</h4>
-        <RichText>{takeaway}</RichText>
-      </div>
-    </aside>
+    <Takeaway id={`${concept.id}-takeaway`} text={takeaway} />
   </>;
 }
 
@@ -64,6 +70,12 @@ function ConceptOpening({ concept, title, intro, diagram, frequencyMaps }) {
 }
 
 export function ConceptCard({ stop, concept, optional }) {
+  if (concept === firstProgram) return <article className="lesson-card reader-lesson" data-concept-id={concept.id} data-optional-entry>
+    <ConceptOpening concept={concept} title={concept.title} intro={concept.intro} />
+    {concept.passages.map((passage) => <FirstProgramPassage key={passage.id} passage={passage}>
+      <Takeaway id={`${passage.id}-takeaway`} text={passage.takeaway} />
+    </FirstProgramPassage>)}
+  </article>;
   const isVillageLesson = stop === village && !concept.passages;
   const { copy, title, intro, hashing, takeaway } = getConceptContent(stop, concept);
   return <article className="lesson-card reader-lesson" data-concept-id={concept.id}>

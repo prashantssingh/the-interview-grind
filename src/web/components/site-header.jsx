@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { motionPreference, reduceMotion } from '../app/motion.js';
 import './site-header.css';
 
 function ResetBook({ complete }) {
@@ -19,6 +20,39 @@ function ResetBook({ complete }) {
 
 export function SiteHeader({ hasReadCards, resetRead }) {
   const [complete, setComplete] = useState(false);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const range = Number(getComputedStyle(root).getPropertyValue('--masthead-scroll-range'));
+    let frame;
+    let previous;
+
+    function update() {
+      frame = undefined;
+      const scroll = Math.max(0, window.scrollY);
+      const fraction = Math.min(1, scroll / range);
+      const progress = reduceMotion() ? Number(scroll > 0) : fraction ** 2 * (3 - 2 * fraction);
+      if (progress === previous) return;
+      previous = progress;
+      root.style.setProperty('--masthead-progress', progress);
+    }
+
+    function schedule() {
+      if (frame === undefined) frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('pageshow', schedule);
+    motionPreference.addEventListener('change', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('pageshow', schedule);
+      motionPreference.removeEventListener('change', schedule);
+      root.style.removeProperty('--masthead-progress');
+    };
+  }, []);
 
   useEffect(() => {
     if (!complete) return;

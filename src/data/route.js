@@ -18,7 +18,7 @@ export function readRoute(hash) {
     else if (hashingProblem) villageSection = 'toolkit';
     else villageSection = group?.id ?? foundations.id;
   }
-  let indexSection = stop === village && section === foundations.id ? foundations.concepts[0].id : section;
+  let indexSection = stop === village && section === foundations.id ? foundations.concepts.find(({ optional }) => !optional).id : section;
   if (villageProblem) indexSection = 'problems';
   if (hashingProblem) indexSection = 'hashing-dojo';
   if (stop && stop !== village) {

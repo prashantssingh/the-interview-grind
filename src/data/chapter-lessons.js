@@ -288,9 +288,10 @@ print(right_side_view(root))`, "['A', 'C', 'D']")],
     passages: [
       {
         title: 'Mark a neighbor as soon as you schedule it',
-        text: 'Take the graph traversal above and give it a grid. Generate each cell’s neighbors with the four offsets and keep the ones you can enter. Mark a cell as soon as you put it on the stack, just as you marked the neighbors in the graph.',
+        text: 'Take the graph traversal above and give it a grid. Generate each cell’s neighbors with the four offsets. Check for land with <code>cell == 1</code> on an integer grid or <code>cell == "1"</code> on a string grid such as #200. Mark a cell as soon as you put it on the stack, just as you marked the neighbors in the graph.',
         examples: [example('Visit the open cells', `def reachable_cells(grid):
-    if not grid or not grid[0] or not grid[0][0]:
+    land = (1, "1")
+    if not grid or not grid[0] or grid[0][0] not in land:
         return set()
     rows, cols = len(grid), len(grid[0])
     steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]
@@ -303,7 +304,7 @@ print(right_side_view(root))`, "['A', 'C', 'D']")],
             if not (0 <= r < rows and 0 <= c < cols):
                 continue
             cell = (r, c)
-            if grid[r][c] and cell not in seen:
+            if grid[r][c] in land and cell not in seen:
                 seen.add(cell)
                 pending.append(cell)
     return seen

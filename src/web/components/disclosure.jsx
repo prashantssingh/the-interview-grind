@@ -1,4 +1,24 @@
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down.js';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from './ui.jsx';
+
+export function InlineDisclosure({ id, label, closeLabel, children }) {
+  return <details id={id} className="lesson-inline-disclosure"
+    onKeyDown={(event) => {
+      const details = event.currentTarget;
+      if (event.key !== 'Escape' || !details.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      details.open = false;
+      details.querySelector('summary').focus({ preventScroll: true });
+    }}>
+    <summary>
+      <span data-expand-label>{label}</span><span data-collapse-label>{closeLabel}</span>
+      <Icon svg={ChevronDown} />
+    </summary>
+    <div className="lesson-inline-content">{children}</div>
+  </details>;
+}
 
 export function Disclosure({ id, label, title = label, why = false, className, children }) {
   const [open, setOpen] = useState(false);

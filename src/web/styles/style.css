@@ -53,38 +53,44 @@
   --syntax-number: #B9B5AA;
 
   --code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --type-xs: .8125rem;
-  --type-sm: .875rem;
-  --type-body: 1rem;
-  --type-lead: 1.125rem;
-  --type-card: clamp(1.25rem, 1.55vw, 1.5rem);
-  --type-section: 1.875rem;
-  --type-title: clamp(2rem, 4vw, 3.25rem);
-  --type-display: clamp(2.4rem, 5vw, 4rem);
+  --type-xs: .75rem;
+  --type-sm: .8125rem;
+  --type-body: .9375rem;
+  --type-lead: 1rem;
+  --type-card: clamp(1rem, 1.24vw, 1.2rem);
+  --type-section: 1.5rem;
+  --type-title: clamp(1.6rem, 3.2vw, 2.6rem);
+  --type-display: clamp(1.92rem, 4vw, 3.2rem);
   --line-body: 1.55;
   --line-code: 1.65;
 
-  --space-1: .25rem;
-  --space-2: .5rem;
-  --space-3: .75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --brand-size: clamp(1.375rem, min(8vw, 12vw - 1rem), 3.5rem);
-  --topbar-height: calc(max(4.25rem, var(--brand-size) + var(--space-6)) + 1px);
+  --space-1: .2rem;
+  --space-2: .4rem;
+  --space-3: .6rem;
+  --space-4: .8rem;
+  --space-5: 1.2rem;
+  --space-6: 1.6rem;
+  --space-7: 2.4rem;
+  --masthead-progress: 0;
+  --masthead-scroll-range: 120;
+  --brand-expanded-size: clamp(1.02rem, min(5.92vw, 8.88vw - .74rem), 2.59rem);
+  --brand-compact-size: min(1.75rem, var(--brand-expanded-size) * .78);
+  --brand-size: calc(var(--brand-expanded-size) + (var(--brand-compact-size) - var(--brand-expanded-size)) * var(--masthead-progress));
+  --topbar-expanded-height: calc(max(3.4rem, var(--brand-expanded-size) + var(--space-6)) + 1px);
+  --topbar-compact-height: 52px;
+  --topbar-height: calc(var(--topbar-expanded-height) + (var(--topbar-compact-height) - var(--topbar-expanded-height)) * var(--masthead-progress));
   --sticky-gap: calc(var(--space-3) + var(--space-2));
   --sticky-top: calc(var(--topbar-height) + var(--sticky-gap));
   scroll-padding-block-start: var(--sticky-top);
-  --page-gutter: clamp(var(--space-4), 1.5vw, var(--space-6));
-  --card-inset: clamp(var(--space-4), 1.65vw, var(--space-6));
-  --grid-gap: clamp(var(--space-4), 1.65vw, var(--space-6));
+  --page-gutter: clamp(1rem, 1.5vw, 2rem);
+  --card-inset: clamp(var(--space-4), 1.32vw, var(--space-6));
+  --grid-gap: var(--card-inset);
   --radius-control: 6px;
   --radius-tile: 8px;
-  --radius-stage: 10px;
-  --radius-card: 18px;
-  --control-height: 2.75rem;
-  font: 400 var(--type-body)/var(--line-body) 'Nunito Sans', sans-serif;
+  --radius-stage: 8px;
+  --radius-card: 14px;
+  --control-height: 2.25rem;
+  font: 400 100%/var(--line-body) 'Nunito Sans', sans-serif;
   background: var(--page);
   color: var(--text);
 }
@@ -112,7 +118,7 @@
 [data-quest] { --control-ink: var(--quest-accent); }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { min-width: 0; margin: 0; overflow: visible; }
+body { min-width: 0; margin: 0; overflow: visible; font-size: var(--type-body); }
 #root { display: block; height: auto; min-height: 100%; }
 h1, h2, h3, h4, h5, p { margin: 0; }
 h1, h2, h3, h4, h5 { line-height: 1.2; }
@@ -132,11 +138,11 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .icon, .icon svg { display: inline-flex; width: 1.15em; height: 1.15em; flex: none; }
 .icon { vertical-align: middle; }
-.wrap, .topbar-inner { margin-inline: var(--page-gutter); }
+.wrap { margin-inline: var(--page-gutter); }
 
 .eyebrow { color: var(--label); font-size: var(--type-xs); font-weight: 850; letter-spacing: .075em; text-transform: uppercase; }
 
-.overview { padding-block: var(--space-7); }
+.overview { padding-block: 3rem var(--space-7); }
 .overview-head { margin-block-end: var(--space-6); }
 .overview h1, .lesson-heading h1 { margin-block-start: var(--space-1); font-weight: 900; letter-spacing: -.045em; }
 .overview h1 { font-size: var(--type-display); margin-block-end: var(--space-2); }
@@ -240,7 +246,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   border: 1px solid var(--control-line);
   background: var(--surface);
   color: var(--control-ink);
-  font-size: var(--type-lead);
+  font-size: .9rem;
 }
 .reader-return .back-link[data-thread-active] { background: var(--control-tint); }
 .reader-return .back-link:focus-visible {
@@ -271,12 +277,14 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 }
 .workspace {
   display: grid;
-  grid-template-columns: clamp(12.5rem, 17vw, 17rem) minmax(0, 1fr);
+  grid-template-columns: clamp(12.5rem, 13.6vw, 13.6rem) minmax(0, 1fr);
   align-items: start;
   gap: var(--grid-gap);
 }
 .course-shell {
   --sidebar-height: calc(100dvh - var(--sticky-top) - var(--space-3));
+  --index-branch-depth: 12px;
+  --index-row-center: 12px;
   position: sticky;
   top: var(--sticky-top);
   display: flex;
@@ -305,19 +313,19 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   align-items: center;
   gap: var(--space-2);
   padding: calc(var(--space-3) + var(--space-2)) var(--space-2) var(--space-3);
-  font-size: 15.5px;
+  font-size: .875rem;
   font-weight: 800;
 }
 .course-shell a {
   display: block;
-  padding-inline: 8px;
+  padding-inline: 6px;
   border-radius: var(--radius-control);
   text-decoration: none;
   transition: background-color var(--hover-transition), color var(--hover-transition);
 }
 .course-index a:is(:hover, [aria-current]) { background: var(--control-tint); color: var(--control-ink); }
 .course-shell a:focus-visible { outline-color: var(--control-ink); outline-offset: -2px; }
-.index-stop { padding-block: 10px; font-size: var(--type-body); font-weight: 800; line-height: 1.25; }
+.index-stop { padding-block: 8px; font-size: .875rem; font-weight: 800; line-height: 1.25; }
 .index-landmark {
   padding-block: 2px;
   border-block: 1px solid transparent;
@@ -332,10 +340,10 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 }
 .index-landmark[data-open] .index-reveal, .index-reveal[data-open] { grid-template-rows: 1fr; opacity: 1; }
 .index-reveal > .index-branches { min-block-size: 0; overflow: hidden; }
-.index-section, .index-lesson { padding-block: 6px; line-height: 18px; }
-.index-section { font-size: 14px; font-weight: 800; }
+.index-section, .index-lesson { padding-block: 4px; line-height: 16px; }
+.index-section { font-size: var(--type-sm); font-weight: 800; }
 .index-section[aria-current] { border-radius: 999px; }
-.index-lesson { color: var(--muted); font-size: 13px; font-weight: 600; }
+.index-lesson { color: var(--muted); font-size: var(--type-xs); font-weight: 600; }
 .course-index .index-lesson { transition: none; }
 .course-index .index-lesson:hover:not([aria-current]) { transition: background-color var(--hover-transition); }
 .course-index .index-lesson[aria-current] {
@@ -347,20 +355,20 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .index-lesson[aria-current] .index-label { -webkit-text-stroke: .3px; }
 .course-index .index-lesson[aria-current]:focus-visible { outline: 2px solid var(--surface); outline-offset: -3px; }
 
-.index-branches { margin-inline-start: 12px; padding-inline-start: 16px; }
+.index-branches { margin-inline-start: 8px; padding-inline-start: var(--index-branch-depth); }
 /* Keep the outer nodes inside the collapsing branch's clipping edge. */
-.index-landmark > .index-reveal > .index-branches { margin-inline-start: 0; padding-inline-start: 28px; }
+.index-landmark > .index-reveal > .index-branches { margin-inline-start: 0; padding-inline-start: 22px; }
 .index-branches > li { position: relative; }
 .index-branches > li::before, .index-branches > li::after {
   content: '';
   position: absolute;
-  inset-inline-start: -16px;
+  inset-inline-start: calc(-1 * var(--index-branch-depth));
   background: var(--tree-guide);
   pointer-events: none;
 }
 .index-branches > li::before { inset-block: 0; inline-size: 1.5px; }
-.index-branches > li:last-child::before { inset-block-end: auto; block-size: 15.75px; }
-.index-branches > li::after { inset-block-start: calc(15px - .75px); inline-size: 16px; block-size: 1.5px; }
+.index-branches > li:last-child::before { inset-block-end: auto; block-size: calc(var(--index-row-center) + .75px); }
+.index-branches > li::after { inset-block-start: calc(var(--index-row-center) - .75px); inline-size: var(--index-branch-depth); block-size: 1.5px; }
 
 /* Borrow from the panel gutter so a tick fits after the last word
    without changing the label's line breaks or the branch height. */
@@ -381,8 +389,8 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .index-lesson[aria-current] .index-check { color: var(--surface); }
 .index-node {
   z-index: 2;
-  inset-inline-start: -23px;
-  inset-block-start: 7px;
+  inset-inline-start: calc(-1 * var(--index-branch-depth) - 7px);
+  inset-block-start: calc(var(--index-row-center) - 8px);
   width: 16px;
   height: 16px;
   padding: 1px;
@@ -393,7 +401,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .index-branches > li:has(> a .index-node)::after {
   background: var(--control-ink);
   block-size: 2px;
-  inset-block-start: 14px;
+  inset-block-start: calc(var(--index-row-center) - 1px);
 }
 /* Each lesson owns the segment from its junction to the next one.
    Its row height includes all wrapped lines. */
@@ -401,8 +409,8 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   content: '';
   position: absolute;
   z-index: 1;
-  inset-inline-start: -16px;
-  inset-block-start: 15px;
+  inset-inline-start: calc(-1 * var(--index-branch-depth));
+  inset-block-start: var(--index-row-center);
   inline-size: 2px;
   block-size: 100%;
   background: var(--control-ink);
@@ -460,7 +468,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   border: 1px solid var(--quest-border);
   border-radius: .75rem 1.25rem 1.25rem .75rem;
   background: var(--surface);
-  font-size: 1.0625rem;
+  font-size: .875rem;
   line-height: 1.2;
   text-align: start;
   cursor: pointer;
@@ -468,8 +476,8 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .index-quests .index-quest-title:is(:hover, [aria-current]) { background: var(--quest-tint); }
 .index-quests .index-quest-title[aria-current] { border-color: var(--quest-accent); }
 .index-quest-title:focus-visible { outline-offset: -2px; }
-.index-quest-mark { display: grid; place-items: center; flex: none; width: 1.25rem; height: 1.75rem; }
-.index-quest-mark svg { width: 1.125rem; height: 1.125rem; }
+.index-quest-mark { display: grid; place-items: center; flex: none; width: 1rem; height: 1.4rem; }
+.index-quest-mark svg { width: .9rem; height: .9rem; }
 .index-quest-chevron { margin-inline-start: auto; }
 .index-quest-title[aria-expanded="true"] .index-quest-chevron { rotate: 180deg; }
 .index-quest > .index-reveal { min-block-size: 0; }
@@ -483,7 +491,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   color: var(--quest-accent);
 }
 .reader {
-  --type-reader-section: clamp(1.9375rem, 1.35rem + 1.2vw, 2.5rem);
+  --type-reader-section: clamp(1.55rem, 1.08rem + .96vw, 2rem);
   --type-reader-lesson: calc(.75 * var(--type-reader-section));
   min-width: 0;
   padding-block-end: var(--space-6);
@@ -547,7 +555,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   inline-size: auto;
   block-size: auto;
   max-inline-size: 100%;
-  max-block-size: clamp(10rem, 15vw, 13rem);
+  max-block-size: clamp(8rem, 12vw, 10.4rem);
 }
 
 @media (max-width: 43rem) {
@@ -655,7 +663,6 @@ code { font: var(--type-sm)/var(--line-code) var(--code-font); overflow-wrap: an
 }
 .button:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--control-tint); }
 .button:is(:disabled, [aria-disabled="true"]) { background: var(--surface); color: var(--quiet); border-color: var(--wash); cursor: default; }
-.step-navigation { display: flex; }
 #app a:hover { text-decoration: underline; text-underline-offset: .15em; }
 #app .tile:hover, #app .course-shell a:hover { text-decoration: none; }
 #app .tile:hover .tile-title { text-decoration: underline; text-underline-offset: .15em; }

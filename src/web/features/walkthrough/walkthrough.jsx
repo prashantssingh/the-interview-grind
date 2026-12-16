@@ -29,6 +29,16 @@ function Stage({ demo }) {
   </div>;
 
   const result = <ResultRow label={demo.targetLabel} pairs={demo.pairs} />;
+  if (demo.indexed) return <div className="indexed-list">
+    <div className="indexed-values">
+      <div className="indexed-labels"><span>Value</span><span>Index</span></div>
+      <div className="demo-result" data-indexed data-destination />
+    </div>
+    <div className="indexed-replacement">
+      <span>New value</span>
+      <WalkthroughToken data-source>{demo.input[0]}</WalkthroughToken>
+    </div>
+  </div>;
   if (demo.diagram) return <div className="traversal-layout">
     <TraversalDiagram {...demo.diagram} />
     <div className="trace-result">
@@ -50,7 +60,7 @@ export function Walkthrough({ name }) {
   return <WalkthroughPanel data-demo={name} aria-labelledby={`demo-${name}-title`}>
     <div className="demo-head">
       <h5 className="lesson-label" id={`demo-${name}-title`}>{demo.title}</h5>
-      <span><span className="demo-number"><span data-progress /></span> of {demo.progressTotal ?? demo.values.length} {demo.progressLabel ?? 'read'}</span>
+      {!demo.indexed && <span><span className="demo-number"><span data-progress /></span> of {demo.progressTotal ?? demo.values.length} {demo.progressLabel ?? 'read'}</span>}
     </div>
     <div className="demo-stage">
       <div className="demo-visual">

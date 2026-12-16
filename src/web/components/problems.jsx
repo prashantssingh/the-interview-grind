@@ -8,10 +8,11 @@ import { ProblemDiagram } from './problem-diagram.jsx';
 import { ReadCard } from './read-card.jsx';
 import { ReaderSection, RichText } from './ui.jsx';
 
-export function ProblemExample({ input, output }) {
+export function ProblemExample({ input, output, code }) {
+  const example = `Input: ${input}\nOutput: ${output}`;
   return <div className="problem-example">
     <p className="lesson-label">Example</p>
-    <pre><code>{`Input: ${input}\nOutput: ${output}`}</code></pre>
+    <pre><code>{code ? `${example}\n\n${code.join('\n')}` : example}</code></pre>
   </div>;
 }
 

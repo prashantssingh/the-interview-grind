@@ -106,7 +106,7 @@ export function TreeComparison({ run }) {
       {Object.keys(treeTraversals).map(key => <TreeWalk key={key} mode={key} active={key === mode} frame={positions[key]} />)}
     </div>
     <WalkthroughControls labels={frames.map(({ node }) => node ? `Visit ${node}` : 'Start at A')}
-      position={position} action={action} onMove={delta => seek(position + delta)}
+      position={position} action={action} onSeek={seek}
       onPlay={() => seek(reduced || complete ? 0 : position, !reduced && !playing)} />
     <p className="sr-only" role="status">{title} visited {frames[position].visited.join(', ') || 'no nodes yet'}.</p>
   </WalkthroughPanel>;

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { problemCardId, stops, village } from '../../data/curriculum.js';
+import { firstProgram } from '../../data/first-program.js';
 import { hashingProblems } from '../../data/hashing-content.js';
 import { getChapterPassages, getVillagePassages } from '../../data/lesson-content.js';
 import { villageLessons } from '../../data/village-lessons.js';
@@ -21,6 +22,7 @@ const villageCards = new Map(village.concepts.map((concept) => {
 // Legacy lesson marks covered passages only. Keep their migration separate
 // from the full set of cards that can be marked in today's reader.
 const lessonCards = new Map(villageCards);
+lessonCards.set(firstProgram.id, firstProgram.passages.map(({ id }) => id));
 lessonCards.set('hashing-dojo', [
   ...villageCards.get('hashing-dojo'),
   ...hashingProblems.map(({ num }) => problemCardId('hashing', num)),

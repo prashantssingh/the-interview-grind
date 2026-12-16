@@ -24,7 +24,7 @@ function mountPlayer(player, onStep) {
   const card = player.closest('[data-concept-id]');
   const readCard = player.closest('[data-read-card]');
   const passage = player.closest('.concept-passage');
-  const panels = [...passage.querySelectorAll('.lesson-code-panel')];
+  const panels = [...passage.querySelectorAll('.lesson-code-panel:has([data-trace-output])')];
   const stage = player.querySelector('.demo-stage');
   const visual = player.querySelector('.demo-visual');
   const rows = [...player.querySelectorAll('[data-destination]')];
@@ -37,16 +37,12 @@ function mountPlayer(player, onStep) {
   const flight = player.querySelector('.demo-flight');
   const flightValue = flight.querySelector('.demo-token-value');
   const pending = player.querySelector('.demo-pending');
-  const segments = [...player.querySelectorAll('[data-step-segment]')];
-  const back = player.querySelector('[data-step-back]');
-  const next = player.querySelector('[data-step-next]');
+  const steps = [...player.querySelectorAll('[data-step-index]')];
   const play = player.querySelector('[data-step-play]');
   const playText = play.querySelector('[data-play-label]');
   const status = player.querySelector('[data-step-status]');
   const last = config.values.length;
   const sourceIndex = config.sourceIndex ?? ((index) => index);
-  const stepNumber = player.querySelector('[data-step-number]');
-  const stepName = player.querySelector('[data-step-name]');
   let position = 0;
   let goal = 0;
   let playing = false;
@@ -54,7 +50,7 @@ function mountPlayer(player, onStep) {
   let transit;
   let watchFrame;
   let feedback = [];
-  let feedbackPending = false;
+  let reducedPreview = false;
 
   function inView() {
     if (readCard.hasAttribute('data-folded')) return false;
@@ -64,16 +60,17 @@ function mountPlayer(player, onStep) {
   }
 
   function syncControls() {
-    const cursor = transit?.to ?? position;
-    back.setAttribute('aria-disabled', String(cursor === 0));
-    next.setAttribute('aria-disabled', String(cursor === last));
     const playLabel = reduceMotion() ? 'Restart' : playing ? 'Pause' : position === last ? 'Replay' : 'Play';
     play.setAttribute('aria-label', playLabel);
     playText.textContent = playLabel;
-    stepNumber.textContent = `Step ${position + 1} of ${last + 1}`;
-    stepName.textContent = config.labels[position];
     play.setAttribute('aria-disabled', String(reduceMotion() && position === 0));
-    segments.forEach((segment, index) => segment.toggleAttribute('data-step-done', index <= position));
+    steps.forEach((step, index) => {
+      step.tabIndex = index === position ? 0 : -1;
+      step.toggleAttribute('data-seeking', goal !== position && index === goal);
+      if (index === position) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+      step.toggleAttribute('data-past', index < position);
+    });
   }
 
   function swapNumber(element, number, animated) {
@@ -109,13 +106,19 @@ function mountPlayer(player, onStep) {
         item.removeAttribute('data-result-token');
         item.dataset.key = key;
         if (config.pairs) item.querySelector('[data-token-key]').textContent = key;
-        else item.firstElementChild.textContent = value;
       }
       item.classList.toggle('demo-changed', key === active);
       item.classList.toggle('demo-in-slice', Boolean(slice));
       if (config.pairs) {
         item.setAttribute('aria-label', `${key}: ${value}`);
         swapNumber(item.querySelector('[data-count]'), value, animated);
+      } else {
+        const label = item.firstElementChild;
+        if (label.textContent !== String(value)) label.textContent = value;
+        if (row.hasAttribute('data-indexed')) {
+          item.setAttribute('role', 'img');
+          item.setAttribute('aria-label', `Index ${key}: ${value}`);
+        }
       }
       const sibling = row.children[index] ?? null;
       if (item !== sibling) row.insertBefore(item, sibling);
@@ -146,13 +149,13 @@ function mountPlayer(player, onStep) {
       sources.forEach(node => node.toggleAttribute('data-pending', frame.queue.includes(node.textContent)));
     }
 
-    swapNumber(progress, frame.progress ?? position, animated);
+    if (progress) swapNumber(progress, frame.progress ?? position, animated);
     const read = new Set(config.values.slice(0, position).map((_, index) => sourceIndex(index)));
     sources.forEach((source, index) => source.toggleAttribute('data-read-letter', read.has(index)));
     showFrameSource(frame);
     caption.textContent = frame.caption;
     panels.forEach((panel, index) => {
-      showCodeStep(panel, frame.lines?.[index] ?? frame.line, frame.live, position === last);
+      showCodeStep(panel, frame.lines?.[index] ?? frame.line, frame.live, position === last && !reducedPreview);
     });
     if (handoff) handoff.hidden = position !== last;
     status.textContent = `Step ${position + 1} of ${last + 1}. ${frame.caption}`;
@@ -204,7 +207,6 @@ function mountPlayer(player, onStep) {
     if (playing && position === last) playing = false;
     showFrame(true);
     if (mode === 'auto' || position === goal) onStep(card.dataset.conceptId, position + 1, mode);
-    feedbackPending = true;
     reconcile();
   }
 
@@ -223,8 +225,8 @@ function mountPlayer(player, onStep) {
     const targetBounds = targetSource?.getBoundingClientRect();
     const shelf = config.reorder ? moveShelf(config.frame(to), visualBounds) : [];
     const requestHit = config.reorder && config.frame(Math.min(to, position)).items.some(item => item.key === frame.active);
-    const transfer = targetSource || (target && !requestHit);
-    if (forward) selectSource(input);
+    const transfer = frame.transfer !== false && (targetSource || (target && !requestHit));
+    if (forward && frame.transfer !== false) selectSource(input);
 
     // Only values that enter the result travel. A link moves the pointer, never the node.
     flight.hidden = !transfer;
@@ -286,13 +288,11 @@ function mountPlayer(player, onStep) {
     if (!visible || reduceMotion()) return;
     if (!playing && goal === position) return;
     const auto = playing && goal === position;
-    const target = auto ? position + 1 : position + Math.sign(goal - position);
-    const delay = auto ? linger : feedbackPending ? 300 : 0;
+    const target = auto ? position + 1 : goal;
     timer = setTimeout(() => {
       if (!inView()) return;
-      feedbackPending = false;
       travel(target, auto ? 'auto' : 'manual');
-    }, delay);
+    }, auto ? linger : 0);
   }
 
   function showStage() {
@@ -303,30 +303,30 @@ function mountPlayer(player, onStep) {
     clearTimeout(timer);
     clearTransit();
     playing = false;
-    feedbackPending = false;
-    position = Number.isSafeInteger(frame) ? Math.max(0, Math.min(last, frame - 1)) : 0;
+    const saved = Number.isSafeInteger(frame);
+    reducedPreview = !saved && Boolean(config.completeWithReducedMotion) && reduceMotion();
+    position = saved ? Math.max(0, Math.min(last, frame - 1)) : reducedPreview ? last : 0;
     goal = position;
     showFrame();
   }
 
   function go(target) {
     if (target < 0 || target > last) return;
-    if (target === position && !transit) return;
+    if (target === position) {
+      stop();
+      return;
+    }
     playing = false;
     clearTransit();
     goal = target;
     showStage();
-    if (reduceMotion()) {
+    if (reduceMotion() || Math.abs(target - position) > 1) {
       restore(target + 1);
       onStep(card.dataset.conceptId, target + 1, 'manual');
     } else {
       syncControls();
       reconcile();
     }
-  }
-
-  function move(direction) {
-    go((transit?.to ?? position) + direction);
   }
 
   function togglePlayback() {
@@ -361,6 +361,10 @@ function mountPlayer(player, onStep) {
 
   function onPreference() {
     if (reduceMotion()) {
+      if (config.completeWithReducedMotion && position === 0 && goal === 0 && !transit && !playing) {
+        restore();
+        return;
+      }
       const target = transit?.to ?? goal;
       const changed = target !== position;
       restore(target + 1);
@@ -378,8 +382,7 @@ function mountPlayer(player, onStep) {
 
   const events = new AbortController();
   const listener = { signal: events.signal };
-  back.addEventListener('click', () => move(-1), listener);
-  next.addEventListener('click', () => move(1), listener);
+  steps.forEach((step, index) => step.addEventListener('click', () => go(index), listener));
   play.addEventListener('click', togglePlayback, listener);
   const observer = new IntersectionObserver(watchVisibility, { threshold: [.5] });
   observer.observe(visual);

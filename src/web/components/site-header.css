@@ -25,15 +25,20 @@
   position: sticky;
   top: 0;
   z-index: 4;
-  background: var(--page);
-  border-block-end: var(--panel-border);
+  /* Keep the document's scroll range steady as the visible bar changes height. */
+  block-size: var(--topbar-expanded-height);
+  pointer-events: none;
 }
 .topbar-inner {
-  min-height: calc(var(--topbar-height) - 1px);
+  block-size: var(--topbar-height);
+  padding-inline: var(--page-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  border-block-end: var(--panel-border);
+  background: var(--page);
+  pointer-events: auto;
 }
 .brand {
   display: inline-flex;
@@ -66,17 +71,18 @@
 
 .reset-read {
   --reset-paper: var(--header-ink);
+  --reset-icon-size: calc(1.6rem - .1rem * var(--masthead-progress));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .625rem;
-  min-height: 3rem;
-  padding: .375rem 1.125rem .375rem .625rem;
+  gap: .5rem;
+  min-height: calc(2.4rem - .15rem * var(--masthead-progress));
+  padding: .3rem .9rem .3rem .5rem;
   border: 1px solid var(--header-ink);
   border-radius: 2rem;
   background: var(--reset-paper);
   color: var(--page);
-  font-size: .9375rem;
+  font-size: var(--type-sm);
   font-weight: 850;
   white-space: nowrap;
   cursor: pointer;
@@ -93,7 +99,7 @@
 .reset-label { display: grid; }
 .reset-label > span { grid-area: 1 / 1; }
 .reset-read[data-complete] .reset-label > :first-child { visibility: hidden; }
-.reset-book { width: 2rem; height: 2rem; }
+.reset-book { width: var(--reset-icon-size); height: var(--reset-icon-size); }
 .reset-arrow, .reset-page { transform-origin: center; }
 .reset-page { fill: var(--reset-paper); }
 
@@ -120,10 +126,10 @@
 @media (max-width: 45rem) {
   .reset-detail { display: none; }
   .reset-read {
+    --reset-icon-size: 1.375rem;
     gap: .375rem;
     min-height: var(--control-height);
     padding-inline: .5rem .75rem;
     font-size: var(--type-sm);
   }
-  .reset-book { width: 1.625rem; height: 1.625rem; }
 }

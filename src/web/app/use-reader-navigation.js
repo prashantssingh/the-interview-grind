@@ -35,7 +35,16 @@ function focusDestination(root, route, players, previous) {
   if (sectionHeading) {
     const headingStyle = getComputedStyle(sectionHeading);
     const readingTop = parseFloat(headingStyle.insetBlockStart) + sectionHeading.offsetHeight + parseFloat(headingStyle.marginBlockEnd);
-    window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - readingTop);
+    const targetTop = window.scrollY + target.getBoundingClientRect().top;
+    const masthead = document.querySelector('.topbar');
+    const mastheadStyle = getComputedStyle(masthead);
+    const barHeight = masthead.firstElementChild.getBoundingClientRect().height;
+    const compactHeight = parseFloat(mastheadStyle.getPropertyValue('--topbar-compact-height'));
+    const scrollRange = Number(mastheadStyle.getPropertyValue('--masthead-scroll-range'));
+    const compactTop = targetTop - readingTop + barHeight - compactHeight;
+    // Deep links can land against the compact masthead before the scroll event updates it.
+    const expandedTop = targetTop - readingTop + barHeight - masthead.getBoundingClientRect().height;
+    window.scrollTo(0, compactTop >= scrollRange ? compactTop : expandedTop);
   } else {
     target.scrollIntoView({ block: 'start' });
   }

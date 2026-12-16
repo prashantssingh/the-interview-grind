@@ -1,5 +1,6 @@
 import curriculum from './track-content.json';
 import { chapterTopics } from './chapter-topics.js';
+import { firstProgram } from './first-program.js';
 import { pythonLessons } from './python-lessons.js';
 
 const previewNumbers = new Set([242, 557, 88]);
@@ -46,7 +47,7 @@ export const villageTitles = {
 const toolkitStart = village.concepts.findIndex(({ id }) => id === 'hashing-dojo');
 const practiceStart = village.concepts.findIndex(({ id }) => id === 'fluency');
 export const villageSections = [
-  { id: 'foundations', title: 'Foundations', concepts: village.concepts.slice(0, toolkitStart) },
+  { id: 'foundations', title: 'Foundations', concepts: [firstProgram, ...village.concepts.slice(0, toolkitStart)] },
   { id: 'toolkit', title: 'Toolkit', concepts: village.concepts.slice(toolkitStart, practiceStart) },
   { id: 'practice', title: 'Practice', concepts: village.concepts.slice(practiceStart), optional: true },
 ];

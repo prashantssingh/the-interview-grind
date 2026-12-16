@@ -57,6 +57,46 @@
   "191": [{"input": "n = 11", "output": "3"}],
   "198": [{"input": "nums = [1,2,3,1]", "output": "4"}],
   "199": [{"input": "root = [1,2,3,null,5,null,4]", "output": "[1,3,4]"}],
+  "200": [
+    {
+      "input": "grid = [[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"0\",\"0\"]]",
+      "output": "1",
+      "code": [
+        "def count_islands(grid):",
+        "    if not grid:",
+        "        return 0",
+        "    rows, cols = len(grid), len(grid[0])",
+        "    steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]",
+        "    seen = set()",
+        "    islands = 0",
+        "    for start_row in range(rows):",
+        "        for start_col in range(cols):",
+        "            start = (start_row, start_col)",
+        "            if grid[start_row][start_col] != \"1\" or start in seen:",
+        "                continue",
+        "            islands += 1",
+        "            seen.add(start)",
+        "            pending = [start]",
+        "            while pending:",
+        "                row, col = pending.pop()",
+        "                for dr, dc in steps:",
+        "                    r, c = row + dr, col + dc",
+        "                    if not (0 <= r < rows and 0 <= c < cols):",
+        "                        continue",
+        "                    cell = (r, c)",
+        "                    if grid[r][c] == \"1\" and cell not in seen:",
+        "                        seen.add(cell)",
+        "                        pending.append(cell)",
+        "    return islands",
+        "",
+        "print(count_islands(grid))"
+      ]
+    },
+    {
+      "input": "grid = [[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]",
+      "output": "3"
+    }
+  ],
   "206": [{"input": "head = [1,2,3,4,5]", "output": "[5,4,3,2,1]"}],
   "210": [{"input": "numCourses = 2, prerequisites = [[1,0]]", "output": "[0,1]"}],
   "211": [{"input": "[\"WordDictionary\",\"addWord\",\"addWord\",\"addWord\",\"search\",\"search\",\"search\",\"search\"]\n[[],[\"bad\"],[\"dad\"],[\"mad\"],[\"pad\"],[\"bad\"],[\".ad\"],[\"b..\"]]", "output": "[null,null,null,null,false,true,true,true]"}],

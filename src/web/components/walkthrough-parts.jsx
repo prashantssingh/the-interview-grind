@@ -1,9 +1,6 @@
-import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left.js';
-import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.js';
 import Pause from 'lucide-react/dist/esm/icons/pause.js';
 import Play from 'lucide-react/dist/esm/icons/play.js';
 import RotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
-import { Icon } from './ui.jsx';
 import { WalkthroughToken } from './walkthrough-token.jsx';
 
 export function WalkthroughPanel({ as: Panel = 'section', className = '', children, ...props }) {
@@ -12,33 +9,35 @@ export function WalkthroughPanel({ as: Panel = 'section', className = '', childr
   </Panel>;
 }
 
-export function WalkthroughControls({ labels, position, action, onMove, onPlay }) {
+export function WalkthroughControls({ labels, position, action, onSeek, onPlay }) {
   function onKeyDown(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const steps = event.currentTarget.querySelectorAll('[data-step-index]');
+    const pending = event.currentTarget.querySelector('[data-seeking]');
+    const current = Number((pending ?? event.currentTarget.querySelector('[aria-current]')).dataset.stepIndex);
+    const targets = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: steps.length - 1 };
+    if (!Object.hasOwn(targets, event.key)) return;
     event.preventDefault();
-    const control = event.key === 'ArrowLeft' ? '[data-step-back]' : '[data-step-next]';
-    event.currentTarget.querySelector(control).click();
+    const target = steps[targets[event.key]];
+    if (!target) return;
+    if (event.target.hasAttribute('data-step-index')) target.focus({ preventScroll: true });
+    target.click();
   }
 
-  return <div className="trace-transport" onKeyDown={onKeyDown}>
-    <div className="step-navigation" role="group" aria-label="Walkthrough controls">
-      <button type="button" className="button" data-step-back aria-label="Back"
-        aria-disabled={position === 0} onClick={() => onMove?.(-1)}><Icon svg={ChevronLeft} /></button>
-      <button type="button" className="button" data-step-play aria-label={action}
-        aria-disabled={action === 'Restart' && position === 0} onClick={onPlay}>
-        <span className="playback-symbols" aria-hidden="true"><Play /><Pause /><RotateCcw /></span>
-        <span data-play-label>{action}</span>
-      </button>
-      <button type="button" className="button" data-step-next aria-label="Next"
-        aria-disabled={position === labels.length - 1} onClick={() => onMove?.(1)}><Icon svg={ChevronRight} /></button>
-    </div>
-    <p className="trace-step-label">
-      <strong data-step-number>{position != null && `Step ${position + 1} of ${labels.length}`}</strong>
-      <span data-step-name>{labels[position]}</span>
-    </p>
-    <div className="step-segments" aria-hidden="true">
-      {labels.map((label, index) => <span key={index} data-step-segment data-step-done={index <= position || undefined} />)}
+  return <div className="trace-transport" role="group" aria-label="Walkthrough controls" onKeyDown={onKeyDown}>
+    <button type="button" className="button" data-step-play aria-label={action}
+      aria-disabled={action === 'Restart' && position === 0} onClick={onPlay}>
+      <span className="playback-symbols" aria-hidden="true"><Play /><Pause /><RotateCcw /></span>
+      <span data-play-label>{action}</span>
+    </button>
+    <div className="step-timeline" role="toolbar" aria-label="Jump to a step">
+      {labels.map((label, index) => <button type="button" key={index} data-step-index={index}
+        aria-label={`Step ${index + 1} of ${labels.length}, ${label}`}
+        aria-current={position === index ? 'step' : undefined} tabIndex={index === position ? 0 : -1}
+        data-past={index < position || undefined} onClick={() => onSeek?.(index)}>
+        <span className="step-dot">{index + 1}</span>
+        <span className="step-title">{label}</span>
+      </button>)}
     </div>
   </div>;
 }

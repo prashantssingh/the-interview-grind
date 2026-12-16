@@ -1,4 +1,5 @@
 import { pythonExamples } from '../python-examples.js';
+import { listPositionsWalkthrough } from '../first-program.js';
 import { chapterDemos } from './chapter-demos.js';
 import { traversalDemos } from './traversal-demos.js';
 
@@ -95,6 +96,7 @@ function filterFrame(position) {
 }
 
 export const walkthroughs = {
+  listPositions: listPositionsWalkthrough,
   walk: {
     title: 'Trace the slice', targetLabel: 'List', values: listValues, frame: listFrame,
     labels: ['Start', 'Place first', 'Place second', 'Place third', 'Read slice'],
