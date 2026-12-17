@@ -6,7 +6,7 @@ import { getProblemRating } from '../../data/problem-ratings.js';
 import { Disclosure } from './disclosure.jsx';
 import { ProblemDiagram } from './problem-diagram.jsx';
 import { ReadCard } from './read-card.jsx';
-import { ReaderSection, RichText } from './ui.jsx';
+import { CardHeading, ReaderSection, RichText } from './ui.jsx';
 
 export function ProblemExample({ input, output, code }) {
   const example = `Input: ${input}\nOutput: ${output}`;
@@ -69,7 +69,7 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
           <p className="lesson-label">{boss ? 'Boss problem' : 'Problem'}</p>
           <DifficultyStars count={stars} label={label} id={headingId} explanation={reason && `LeetCode ${level}. ${reason}`} />
         </div>
-        <h3 id={headingId} tabIndex={-1}><span>#{num}</span> {title}</h3>
+        <CardHeading as="h3" id={headingId} tabIndex={-1}><span>#{num}</span> {title}</CardHeading>
         <p className="problem-rating-note">{label}{acceptance != null && ` · ${acceptance}% accepted on LeetCode`}</p>
       </header>
       <RichText className="problem-statement">{desc}</RichText>

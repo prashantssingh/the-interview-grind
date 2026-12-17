@@ -1,5 +1,7 @@
 const exercise = (prompt, hint, code, output, explanation, retry) => ({ prompt, hint, code, output, explanation, retry });
 
+const countSteps = [[4, 1], [-2, 1], [0, 1], [3, 2]];
+
 const countPositive = `def count_positive(readings):
     count = 0
     for reading in readings:
@@ -13,6 +15,7 @@ const positions = {
   topics: [
     {
       label: 'Trace a list',
+      icon: 'positions',
       title: 'Read and change one item',
       demo: 'listPositions',
       worked: {
@@ -47,6 +50,7 @@ print(readings)`,
     },
     {
       label: 'Shared lists',
+      icon: 'aliases',
       title: 'Two names for one list',
       worked: {
         title: 'Python',
@@ -82,18 +86,20 @@ print(readings)`,
     },
     {
       label: 'Loop state',
+      icon: 'loop',
       title: 'Keep a running count',
       worked: {
         title: 'Python',
         prompt: 'A <code>for</code> loop reads one item at a time. Predict <code>count</code> after each item. Use the indentation to see which lines run every time and which run only when the condition is true.',
-        code: `readings = [4, -2, 0, 3]
+        code: `readings = [${countSteps.map(([reading]) => reading).join(', ')}]
 count = 0
 for reading in readings:
     if reading > 0:
         count += 1
 print(count)`,
         output: '2',
-        explanation: 'The count after each reading is <code>1, 1, 1, 2</code>. Only <code>4</code> and <code>3</code> are greater than zero. The unindented <code>print</code> runs once after the loop.',
+        countSteps,
+        explanation: 'Only <code>4</code> and <code>3</code> increase the count. The unindented <code>print</code> runs once, after the loop.',
       },
       exercise: exercise(
         'Put the loop in a function named <code>count_positive(readings)</code>. Return the finished count and print it from the caller. Test <code>[4, -2, 0, 3]</code> and <code>[]</code>.',
@@ -118,7 +124,10 @@ print(count_positive([1, 2, 3]))`,
       ),
     },
   ],
-  takeaway: 'When you trace Python, name the list you are reading or changing and say what each variable holds after a step. The Lists lesson builds on this when it compares copies and aliases.',
+  takeaway: [
+    'Name the list you’re reading or changing and track what each variable holds after each step.',
+    'In Lists, use the same habit to tell copies from aliases.',
+  ],
 };
 
 export const firstProgram = {

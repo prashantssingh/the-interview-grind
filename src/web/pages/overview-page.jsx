@@ -1,10 +1,10 @@
 import chevron from 'lucide-react/dist/esm/icons/chevron-right.js';
 import { LandmarkTileArt, QuestScene } from '../components/landmark-art.jsx';
-import { Icon } from '../components/ui.jsx';
+import { CardHeading, Icon } from '../components/ui.jsx';
 import { stops } from '../../data/curriculum.js';
 import { ultimateQuests } from '../../data/ultimate-quests.js';
 
-function OverviewTile({ id, name, topic, count, quest, heading: Heading = 'h2' }) {
+function OverviewTile({ id, name, topic, count, quest, heading = 'h2' }) {
   const titleId = `tile-name-${id}`;
   const topicId = `tile-topic-${id}`;
   const countId = `tile-count-${id}`;
@@ -14,7 +14,7 @@ function OverviewTile({ id, name, topic, count, quest, heading: Heading = 'h2' }
       aria-labelledby={titleId} aria-describedby={`${topicId} ${countId}`}>
       {quest ? <QuestScene questId={id} className="tile-art" /> : <LandmarkTileArt stopId={id} />}
       <div className="tile-body">
-        <Heading className="tile-title" id={titleId}>{name}</Heading>
+        <CardHeading as={heading} className="tile-title" id={titleId}>{name}</CardHeading>
         <p className="tile-topic" id={topicId}>{topic}</p>
         <p className="tile-count" id={countId}>{count}</p>
       </div>

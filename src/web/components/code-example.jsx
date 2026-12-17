@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { InlineDisclosure } from './disclosure.jsx';
-import { RichText } from './ui.jsx';
 import { codeLines } from '../../data/python-code.js';
 
 async function copySource(source) {
@@ -31,7 +30,7 @@ async function copySource(source) {
   }
 }
 
-function CodePanel({ example, id, tabs, selected, handoff, trace, onHandoff }) {
+function CodePanel({ example, id, tabs, selected, handoff, trace, onHandoff, outputDisclosure }) {
   const { key, code, output = '' } = example;
   const lines = codeLines(code, trace || handoff);
   return <div className="lesson-code-panel" id={tabs ? `${id}-panel-${key}` : undefined}
@@ -48,19 +47,19 @@ function CodePanel({ example, id, tabs, selected, handoff, trace, onHandoff }) {
     </ol>
     {(trace || handoff) && <div className="lesson-live"><samp /></div>}
     {onHandoff && <a className="hashing-see-counter" href={`#${id}-panel-counter`} onClick={onHandoff} hidden>See the Python way →</a>}
-    {example.explanation ? <InlineDisclosure id={`${id}-answer`} label="Show output and explanation" closeLabel="Hide output and explanation">
+    {outputDisclosure ? <InlineDisclosure id={`${id}-answer`} label="Show output and explanation"
+      closeLabel="Hide output and explanation" relatedId={outputDisclosure.explanationId} onOpenChange={outputDisclosure.onOpenChange}>
       <div className="lesson-output" data-trace-output={trace ? output : undefined}>
         <pre><samp>{output}</samp></pre>
       </div>
-      <RichText>{example.explanation}</RichText>
     </InlineDisclosure> : example.output != null && <div className="lesson-output" data-trace-output={trace ? output : undefined}>
-      <p className="lesson-label">Output</p>
+      <p className="lesson-label">{example.outputLabel ?? 'Output'}</p>
       <pre><samp>{!trace && output}</samp></pre>
     </div>}
   </div>;
 }
 
-export function CodeExample({ id, examples, label, handoff = false, trace = false, onSelect }) {
+export function CodeExample({ id, examples, label, handoff = false, trace = false, onSelect, outputDisclosure }) {
   const [selected, setSelected] = useState(0);
   const [copyFeedback, setCopyFeedback] = useState(null);
   const copyAttempt = useRef(0);
@@ -130,7 +129,8 @@ export function CodeExample({ id, examples, label, handoff = false, trace = fals
     <div className="lesson-code-area">
       {examples.map((example, index) => <CodePanel key={example.key ?? index}
         example={example} id={id} tabs={tabs} trace={trace} selected={selected === index}
-        handoff={handoff} onHandoff={handoff && index === 0 ? openNextExample : undefined} />)}
+        handoff={handoff} onHandoff={handoff && index === 0 ? openNextExample : undefined}
+        outputDisclosure={outputDisclosure} />)}
     </div>
   </div>;
 }

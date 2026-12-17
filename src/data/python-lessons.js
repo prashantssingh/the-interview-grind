@@ -258,7 +258,10 @@ finally:
           ],
         },
       ],
-      takeaway: 'Build a tiny tree you can check by hand. Use a queue for level order, and keep an explicit stack available when a depth-first walk may be deeply nested.',
+      takeaway: [
+        'Build a tiny tree you can check by hand.',
+        'Use a queue for level order, and keep an explicit stack available when a depth-first walk may be deeply nested.',
+      ],
     },
   ],
   isles: [

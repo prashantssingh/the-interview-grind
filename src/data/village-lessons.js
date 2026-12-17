@@ -110,7 +110,7 @@ export const villageLessons = {
       },
       {
         title: 'Sort by two keys',
-        text: 'Use a tuple key when a sort needs a tie-breaker. The negative length puts <strong>longer words first</strong>. Check how the alphabetical second key orders the three four-letter words.',
+        text: 'Use a tuple key when a sort needs a tie-breaker. The negative length puts <strong>longer words first</strong>. Check how the alphabetical second key orders the three four-letter words. Continue to <a href="#/village/lambda">Lambda</a> to practice writing keys and passing functions to other tools.',
       },
     ],
   },
@@ -138,6 +138,7 @@ export const villageLessons = {
       { text: 'Reverse a string.' },
       { text: 'Remove duplicates from a list while keeping its original order.' },
       { text: 'Sort a sequence using two keys.' },
+      { text: 'Write a loop and an <code>any()</code> expression that each check for a negative number. Test <code>[]</code>, <code>[0]</code>, and <code>[0, -1]</code>.' },
     ],
     drill: 'If one task snags, revisit just that lesson and try it again.',
   },

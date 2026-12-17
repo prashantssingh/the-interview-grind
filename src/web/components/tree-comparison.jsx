@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motionPreference, reduceMotion } from '../app/motion.js';
 import { treeEdges, treePositions, treeTraversals } from '../../data/tree-traversal.js';
+import { animateStepFlow, currentStepFill, stepSeekDuration } from '../features/walkthrough/step-flow.js';
 import { showCodeStep } from './code-line-pointer.js';
 import { TraversalDiagram, WalkthroughControls, WalkthroughPanel } from './walkthrough-parts.jsx';
 import { WalkthroughToken } from './walkthrough-token.jsx';
@@ -36,29 +37,52 @@ function TreeWalk({ mode, active, frame }) {
 
 export function TreeComparison({ run }) {
   const comparison = useRef(null);
+  const flow = useRef(null);
+  const seekFrom = useRef(null);
   const reduced = useSyncExternalStore(subscribeMotion, reduceMotion);
   const mode = run?.mode ?? 'dfs';
   const { frames, title } = treeTraversals[mode];
   const last = frames.length - 1;
   const [positions, setPositions] = useState(() => ({ dfs: reduced ? last : 0, bfs: reduced ? last : 0 }));
-  const [playing, setPlaying] = useState(false);
+  const [playback, setPlayback] = useState('idle');
+  const [destination, setDestination] = useState(null);
   const [visible, setVisible] = useState(false);
   const position = positions[mode];
   const complete = position === last;
+  const playing = playback === 'playing';
 
-  function seek(step, play = false) {
+  function seek(step) {
     if (step < 0 || step > last) return;
-    setPositions(previous => ({ ...previous, [mode]: step }));
-    setPlaying(play && step < last);
+    if (!playing && destination === step) return;
+    seekFrom.current = flow.current ? currentStepFill(comparison.current, last, position) : position;
+    flow.current?.cancel();
+    flow.current = null;
+    setPlayback('idle');
+    if (reduced) {
+      setPositions(previous => ({ ...previous, [mode]: step }));
+      return;
+    }
+    setDestination(step);
+    if (!visible) comparison.current.querySelector('.tree-walks').scrollIntoView({ block: 'center' });
+  }
+
+  function togglePlayback() {
+    if (reduced) seek(0);
+    else if (complete && destination === null) {
+      setPositions(previous => ({ ...previous, [mode]: 0 }));
+      setPlayback('playing');
+    } else setPlayback(playing ? 'paused' : 'playing');
   }
 
   useLayoutEffect(() => {
+    seekFrom.current = null;
+    setDestination(null);
     if (reduced) {
-      setPlaying(false);
+      setPlayback('idle');
       setPositions({ dfs: last, bfs: last });
     } else if (run) {
       setPositions(previous => ({ ...previous, [mode]: 0 }));
-      setPlaying(true);
+      setPlayback('playing');
     }
   }, [run, reduced, mode, last]);
 
@@ -77,14 +101,34 @@ export function TreeComparison({ run }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!visible || !playing || reduced) return;
-    const timer = setTimeout(() => {
-      setPositions(previous => ({ ...previous, [mode]: position + 1 }));
-      if (position + 1 === last) setPlaying(false);
-    }, position === 0 ? 500 : 920);
-    return () => clearTimeout(timer);
-  }, [visible, playing, reduced, mode, position, last]);
+  useLayoutEffect(() => () => {
+    flow.current?.cancel();
+    flow.current = null;
+  }, [mode, position, reduced, run]);
+
+  useLayoutEffect(() => {
+    const seeking = destination !== null;
+    const to = destination ?? (playing && !complete ? position + 1 : null);
+    if (!visible || reduced || playback === 'paused' || to === null) {
+      flow.current?.pause();
+      return;
+    }
+    const from = seekFrom.current ?? position;
+    const duration = seeking ? stepSeekDuration(from, to) : position === 0 ? 500 : 920;
+    const motion = flow.current ??= animateStepFlow(comparison.current, from, to, last, duration, seeking);
+    seekFrom.current = null;
+    motion.onfinish = () => {
+      if (position === to) {
+        motion.cancel();
+        flow.current = null;
+      }
+      setPositions(previous => ({ ...previous, [mode]: to }));
+      setDestination(null);
+      if (to === last) setPlayback('idle');
+    };
+    motion.play();
+    return () => { motion.onfinish = null; };
+  }, [visible, playing, playback, destination, reduced, mode, position, last, complete, run]);
 
   useLayoutEffect(() => {
     const panel = comparison.current.closest('[data-read-card]').querySelector('.lesson-code-panel:not([hidden])');
@@ -106,8 +150,7 @@ export function TreeComparison({ run }) {
       {Object.keys(treeTraversals).map(key => <TreeWalk key={key} mode={key} active={key === mode} frame={positions[key]} />)}
     </div>
     <WalkthroughControls labels={frames.map(({ node }) => node ? `Visit ${node}` : 'Start at A')}
-      position={position} action={action} onSeek={seek}
-      onPlay={() => seek(reduced || complete ? 0 : position, !reduced && !playing)} />
+      position={position} destination={destination} action={action} onSeek={seek} onPlay={togglePlayback} />
     <p className="sr-only" role="status">{title} visited {frames[position].visited.join(', ') || 'no nodes yet'}.</p>
   </WalkthroughPanel>;
 }

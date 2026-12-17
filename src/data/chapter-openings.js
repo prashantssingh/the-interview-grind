@@ -8,11 +8,12 @@ export const chapterOpenings = {
     ],
   },
   toolkit: {
-    intro: 'Once you know what Python shares and copies, you can spend less time on bookkeeping. Start by counting what you’ve seen, then look at how Python can carry an index, pair values, or sort records for you.',
+    intro: 'Once you know what Python shares and copies, you can spend less time on bookkeeping. Start by counting what you’ve seen, then let Python carry an index, pair values, or sort records. When you only need a yes or no, look for the earliest safe answer.',
     basics: [
       'Use dictionaries for counts and sets to track membership.',
       'Use <code>enumerate()</code> for positions and <code>zip()</code> for paired values.',
       'A sort key determines what Python compares, including how it breaks ties.',
+      'Check that a lookup is safe before reading the value. Use <code>any()</code> or <code>all()</code> when you only need a Boolean result.',
     ],
   },
   practice: {

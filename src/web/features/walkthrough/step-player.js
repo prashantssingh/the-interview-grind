@@ -1,10 +1,11 @@
 import { motionPreference, reduceMotion } from '../../app/motion.js';
 import { walkthroughs } from '../../../data/walkthroughs/walkthroughs.js';
 import { showCodeStep } from '../../components/code-line-pointer.js';
+import { animateStepFlow, currentStepFill, stepFill, stepSeekDuration } from './step-flow.js';
 
 const arrivalMotion = { duration: 240, easing: 'ease-out' };
 const stepDuration = 620;
-const linger = 1050;
+const playbackLead = 850;
 
 function gridSlot(row, index, origin) {
   const bounds = row.getBoundingClientRect();
@@ -38,6 +39,7 @@ function mountPlayer(player, onStep) {
   const flightValue = flight.querySelector('.demo-token-value');
   const pending = player.querySelector('.demo-pending');
   const steps = [...player.querySelectorAll('[data-step-index]')];
+  const flow = player.querySelector('.step-flow');
   const play = player.querySelector('[data-step-play]');
   const playText = play.querySelector('[data-play-label]');
   const status = player.querySelector('[data-step-status]');
@@ -46,7 +48,6 @@ function mountPlayer(player, onStep) {
   let position = 0;
   let goal = 0;
   let playing = false;
-  let timer;
   let transit;
   let watchFrame;
   let feedback = [];
@@ -60,6 +61,7 @@ function mountPlayer(player, onStep) {
   }
 
   function syncControls() {
+    flow.style.setProperty('--step-fill', stepFill(position, last));
     const playLabel = reduceMotion() ? 'Restart' : playing ? 'Pause' : position === last ? 'Replay' : 'Play';
     play.setAttribute('aria-label', playLabel);
     playText.textContent = playLabel;
@@ -168,7 +170,7 @@ function mountPlayer(player, onStep) {
     ], arrivalMotion));
   }
 
-  function moveShelf(frame, origin) {
+  function moveShelf(frame, origin, timing) {
     const row = rows[0];
     return [...row.children].map((tile, index) => {
       const key = tile.dataset.key;
@@ -182,7 +184,7 @@ function mountPlayer(player, onStep) {
         { transform: 'none', opacity: 1, offset: .24 },
         { transform: `translate(${dx / 2}px, ${dy / 2 + lift}px)`, opacity: next < 0 ? .4 : 1, offset: .60 },
         { transform: `translate(${dx}px, ${dy}px)`, opacity: next < 0 ? 0 : 1 },
-      ], { duration: stepDuration, fill: 'both' });
+      ], timing);
     });
   }
 
@@ -190,7 +192,7 @@ function mountPlayer(player, onStep) {
     if (transit) {
       transit.animation.onfinish = null;
       transit.animation.cancel();
-      transit.shelf.forEach(motion => motion.cancel());
+      transit.motions.forEach(motion => motion.cancel());
       if (transit.previewSource) showFrameSource(config.frame(position));
       transit = undefined;
     }
@@ -210,7 +212,7 @@ function mountPlayer(player, onStep) {
     reconcile();
   }
 
-  function travel(to, mode) {
+  function moveStage(to, timing) {
     const forward = to > position;
     const frame = config.frame(Math.max(to, position));
     const visualBounds = visual.getBoundingClientRect();
@@ -223,7 +225,7 @@ function mountPlayer(player, onStep) {
     const source = sources[input];
     const sourceBounds = source.getBoundingClientRect();
     const targetBounds = targetSource?.getBoundingClientRect();
-    const shelf = config.reorder ? moveShelf(config.frame(to), visualBounds) : [];
+    const shelf = config.reorder ? moveShelf(config.frame(to), visualBounds, timing) : [];
     const requestHit = config.reorder && config.frame(Math.min(to, position)).items.some(item => item.key === frame.active);
     const transfer = frame.transfer !== false && (targetSource || (target && !requestHit));
     if (forward && frame.transfer !== false) selectSource(input);
@@ -258,8 +260,20 @@ function mountPlayer(player, onStep) {
       { ...start, opacity: 1, offset: .24, easing: 'cubic-bezier(.3, .65, .25, 1)' },
       { ...end, opacity: 1 },
     ];
-    const animation = flight.animate(transfer ? keyframes : [], { duration: stepDuration, fill: 'both' });
-    transit = { animation, shelf, to, mode, previewSource: forward, paused: false, arrived: false };
+    if (transfer) shelf.push(flight.animate(keyframes, timing));
+    return shelf;
+  }
+
+  function travel(to, mode, from = position) {
+    const seeking = mode === 'manual';
+    const delay = seeking ? 0 : playbackLead;
+    const movement = seeking ? stepSeekDuration(from, to) : stepDuration;
+    const adjacent = Math.abs(to - position) === 1;
+    const fromCurrentStep = Math.abs(from - position) < .01;
+    const movesValue = adjacent && fromCurrentStep;
+    const motions = movesValue ? moveStage(to, { duration: movement, delay, fill: 'both' }) : [];
+    const animation = animateStepFlow(player, from, to, last, delay + movement, seeking);
+    transit = { animation, motions, to, mode, previewSource: movesValue && to > position, paused: false, arrived: false };
     animation.onfinish = () => {
       transit.arrived = true;
       finishTransit();
@@ -268,7 +282,6 @@ function mountPlayer(player, onStep) {
   }
 
   function reconcile() {
-    clearTimeout(timer);
     const visible = inView();
     for (const animation of feedback) {
       if (animation.playState === 'finished') continue;
@@ -278,7 +291,7 @@ function mountPlayer(player, onStep) {
     if (transit) {
       if (visible && !transit.paused && transit.arrived) finishTransit();
       else {
-        for (const motion of [transit.animation, ...transit.shelf]) {
+        for (const motion of [transit.animation, ...transit.motions]) {
           if (!visible || transit.paused) motion.pause();
           else motion.play();
         }
@@ -288,11 +301,7 @@ function mountPlayer(player, onStep) {
     if (!visible || reduceMotion()) return;
     if (!playing && goal === position) return;
     const auto = playing && goal === position;
-    const target = auto ? position + 1 : goal;
-    timer = setTimeout(() => {
-      if (!inView()) return;
-      travel(target, auto ? 'auto' : 'manual');
-    }, auto ? linger : 0);
+    travel(auto ? position + 1 : goal, auto ? 'auto' : 'manual');
   }
 
   function showStage() {
@@ -300,7 +309,6 @@ function mountPlayer(player, onStep) {
   }
 
   function restore(frame = Number(readCard.dataset.readFrame)) {
-    clearTimeout(timer);
     clearTransit();
     playing = false;
     const saved = Number.isSafeInteger(frame);
@@ -312,20 +320,22 @@ function mountPlayer(player, onStep) {
 
   function go(target) {
     if (target < 0 || target > last) return;
-    if (target === position) {
+    if (target === position && !transit) {
       stop();
       return;
     }
+    const from = transit ? currentStepFill(player, last, position) : position;
     playing = false;
     clearTransit();
     goal = target;
     showStage();
-    if (reduceMotion() || Math.abs(target - position) > 1) {
+    if (reduceMotion()) {
       restore(target + 1);
       onStep(card.dataset.conceptId, target + 1, 'manual');
+    } else if (inView()) {
+      travel(target, 'manual', from);
     } else {
       syncControls();
-      reconcile();
     }
   }
 
@@ -337,7 +347,6 @@ function mountPlayer(player, onStep) {
     if (playing) {
       playing = false;
       if (transit) transit.paused = true;
-      goal = position;
     } else {
       if (position === last) {
         restore(1);
@@ -352,7 +361,6 @@ function mountPlayer(player, onStep) {
   }
 
   function stop() {
-    clearTimeout(timer);
     clearTransit();
     playing = false;
     goal = position;

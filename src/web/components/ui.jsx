@@ -9,6 +9,12 @@ export function Icon({ svg: Svg, className = 'icon' }) {
   return <span className={className} aria-hidden="true"><Svg /></span>;
 }
 
+export function CardHeading({ as: Heading = 'h4', detail = false, className = '', children, ...props }) {
+  return <Heading className={`card-heading ${className}`} data-card-detail={detail ? '' : undefined} {...props}>
+    {children}
+  </Heading>;
+}
+
 export function SectionHeading({ as: Heading = 'h2', id, section = id, className = 'section-heading', children }) {
   return <Heading className={className} id={id} tabIndex={-1}>
     <SectionIcon section={section} />

@@ -5,7 +5,7 @@ import { CodeExample } from './code-example.jsx';
 import { Disclosure } from './disclosure.jsx';
 import { ReadCard } from './read-card.jsx';
 import { TreeComparison } from './tree-comparison.jsx';
-import { RichText } from './ui.jsx';
+import { CardHeading, RichText } from './ui.jsx';
 
 export function Why({ id, points, label = 'Why it works' }) {
   return <Disclosure id={id} label={label} why>
@@ -22,7 +22,7 @@ export function LessonPassage({ id, title, text, why, demo, examples, label, not
     {(readControl) => <>
       <div className="passage-copy">
         {label && <p className="lesson-label">{label}</p>}
-        <h4 id={id}>{title}</h4>
+        <CardHeading id={id}>{title}</CardHeading>
         {text && <RichText>{text}</RichText>}
         {notes?.length > 0 && <ul className="passage-notes">
           {notes.map((note) => <RichText as="li" key={note}>{note}</RichText>)}

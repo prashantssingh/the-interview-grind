@@ -57,7 +57,7 @@
   --type-sm: .8125rem;
   --type-body: .9375rem;
   --type-lead: 1rem;
-  --type-card: clamp(1rem, 1.24vw, 1.2rem);
+  --type-card: clamp(1.125rem, 1rem + .2vw, 1.25rem);
   --type-section: 1.5rem;
   --type-title: clamp(1.6rem, 3.2vw, 2.6rem);
   --type-display: clamp(1.92rem, 4vw, 3.2rem);
@@ -184,7 +184,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   overflow: clip;
 }
 .tile-body { min-width: 0; padding: var(--card-inset); align-self: stretch; }
-.tile-title { font-size: var(--type-card); font-weight: 850; }
+.tile-title { --card-heading-space: var(--space-1); }
 .tile-topic { margin-block: var(--space-1) var(--space-3); color: var(--muted); }
 .tile-count { color: var(--muted); font-size: var(--type-sm); }
 .tile > .icon { margin-inline-end: var(--card-inset); color: var(--text); }
@@ -617,7 +617,21 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
 .lesson-card { container-type: inline-size; padding: var(--card-inset); }
 .lesson-card + .lesson-card { margin-block-start: clamp(var(--space-5), 2vw, var(--space-6)); }
 .card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-3); }
-.card-head h3 { font-size: var(--type-card); font-weight: 850; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.card-heading {
+  margin-block-end: var(--card-heading-space, var(--space-2));
+  font-size: var(--type-card);
+  font-weight: 900;
+  letter-spacing: -.018em;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.card-heading[data-card-detail] {
+  font-size: var(--type-body);
+  font-weight: 800;
+  letter-spacing: normal;
+  line-height: 1.35;
+}
 .problem-intro { margin: 0 var(--card-inset) var(--space-4); color: var(--muted); }
 .concept-intro { color: var(--muted); margin-block-end: var(--space-4); }
 .concept-opening {

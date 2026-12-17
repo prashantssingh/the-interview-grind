@@ -27,15 +27,17 @@
 .read-card-mark {
   position: relative;
   align-self: flex-start;
-  min-block-size: 2.25rem;
+  min-block-size: 2.5rem;
+  max-inline-size: 100%;
   flex: none;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border: 2px solid var(--control-line);
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--control-ink);
   font-size: var(--type-sm);
   font-weight: 900;
+  overflow-wrap: anywhere;
   cursor: pointer;
   scroll-margin-block-start: var(--space-7);
   transition: background-color var(--hover-transition);
@@ -97,7 +99,7 @@
 
 .passage-copy > p, .passage-copy .practice-prompts { color: var(--muted); }
 .passage-copy > .lesson-label { color: var(--label); }
-.passage-copy h4 { margin-block: 10px; font-size: 1.1875rem; font-weight: 850; line-height: 1.25; }
+.passage-copy > .lesson-label + .card-heading { margin-block-start: var(--space-2); }
 .passage-copy > p + p { margin-block-start: 12px; }
 .passage-copy > p > strong {
   padding: .05em .3em;
@@ -241,6 +243,7 @@
 
 .step-timeline {
   --step-dot-size: 1.4rem;
+  --step-track-size: 3px;
   display: flex;
   align-items: start;
   position: relative;
@@ -262,17 +265,33 @@
   color: var(--label);
   cursor: pointer;
 }
-.step-timeline button:not(:last-child)::before {
-  content: '';
+.step-track {
   position: absolute;
   z-index: -1;
-  inset: calc(var(--space-1) + var(--step-dot-size) / 2 - 1px) auto auto 50%;
-  inline-size: 100%;
-  block-size: 2px;
-  background: var(--tree-guide);
-  transition: background var(--hover-transition);
+  inset-block-start: calc(var(--space-1) + (var(--step-dot-size) - var(--step-track-size)) / 2);
+  inset-inline: calc(50% / var(--step-count));
+  block-size: var(--step-track-size);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tree-guide) 82%, var(--control-ink));
+  pointer-events: none;
 }
-.step-timeline button[data-past]::before { background: var(--control-ink); }
+.step-flow {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: var(--step-fill);
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--control-pressed);
+}
+.step-flow::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(100%, 1.75rem);
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--control-ink) 62%, var(--surface)));
+}
 .step-dot {
   display: grid;
   place-items: center;
@@ -283,7 +302,7 @@
   background: var(--surface);
   font-size: var(--type-xs);
   font-weight: 850;
-  transition: box-shadow var(--hover-transition), background var(--hover-transition);
+  transition: box-shadow var(--hover-transition);
 }
 .step-title { padding-inline: .125rem; font-size: var(--type-xs); font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .step-timeline :is([data-past], [aria-current], button:hover, button:focus-visible) { color: var(--control-ink); }
@@ -311,7 +330,7 @@
     &:not(:has(:focus-visible)) button:hover .step-title,
     &:not(:has(button:is(:hover, :focus-visible))) [aria-current] .step-title { display: block; }
     button:first-child .step-title { inset-inline-start: 0; }
-    button:nth-last-child(-n+2) .step-title { inset-inline-end: 0; }
+    button:nth-last-child(-n+2 of button) .step-title { inset-inline-end: 0; }
   }
 }
 @container trace (max-width: 24rem) {
@@ -321,7 +340,7 @@
 @container trace (max-width: 18rem) {
   .step-timeline { flex-wrap: wrap; justify-content: center; }
   .step-timeline button { flex: 0 0 25%; }
-  .step-timeline button::before { display: none; }
+  .step-track { display: none; }
   .step-title { overflow-wrap: anywhere; }
 }
 
@@ -602,10 +621,10 @@
 .quest-problems .problem-card-content { min-block-size: 13rem; }
 .problem-tag-row, .problem-card-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .problem-tag-row { align-items: center; margin-block-end: var(--space-1); }
-.problem-card-head h3 { font-size: 1.1875rem; font-weight: 850; line-height: 1.25; }
-.problem-card-head h3 span { color: var(--label); }
-.quest-problems .problem-card-head h3 span { color: var(--quest-accent); }
-.problem-rating-note { margin-block-start: var(--space-1); color: var(--muted); font-size: var(--type-xs); }
+.problem-card-head { --card-heading-space: var(--space-1); }
+.problem-card-head .card-heading span { color: var(--label); }
+.quest-problems .problem-card-head .card-heading span { color: var(--quest-accent); }
+.problem-rating-note { color: var(--muted); font-size: var(--type-xs); }
 .problem-stars { display: flex; flex: none; gap: 1px; }
 .problem-stars svg { display: block; inline-size: 17px; block-size: 17px; }
 .problem-stars .star-highlight { stop-color: #F2DFA6; }
@@ -747,7 +766,6 @@
 .lesson-pair-single { grid-template-columns: 1fr; }
 .lesson-pair + .lesson-pair { margin-block-start: 10px; }
 .lesson-pair .passage-copy { display: flex; flex-direction: column; align-items: start; }
-.lesson-pair .passage-copy > h4:first-child { margin-block-start: 0; }
 .passage-notes {
   display: grid;
   gap: var(--space-2);
@@ -819,8 +837,15 @@
   background: var(--text);
   color: var(--surface);
 }
-.lesson-takeaway h4 { margin-block: .15rem var(--space-1); font-size: var(--type-lead); font-weight: 900; }
-.lesson-takeaway p { color: var(--muted); }
+.lesson-takeaway[data-plain] {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.lesson-takeaway { --card-heading-space: var(--space-1); }
+.lesson-takeaway p { max-inline-size: 70ch; color: var(--muted); }
+.lesson-takeaway p + p { margin-block-start: var(--space-2); }
 .lesson-card :is(.concept-copy, .passage-copy, .lesson-takeaway) p { text-wrap: pretty; }
 
 @media (prefers-reduced-motion: reduce) {

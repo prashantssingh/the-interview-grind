@@ -2,12 +2,17 @@ import curriculum from './track-content.json';
 import { chapterTopics } from './chapter-topics.js';
 import { firstProgram } from './first-program.js';
 import { pythonLessons } from './python-lessons.js';
+import { villageInterviewEssentials, villageLambda } from './village-toolkit-lessons.js';
 
 const previewNumbers = new Set([242, 557, 88]);
 
-function villageWithClasses(concepts) {
+function villageConcepts(concepts) {
   const toolkitStart = concepts.findIndex(({ id }) => id === 'hashing-dojo');
-  return [...concepts.slice(0, toolkitStart), ...pythonLessons.village, ...concepts.slice(toolkitStart)];
+  const shortcuts = concepts.findIndex(({ id }) => id === 'gifts-fact');
+  return [
+    ...concepts.slice(0, toolkitStart), ...pythonLessons.village,
+    ...concepts.slice(toolkitStart, shortcuts), villageLambda, villageInterviewEssentials, ...concepts.slice(shortcuts),
+  ];
 }
 
 export const stops = curriculum.stops.map(({ id, name, levelTag, concepts, problems }) => {
@@ -19,7 +24,7 @@ export const stops = curriculum.stops.map(({ id, name, levelTag, concepts, probl
     id,
     name,
     topic: levelTag.split(' · ')[1],
-    concepts: groups ? groups.flatMap((group) => group.concepts) : villageWithClasses(concepts),
+    concepts: groups ? groups.flatMap((group) => group.concepts) : villageConcepts(concepts),
     groups,
     problems,
   };

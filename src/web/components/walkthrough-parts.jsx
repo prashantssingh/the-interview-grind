@@ -1,6 +1,7 @@
 import Pause from 'lucide-react/dist/esm/icons/pause.js';
 import Play from 'lucide-react/dist/esm/icons/play.js';
 import RotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
+import { stepFill } from '../features/walkthrough/step-flow.js';
 import { WalkthroughToken } from './walkthrough-token.jsx';
 
 export function WalkthroughPanel({ as: Panel = 'section', className = '', children, ...props }) {
@@ -9,7 +10,7 @@ export function WalkthroughPanel({ as: Panel = 'section', className = '', childr
   </Panel>;
 }
 
-export function WalkthroughControls({ labels, position, action, onSeek, onPlay }) {
+export function WalkthroughControls({ labels, position, destination, action, onSeek, onPlay }) {
   function onKeyDown(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const steps = event.currentTarget.querySelectorAll('[data-step-index]');
@@ -30,14 +31,17 @@ export function WalkthroughControls({ labels, position, action, onSeek, onPlay }
       <span className="playback-symbols" aria-hidden="true"><Play /><Pause /><RotateCcw /></span>
       <span data-play-label>{action}</span>
     </button>
-    <div className="step-timeline" role="toolbar" aria-label="Jump to a step">
+    <div className="step-timeline" role="toolbar" aria-label="Jump to a step"
+      style={{ '--step-count': labels.length, '--step-fill': stepFill(position ?? 0, labels.length - 1) }}>
       {labels.map((label, index) => <button type="button" key={index} data-step-index={index}
         aria-label={`Step ${index + 1} of ${labels.length}, ${label}`}
         aria-current={position === index ? 'step' : undefined} tabIndex={index === position ? 0 : -1}
+        data-seeking={index === destination && position !== index || undefined}
         data-past={index < position || undefined} onClick={() => onSeek?.(index)}>
         <span className="step-dot">{index + 1}</span>
         <span className="step-title">{label}</span>
       </button>)}
+      <span className="step-track" aria-hidden="true"><span className="step-flow" /></span>
     </div>
   </div>;
 }

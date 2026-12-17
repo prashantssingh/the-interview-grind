@@ -2,8 +2,9 @@ import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down.js';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './ui.jsx';
 
-export function InlineDisclosure({ id, label, closeLabel, children }) {
+export function InlineDisclosure({ id, label, closeLabel, relatedId, onOpenChange, children }) {
   return <details id={id} className="lesson-inline-disclosure"
+    onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
     onKeyDown={(event) => {
       const details = event.currentTarget;
       if (event.key !== 'Escape' || !details.open) return;
@@ -12,11 +13,11 @@ export function InlineDisclosure({ id, label, closeLabel, children }) {
       details.open = false;
       details.querySelector('summary').focus({ preventScroll: true });
     }}>
-    <summary>
+    <summary aria-controls={relatedId ? `${id}-content ${relatedId}` : `${id}-content`}>
       <span data-expand-label>{label}</span><span data-collapse-label>{closeLabel}</span>
       <Icon svg={ChevronDown} />
     </summary>
-    <div className="lesson-inline-content">{children}</div>
+    <div className="lesson-inline-content" id={`${id}-content`}>{children}</div>
   </details>;
 }
 
