@@ -3,12 +3,13 @@ import Check from 'lucide-react/dist/esm/icons/check.js';
 import chevron from 'lucide-react/dist/esm/icons/chevron-down.js';
 import shield from 'lucide-react/dist/esm/icons/shield.js';
 import trophy from 'lucide-react/dist/esm/icons/trophy.js';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { chapterLessons } from '../../data/chapter-lessons.js';
 import { practicePreview, problemCardId, stops, village, villageSections, villageTitles } from '../../data/curriculum.js';
 import { ultimateQuests } from '../../data/ultimate-quests.js';
 import { useCoursePosition } from '../app/use-course-position.js';
 import { ReadCardsContext } from '../app/use-read-cards.js';
+import { useSlidingIndicator } from '../app/use-sliding-indicator.js';
 import { BackLink } from './back-link.jsx';
 import { Icon } from './ui.jsx';
 
@@ -21,6 +22,25 @@ function IndexLabel({ children, read }) {
       <span className="sr-only"> (Read)</span>
     </>}
   </>;
+}
+
+function animateLessonLabels(previous, next, from, to) {
+  const oldLink = previous.parentElement;
+  const newLink = next.parentElement;
+  const distance = Math.max(Math.abs(to.top - from.top), 1);
+  const leaveAfter = Math.min(50, Math.max(16, 100 * from.height / distance));
+  const arriveAfter = Math.max(50, Math.min(130, 160 - 100 * to.height / distance));
+  const selectedColor = getComputedStyle(newLink).color;
+  const unselectedColor = getComputedStyle(oldLink).color;
+  const switchColor = (element, from, to, duration) => element.animate(
+    [{ color: from }, { color: to }], { duration, easing: 'steps(1, end)' });
+  const animations = [switchColor(oldLink.querySelector('.index-label'), selectedColor, unselectedColor, leaveAfter),
+    switchColor(newLink.querySelector('.index-label'), unselectedColor, selectedColor, arriveAfter)];
+  const oldCheck = oldLink.querySelector('.index-check');
+  const newCheck = newLink.querySelector('.index-check');
+  if (oldCheck) animations.push(switchColor(oldCheck, selectedColor, getComputedStyle(oldCheck).color, leaveAfter));
+  if (newCheck) animations.push(switchColor(newCheck, getComputedStyle(newLink).getPropertyValue('--control-ink'), selectedColor, arriveAfter));
+  return animations;
 }
 
 function ChapterLinks({ stop, current }) {
@@ -44,6 +64,7 @@ function ChapterLinks({ stop, current }) {
       <ol className="index-branches" role="list">
         {concepts.map((concept) => <li key={concept.id}>
           <a className="index-lesson" {...linkProps(concept.id)} data-lesson-link={concept.id}>
+            <span className="index-selection-marker" aria-hidden="true" />
             <IndexLabel read={readLessons.has(concept.id)}>
               {concept.indexTitle ?? villageTitles[concept.id] ?? chapterLessons[concept.id]?.indexTitle ?? concept.title}
             </IndexLabel>
@@ -58,15 +79,20 @@ function ChapterLinks({ stop, current }) {
 }
 
 function QuestEntry({ quest, active, current, sidebar }) {
-  const [open, setOpen] = useState(true);
+  const [closed, setClosed] = useState(false);
+  const open = active && !closed;
   const toggle = useRef(null);
   const id = `index-${quest.id}-topics`;
   const title = <><Icon className="index-quest-mark" svg={quest.id === 'blind-75' ? shield : trophy} />{quest.name}</>;
 
+  useLayoutEffect(() => {
+    if (!active) setClosed(false);
+  }, [active]);
+
   useEffect(() => {
     if (!active || !open) return;
     const dismiss = (event) => {
-      if (!sidebar.current?.contains(event.target)) setOpen(false);
+      if (!sidebar.current?.contains(event.target)) setClosed(true);
     };
     document.addEventListener('click', dismiss);
     return () => document.removeEventListener('click', dismiss);
@@ -75,22 +101,21 @@ function QuestEntry({ quest, active, current, sidebar }) {
   return <li className="index-quest" data-quest={quest.id} data-active={active || undefined} onKeyDown={(event) => {
     if (event.key !== 'Escape' || !active || !open) return;
     event.preventDefault();
-    setOpen(false);
+    setClosed(true);
     toggle.current.focus();
   }}>
-    {active ? <>
+    {active ?
       <button type="button" ref={toggle} className="index-quest-title" aria-current="page" aria-controls={id}
-        aria-expanded={open} onClick={() => setOpen((expanded) => !expanded)}>
+        aria-expanded={open} onClick={() => setClosed((value) => !value)}>
         {title}<Icon className="icon index-quest-chevron" svg={chevron} />
-      </button>
-      <div className="index-reveal" id={id} data-open={open || undefined} inert={!open}>
+      </button> : <a className="index-quest-title" href={`#/${quest.id}`}>{title}</a>}
+    <div className="index-reveal" id={id} data-open={open || undefined} inert={!open}>
         <ol className="index-branches" aria-label={`${quest.name} topics`} role="list">
           {quest.categories.map(({ id, title: topicTitle }) => <li key={id}>
-            <a className="index-section" href={`#/${quest.id}/${id}`} aria-current={current === id ? 'location' : undefined}>{topicTitle}</a>
+            <a className="index-section" href={`#/${quest.id}/${id}`} aria-current={active && current === id ? 'location' : undefined}>{topicTitle}</a>
           </li>)}
         </ol>
-      </div>
-    </> : <a className="index-quest-title" href={`#/${quest.id}`}>{title}</a>}
+    </div>
   </li>;
 }
 
@@ -98,6 +123,7 @@ export function CourseIndex({ route }) {
   const { stop, quest } = route;
   const sidebar = useRef(null);
   const current = useCoursePosition(sidebar, route);
+  useSlidingIndicator(sidebar, current, '.index-lesson[aria-current] .index-selection-marker', stop?.id, animateLessonLabels);
   return <aside className="course-shell" data-quest={quest?.id} ref={sidebar}>
     <div className="reader-return">
       <BackLink />

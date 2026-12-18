@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { InlineDisclosure } from './disclosure.jsx';
+import { useSlidingIndicator } from '../app/use-sliding-indicator.js';
 import { codeLines } from '../../data/python-code.js';
 
 async function copySource(source) {
@@ -64,7 +65,9 @@ export function CodeExample({ id, examples, label, handoff = false, trace = fals
   const [copyFeedback, setCopyFeedback] = useState(null);
   const copyAttempt = useRef(0);
   const tabButtons = useRef([]);
+  const tabList = useRef(null);
   const tabs = examples.length > 1;
+  useSlidingIndicator(tabList, selected, '[aria-selected="true"] .lesson-tab-indicator');
 
   useEffect(() => {
     if (!copyFeedback) return;
@@ -112,12 +115,14 @@ export function CodeExample({ id, examples, label, handoff = false, trace = fals
 
   return <div className="lesson-editor" aria-label={`${label} Python examples`}>
     <div className="lesson-editor-head">
-      {tabs ? <div className="lesson-tabs" role="tablist" aria-label={`${label} examples`}>
+      {tabs ? <div ref={tabList} className="lesson-tabs" role="tablist" aria-label={`${label} examples`}>
         {examples.map(({ key, title }, index) => <button type="button" role="tab" key={key}
           ref={(node) => { tabButtons.current[index] = node; }}
           id={`${id}-tab-${key}`} aria-controls={`${id}-panel-${key}`}
           aria-selected={selected === index} tabIndex={selected === index ? 0 : -1}
-          onClick={() => selectExample(index)} onKeyDown={(event) => onTabKey(event, index)}>{title}</button>)}
+          onClick={() => selectExample(index)} onKeyDown={(event) => onTabKey(event, index)}>
+          {title}<span className="lesson-tab-indicator" aria-hidden="true" />
+        </button>)}
       </div> : <span>{examples[0].title}</span>}
       <button className="lesson-copy" type="button" aria-label="Copy code" onClick={copyExample}>
         <span aria-hidden="true">{copyFeedback ? (copyFeedback.copied ? 'Copied' : 'Copy failed') : 'Copy'}</span>

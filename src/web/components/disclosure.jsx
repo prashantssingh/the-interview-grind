@@ -43,7 +43,8 @@ export function Disclosure({ id, label, title = label, why = false, className, c
       {why && <span className="lesson-question" aria-hidden="true">?</span>}
       {label}<span className="lesson-caret" aria-hidden="true" />
     </button>
-    <div className="lesson-dialog" id={id} role="dialog" aria-labelledby={`${id}-title`} hidden={!open}>
+    <div className="lesson-dialog" id={id} role="dialog" aria-labelledby={`${id}-title`} hidden={!open}
+      inert={why && !open}>
       <div className="lesson-dialog-head">
         <h5 id={`${id}-title`}>{title}</h5>
         <button ref={close} className="lesson-dialog-close" type="button"
@@ -51,5 +52,60 @@ export function Disclosure({ id, label, title = label, why = false, className, c
       </div>
       {children}
     </div>
+  </div>;
+}
+
+export function DiagramDisclosure({ id, title, children }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+  const dialog = useRef(null);
+  const close = useRef(null);
+  const backdropPressed = useRef(false);
+
+  function show() {
+    trigger.current.focus({ preventScroll: true });
+    dialog.current.showModal();
+    close.current.focus({ preventScroll: true });
+    setOpen(true);
+  }
+
+  function dismiss() {
+    dialog.current.close();
+    setOpen(false);
+    trigger.current.focus({ preventScroll: true });
+  }
+
+  function isBackdrop(event) {
+    if (event.target !== dialog.current) return false;
+    const { left, right, top, bottom } = dialog.current.getBoundingClientRect();
+    return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+  }
+
+  return <div className="lesson-disclosure problem-diagram">
+    <button ref={trigger} className="lesson-disclosure-toggle" type="button"
+      aria-expanded={open} aria-controls={id} aria-haspopup="dialog" onClick={show}>
+      Show diagram<span className="lesson-caret" aria-hidden="true" />
+    </button>
+    <dialog ref={dialog} className="lesson-dialog" id={id} aria-labelledby={`${id}-title`}
+      onClose={(event) => { if (!event.currentTarget.open) setOpen(false); }}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onKeyDown={(event) => {
+        // Close is the only interactive control in the illustrated example.
+        if (event.key !== 'Tab') return;
+        event.preventDefault();
+        close.current.focus({ preventScroll: true });
+      }}
+      onPointerDown={(event) => { backdropPressed.current = isBackdrop(event); }}
+      onClick={(event) => {
+        if (backdropPressed.current && isBackdrop(event)) dismiss();
+        backdropPressed.current = false;
+      }}>
+      <div className="lesson-dialog-head">
+        <h5 id={`${id}-title`}>{title}</h5>
+        <button ref={close} className="lesson-dialog-close" type="button"
+          aria-label={`Close ${title}`} onClick={dismiss}>×</button>
+      </div>
+      {children}
+    </dialog>
   </div>;
 }

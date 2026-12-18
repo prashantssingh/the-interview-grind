@@ -1,10 +1,12 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import check from 'lucide-react/dist/esm/icons/check.js';
+import rotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
 import { motionPreference, reduceMotion } from '../app/motion.js';
 import { ReadCardsContext } from '../app/use-read-cards.js';
 import { playReadBurst } from './read-burst.js';
 import { unlockReadSounds } from './read-sounds.js';
 import { Icon } from './ui.jsx';
+import { createProblemStamp, ProblemStamp, unrecordedStamp } from './problem-stamp.jsx';
 
 function retractCard(card, body, bar, from, to, bodyHeight, sounds) {
   const duration = 410;
@@ -154,4 +156,99 @@ export function ReadCard({ as: Card = 'section', id, headingId = id, title, clas
       <span className="read-card-undo">Undo</span>
     </button>}
   </Card>;
+}
+
+// Problem receipts keep their place in the two-column grid after completion.
+export function ProblemReadCard({ id, title, children }) {
+  const { readCards, problemStamps, toggleRead, resetVersion } = useContext(ReadCardsContext);
+  const completed = readCards.has(id);
+  const impression = problemStamps.get(id) ?? unrecordedStamp;
+  const body = useRef(null);
+  const stamp = useRef(null);
+  const pending = useRef(null);
+
+  function toggle(event) {
+    if (!reduceMotion()) {
+      pending.current = completed
+        ? { restoreFrom: Number(getComputedStyle(body.current).opacity) }
+        : { sounds: event.nativeEvent.isTrusted ? unlockReadSounds() : undefined };
+    }
+    toggleRead(id, undefined, resetVersion, completed ? undefined : createProblemStamp());
+  }
+
+  useLayoutEffect(() => {
+    const attempt = pending.current;
+    pending.current = null;
+    if (!attempt || reduceMotion()) return;
+    if (!completed && attempt.restoreFrom !== undefined && body.current?.animate) {
+      const restore = body.current.animate([
+        { opacity: attempt.restoreFrom },
+        { opacity: 1 },
+      ], { duration: 180, easing: 'ease-out' });
+      function cancelRestore() {
+        restore.cancel();
+        motionPreference.removeEventListener('change', onRestoreMotionChange);
+      }
+      function onRestoreMotionChange() {
+        if (reduceMotion()) cancelRestore();
+      }
+      restore.onfinish = cancelRestore;
+      motionPreference.addEventListener('change', onRestoreMotionChange);
+      return cancelRestore;
+    }
+    if (!completed || !stamp.current?.animate) return;
+
+    const stampAnimation = stamp.current.animate([
+      { transform: 'scale(2.2)', opacity: 0, easing: 'cubic-bezier(.4, .04, .8, .55)' },
+      { transform: 'scale(1)', opacity: 1, offset: .49, easing: 'ease-out' },
+      { transform: 'scale(.97)', opacity: 1, offset: .57, easing: 'ease-out' },
+      { transform: 'scale(1)', opacity: 1 },
+    ], { duration: 560 });
+    const fade = body.current.animate([
+      { opacity: 1 },
+      { opacity: 1, offset: .49 },
+      { opacity: .58 },
+    ], { duration: 560 });
+    attempt.sounds?.whoosh();
+    const impact = setTimeout(() => attempt.sounds?.pop(), 275);
+
+    function cancel() {
+      clearTimeout(impact);
+      stampAnimation.onfinish = null;
+      stampAnimation.cancel();
+      fade.cancel();
+      motionPreference.removeEventListener('change', onMotionChange);
+    }
+
+    function onMotionChange() {
+      if (reduceMotion()) cancel();
+    }
+
+    stampAnimation.onfinish = () => {
+      cancel();
+      attempt.sounds?.chime();
+    };
+    motionPreference.addEventListener('change', onMotionChange);
+    return cancel;
+  }, [completed, resetVersion]);
+
+  return <article className="read-card reader-card problem-card"
+    aria-labelledby={completed ? undefined : id} aria-label={completed ? `${title}, done, ${impression.date}` : undefined}
+    tabIndex={completed ? -1 : undefined}
+    data-read-card={id} data-completed={completed ? '' : undefined}>
+    <div className="problem-card-content">
+      <div ref={body} className="problem-receipt-body" inert={completed}>
+        {children}
+      </div>
+      <div className="problem-receipt-actions">
+        <button className="read-card-mark problem-receipt-toggle" type="button"
+          aria-label={completed ? `Undo completion for ${title}` : undefined} onClick={toggle}>
+          <span className="problem-receipt-button-label">{completed && <Icon svg={rotateCcw} className="problem-undo-icon" />}
+            {completed ? 'Undo' : 'Mark as read'}</span>
+        </button>
+      </div>
+    </div>
+    {completed && <ProblemStamp id={id} impression={impression} stampRef={stamp} />}
+    <span role="status" className="sr-only">{completed ? `${title} marked as done.` : ''}</span>
+  </article>;
 }

@@ -24,7 +24,8 @@ function focusDestination(root, route, players, previous) {
   const villageHeading = villageSection && document.getElementById(villageSection);
   document.title = [villageHeading?.textContent, entry.name, trackTitle].filter(Boolean).join(' · ');
   const foldedBar = destination.closest('[data-folded]')?.querySelector('.read-card-bar');
-  (foldedBar ?? destination).focus({ preventScroll: true });
+  const receipt = destination.closest('[data-completed]');
+  (foldedBar ?? receipt ?? destination).focus({ preventScroll: true });
   if (hasStep && players?.scrollTo(section)) return;
   if (destination.id === 'lesson-title' || section === 'foundations') {
     window.scrollTo(0, 0);
@@ -74,6 +75,8 @@ export function useReaderNavigation(rootRef) {
     const root = rootRef.current;
 
     function navigate() {
+      // Release the modal's focus boundary before focusing the destination.
+      root.querySelector('dialog:modal')?.close();
       const next = readRoute(location.hash);
       const previous = renderedRoute.current;
       const withinTrace = next.stop && previous.stop === next.stop && previous.section === next.section && (next.hasStep || previous.hasStep);

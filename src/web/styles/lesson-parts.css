@@ -394,12 +394,18 @@
   transition: color var(--hover-transition);
 }
 .lesson-tabs button:is(:hover, [aria-selected="true"]) { color: var(--editor-pointer); }
-.lesson-tabs button[aria-selected="true"]::after {
-  content: '';
+.lesson-tab-indicator {
   position: absolute;
   inset: auto var(--space-1) 0;
   block-size: 2.5px;
   background: var(--editor-pointer);
+  transform-origin: top left;
+  pointer-events: none;
+  visibility: hidden;
+}
+.lesson-tabs button[aria-selected="true"] .lesson-tab-indicator { visibility: visible; }
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .lesson-tab-indicator { transform: none !important; }
 }
 .lesson-copy {
   flex: none;
@@ -578,8 +584,20 @@
   transform: rotate(45deg);
 }
 
-.lesson-why .lesson-dialog { inset-inline: 0 auto; width: min(360px, 55cqw); }
+.lesson-why .lesson-dialog { inset-inline: 0 auto; width: min(360px, 55cqw); transition: none; }
 .lesson-why .lesson-dialog::after { inset-inline: 25px auto; }
+@supports (transition-behavior: allow-discrete) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .lesson-why .lesson-dialog {
+      transform-origin: 31px calc(100% + 6px);
+      transition: opacity 120ms ease-out, transform 120ms ease-out, display 120ms allow-discrete;
+    }
+    .lesson-why .lesson-dialog[hidden] { opacity: 0; transform: scale(.96); pointer-events: none; }
+    @starting-style {
+      .lesson-why .lesson-dialog:not([hidden]) { opacity: 0; transform: scale(.96); }
+    }
+  }
+}
 .lesson-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 8px; }
 .lesson-dialog-head h5 { font-size: 16px; font-weight: 900; }
 .lesson-dialog-close {
@@ -604,27 +622,140 @@
 .lesson-dialog li + li { border-block-start: 1px solid var(--line); }
 .lesson-dialog li::before { content: '✓'; position: absolute; inset-inline-start: 0; color: var(--text); font-weight: 900; }
 
-.problem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.problem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .problem-card {
+  --receipt-paper: #f9f4e8;
+  --receipt-line: #cbbda4;
+  --receipt-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23paper)' opacity='.052'/%3E%3C/svg%3E");
+  --receipt-tear-size: 10px;
+  --receipt-tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='10' viewBox='0 0 96 10'%3E%3Cpath fill='black' d='M0 0H96V5L93 6.5 90 4 86 7.5 83.7 6 80 9 77 5 73 7 69 4.5 65 8.7 61 5.1 58 7.2 55 3.5 51 5.6 47 10 43 6.5 40 8 35 4.5 31 6.9 27 3.3 23 7 19 5.1 16 9 12 6 8 7.5 4 4.6 0 5Z'/%3E%3C/svg%3E") 0 0 / 96px var(--receipt-tear-size) repeat-x;
   display: flex;
   flex-direction: column;
-  border-width: 2px;
-  background: var(--wash);
+  border: 1px solid var(--receipt-line);
+  border-radius: 2px;
+  border-block-end: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  background: var(--receipt-paper);
+  background-image: var(--receipt-grain);
+  box-shadow: 0 3px 6px rgba(40, 30, 16, .07);
+  margin-block-end: var(--receipt-tear-size);
 }
-.problem-card[data-folded] { align-self: start; }
-.quest-problems .problem-card:not([data-folded]) {
-  border-color: var(--quest-border);
-  border-block-start-color: var(--quest-accent);
-  background: var(--quest-paper);
+.problem-card::before, .problem-card-content::after {
+  content: '';
+  position: absolute;
+  inset: 100% -1px auto;
+  height: var(--receipt-tear-size);
+  mask: var(--receipt-tear);
+  pointer-events: none;
 }
-.problem-card-content { --read-body-display: flex; display: flex; flex-direction: column; flex: 1; min-block-size: 308px; padding: 18px; }
+.problem-card::before { background: var(--receipt-line); }
+.problem-card-content::after {
+  inset-block-start: calc(100% - 1px);
+  inset-inline: 0;
+  mask-position: -1px 0;
+  background: var(--receipt-paper);
+  background-image: var(--receipt-grain);
+}
+.problem-card:hover { border-color: var(--receipt-line); }
+.problem-card-content { display: flex; flex-direction: column; flex: 1; min-block-size: 308px; padding: 20px; }
 .quest-problems .problem-card-content { min-block-size: 13rem; }
+.problem-receipt-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.problem-receipt-actions {
+  display: flex;
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed var(--receipt-line);
+}
+.problem-receipt-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 36px;
+  border-width: 1px;
+  background: var(--surface);
+  font-weight: 700;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.problem-receipt-button-label, .problem-receipt-toggle::after { grid-area: 1 / 1; }
+.problem-receipt-button-label { display: inline-flex; gap: 6px; align-items: center; }
+.problem-receipt-toggle::after {
+  content: 'Mark as read';
+  visibility: hidden;
+}
+.problem-card[data-completed] .problem-receipt-toggle {
+  color: var(--control-ink);
+  background: var(--control-tint);
+}
+.problem-card[data-completed] .problem-receipt-toggle:is(:hover, :focus-visible) {
+  background: var(--control-ink);
+  color: var(--surface);
+  border-color: var(--control-ink);
+}
+.problem-undo-icon {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  transition: transform 220ms cubic-bezier(.2, .65, .3, 1);
+}
+.problem-undo-icon svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.problem-receipt-toggle:is(:hover, :focus-visible) .problem-undo-icon { transform: rotate(-50deg); }
+.problem-receipt-toggle:active .problem-undo-icon { transform: rotate(-85deg); }
+.problem-card[data-completed] {
+  box-shadow: inset 0 0 24px rgba(20, 19, 17, .035), 0 2px 5px rgba(20, 19, 17, .06);
+}
+.problem-card[data-completed] .problem-receipt-body {
+  opacity: .58;
+}
+.problem-card[data-completed] .problem-receipt-body .lesson-dialog { visibility: hidden; }
+.problem-done-stamp {
+  position: absolute;
+  inset: 14px 16px auto auto;
+  z-index: 4;
+  inline-size: clamp(116px, 9vw, 132px);
+  aspect-ratio: 1;
+  color: #28643e;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--receipt-paper) 86%, transparent);
+  transform-origin: top right;
+  pointer-events: none;
+}
+.problem-done-stamp svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(var(--stamp-angle));
+}
+@media (prefers-reduced-motion: reduce) {
+  .problem-receipt-toggle, .problem-undo-icon { transition: none; }
+  .problem-receipt-toggle .problem-undo-icon { transform: none !important; }
+}
 .problem-tag-row, .problem-card-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .problem-tag-row { align-items: center; margin-block-end: var(--space-1); }
-.problem-card-head { --card-heading-space: var(--space-1); }
-.problem-card-head .card-heading span { color: var(--label); }
-.quest-problems .problem-card-head .card-heading span { color: var(--quest-accent); }
-.problem-rating-note { color: var(--muted); font-size: var(--type-xs); }
+.problem-card-head {
+  --card-heading-space: var(--space-1);
+  padding-block-end: 12px;
+  border-block-end: 1px solid #c1b298;
+}
+.problem-card .lesson-label {
+  font-size: var(--type-xs);
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.problem-card-head .card-heading { font-size: 21px; font-weight: 800; line-height: 1.22; letter-spacing: -.015em; }
+.problem-card .problem-serial {
+  font: 550 11px/1.4 var(--code-font);
+  letter-spacing: .045em;
+  color: #61584a;
+}
+.problem-serial span { color: var(--control-ink); }
+.problem-rating-note { color: #61584a; font-size: var(--type-xs); font-variant-numeric: tabular-nums; }
 .problem-stars { display: flex; flex: none; gap: 1px; }
 .problem-stars svg { display: block; inline-size: 17px; block-size: 17px; }
 .problem-stars .star-highlight { stop-color: #F2DFA6; }
@@ -632,8 +763,9 @@
 .problem-stars .star-base { stop-color: #A37E1D; }
 .problem-stars .star-filled { stroke: #8A6D1F; }
 .problem-stars .star-empty { fill: #E0D7BE; stroke: var(--line); }
-.problem-statement { color: var(--muted); margin-block: var(--space-3) var(--space-4); overflow-wrap: anywhere; }
+.problem-statement { color: #343028; line-height: 1.55; margin-block: var(--space-3) var(--space-4); overflow-wrap: anywhere; }
 .problem-example { padding: 12px 13px; border: var(--panel-border); border-radius: var(--radius-stage); background: var(--surface); }
+.problem-card .problem-example { padding: 12px; border-color: var(--receipt-line); }
 .problem-card .problem-example + .problem-example { margin-block-start: 8px; }
 .problem-examples--two-up { display: flex; flex-wrap: wrap; gap: 8px; }
 .problem-examples--two-up > .problem-example {
@@ -645,28 +777,38 @@
   width: fit-content;
   color: var(--control-ink);
   font-size: var(--type-sm);
-  font-weight: 850;
+  font-weight: 700;
   cursor: pointer;
 }
 .quest-examples > .problem-example,
 .quest-examples > .problem-examples--two-up { margin-block-start: var(--space-2); }
 .problem-example pre { margin: 5px 0 0; font: 12.5px/1.65 var(--code-font); white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-example code { padding: 0; color: var(--muted); font: inherit; }
-.problem-card-footer { margin-block-start: auto; align-items: center; flex-wrap: wrap; padding-block-start: 13px; }
-.problem-card-footer a { color: var(--control-ink); font-size: 15px; font-weight: 900; text-decoration: none; }
+.problem-card-footer { margin-block-start: auto; align-items: center; flex-wrap: wrap; padding-block-start: 12px; }
+.problem-card-footer a { color: var(--control-ink); font-size: var(--type-sm); font-weight: 700; text-decoration: none; }
+.problem-card-footer .lesson-disclosure-toggle { font-weight: 700; }
 .problem-card-footer .lesson-dialog { width: min(288px, 35cqw); }
+html:has(.problem-diagram dialog:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
 .problem-diagram .lesson-dialog {
   position: fixed;
-  z-index: 6;
-  inset: 50% auto auto 50%;
+  inset: 0;
+  margin: auto;
   width: min(36rem, calc(100vw - 3rem));
   max-height: calc(100dvh - 3rem);
-  transform: translate(-50%, -50%);
   overflow: auto;
   overscroll-behavior: contain;
 }
 .problem-diagram .lesson-dialog::after { display: none; }
-.problem-diagram-panels { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-2); }
+.problem-diagram .lesson-dialog::backdrop { background: rgb(17 17 16 / 20%); }
+.problem-diagram .lesson-dialog-close { width: 44px; height: 44px; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .problem-diagram .lesson-dialog:modal::backdrop { animation: diagram-scrim-in 120ms ease-out; }
+  @keyframes diagram-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+}
+.problem-diagram-panels { display: flex; flex-wrap: wrap; align-items: start; justify-content: center; gap: var(--space-2); }
 .problem-diagram-panels figure {
   min-width: 0;
   max-width: 100%;
@@ -722,7 +864,6 @@
   content: '';
 }
 .problem-diagram-weight { padding: 2px var(--space-1); border-radius: 4px; background: var(--stage); }
-.problem-card-content > .read-card-mark { margin-block-start: var(--space-3); }
 .problem-card:has(h3[tabindex]) { scroll-margin-top: var(--space-7); }
 .problem-nudges > p + p { margin-block-start: 10px; }
 .nudge-next {

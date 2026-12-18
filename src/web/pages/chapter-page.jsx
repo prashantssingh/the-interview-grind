@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { ChapterEnd } from '../components/chapter-end.jsx';
 import { ConceptCard } from '../components/concepts.jsx';
-import { CourseIndex } from '../components/course-index.jsx';
 import { LandmarkArt } from '../components/landmark-art.jsx';
 import { ProblemSection } from '../components/problems.jsx';
 import { ReaderSection, RichText } from '../components/ui.jsx';
@@ -50,19 +49,14 @@ export function ChapterPage({ route }) {
   const groups = isVillage ? villageSections : stop.groups;
   const next = stops[stops.indexOf(stop) + 1];
 
-  return <div className="wrap lesson" data-stop={stop.id}>
-    <div className="workspace">
-      <CourseIndex route={route} />
-      <div className="reader">
-        <ChapterHeader stop={stop} />
-        <div className="chapter-content" key={stop.id}>
-          {groups.map((group) => <ConceptSection key={group.id} stop={stop} group={group} />)}
-          <ProblemSection problems={isVillage ? practicePreview : stop.problems} prefix={stop.id} preview={isVillage}>
-            {isVillage && <SectionNotes id="problems" />}
-          </ProblemSection>
-          <ChapterEnd next={next} />
-        </div>
-      </div>
+  return <div className="reader">
+    <ChapterHeader stop={stop} />
+    <div className="chapter-content" key={stop.id}>
+      {groups.map((group) => <ConceptSection key={group.id} stop={stop} group={group} />)}
+      <ProblemSection problems={isVillage ? practicePreview : stop.problems} prefix={stop.id} preview={isVillage}>
+        {isVillage && <SectionNotes id="problems" />}
+      </ProblemSection>
+      <ChapterEnd next={next} />
     </div>
   </div>;
 }

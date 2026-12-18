@@ -3,9 +3,9 @@ import { problemCardId } from '../../data/curriculum.js';
 import problemDiagrams from '../../data/problem-diagrams.json';
 import problemExamples from '../../data/problem-examples.json';
 import { getProblemRating } from '../../data/problem-ratings.js';
-import { Disclosure } from './disclosure.jsx';
+import { DiagramDisclosure, Disclosure } from './disclosure.jsx';
 import { ProblemDiagram } from './problem-diagram.jsx';
-import { ReadCard } from './read-card.jsx';
+import { ProblemReadCard } from './read-card.jsx';
 import { CardHeading, ReaderSection, RichText } from './ui.jsx';
 
 export function ProblemExample({ input, output }) {
@@ -62,14 +62,13 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
   const exampleContent = num === 20 && exampleCards.length > 1
     ? <div className="problem-examples--two-up">{exampleCards}</div>
     : exampleCards;
-  return <ReadCard as="article" className="problem-card" bodyClassName="problem-card-content" id={headingId} title={`#${num} ${title}`}>
-    {(readControl) => <>
+  return <ProblemReadCard id={headingId} title={`#${num} ${title}`}>
       <header className="problem-card-head">
         <div className="problem-tag-row">
-          <p className="lesson-label">{boss ? 'Boss problem' : 'Problem'}</p>
+          <p className="lesson-label problem-serial">{boss ? 'Boss problem' : 'Problem'} <span>#{num}</span></p>
           <DifficultyStars count={stars} label={label} id={headingId} level={level} />
         </div>
-        <CardHeading as="h3" id={headingId} tabIndex={-1}><span>#{num}</span> {title}</CardHeading>
+        <CardHeading as="h3" id={headingId} tabIndex={-1}><span className="sr-only">#{num} </span>{title}</CardHeading>
         <p className="problem-rating-note">{label}{acceptance != null && ` · ${acceptance}% accepted on LeetCode`}</p>
       </header>
       <RichText className="problem-statement">{desc}</RichText>
@@ -80,17 +79,14 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
       <div className="problem-card-footer">
         {practiceSlug && <a href={`https://neetcode.io/problems/${practiceSlug}/question`}>Practice on NeetCode <span aria-hidden="true">↗</span></a>}
         <a href={`https://leetcode.com/problems/${slug}/`}>{practiceSlug ? 'LeetCode Premium' : 'Solve on LeetCode'} <span aria-hidden="true">↗</span></a>
-        {diagram && <Disclosure id={`${headingId}-diagram`} label="Show diagram" title={`${title} example diagram`}
-          className="problem-diagram">
+        {diagram && <DiagramDisclosure id={`${headingId}-diagram`} title={`${title} example diagram`}>
           <ProblemDiagram panels={diagram} />
-        </Disclosure>}
+        </DiagramDisclosure>}
         {help?.length > 0 && <Disclosure id={`${prefix}-nudge-${num}`} label="Stuck? Reveal a nudge" title="A nudge">
           <Nudges help={help} staged={official} />
         </Disclosure>}
       </div>
-      {readControl}
-    </>}
-  </ReadCard>;
+  </ProblemReadCard>;
 }
 
 export function ProblemGrid({ problems, prefix, official = false, firstExampleFor, compact = false }) {

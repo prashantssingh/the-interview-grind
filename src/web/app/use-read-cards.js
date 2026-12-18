@@ -41,12 +41,14 @@ function loadReadCards() {
       return {
         readCards: new Set(saved.readCards),
         savedFrames: new Map(Object.entries(saved.savedFrames ?? {})),
+        problemStamps: new Map(Object.entries(saved.problemStamps ?? {})),
       };
     }
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
       return {
         readCards: new Set(Object.keys(saved)),
         savedFrames: new Map(Object.entries(saved).filter(([, frame]) => Number.isSafeInteger(frame))),
+        problemStamps: new Map(),
       };
     }
 
@@ -55,34 +57,42 @@ function loadReadCards() {
       return {
         readCards: new Set(legacy.flatMap((id) => villageCards.get(id) ?? [])),
         savedFrames: new Map(),
+        problemStamps: new Map(),
       };
     }
   } catch {
     // Read marks are still available when storage is unavailable.
   }
-  return { readCards: new Set(), savedFrames: new Map() };
+  return { readCards: new Set(), savedFrames: new Map(), problemStamps: new Map() };
 }
 
 export function useReadCards() {
-  const [{ readCards, savedFrames, resetVersion = 0 }, setProgress] = useState(loadReadCards);
+  const [{ readCards, savedFrames, problemStamps, resetVersion = 0 }, setProgress] = useState(loadReadCards);
 
-  const toggleRead = useCallback((id, frame, resetVersion) => {
+  const toggleRead = useCallback((id, frame, resetVersion, stamp) => {
     setProgress((current) => {
       if (resetVersion !== (current.resetVersion ?? 0)) return current;
       const nextReadCards = new Set(current.readCards);
-      if (nextReadCards.delete(id)) return { ...current, readCards: nextReadCards };
+      if (nextReadCards.delete(id)) {
+        if (!current.problemStamps.has(id)) return { ...current, readCards: nextReadCards };
+        const nextStamps = new Map(current.problemStamps);
+        nextStamps.delete(id);
+        return { ...current, readCards: nextReadCards, problemStamps: nextStamps };
+      }
 
       nextReadCards.add(id);
-      if (frame === undefined) return { ...current, readCards: nextReadCards };
-
-      const nextFrames = new Map(current.savedFrames).set(id, frame);
-      return { readCards: nextReadCards, savedFrames: nextFrames };
+      return {
+        ...current,
+        readCards: nextReadCards,
+        savedFrames: frame === undefined ? current.savedFrames : new Map(current.savedFrames).set(id, frame),
+        problemStamps: stamp ? new Map(current.problemStamps).set(id, stamp) : current.problemStamps,
+      };
     });
   }, []);
 
   const resetRead = useCallback(() => {
     setProgress((current) => current.readCards.size ? {
-      ...current, readCards: new Set(), resetVersion: (current.resetVersion ?? 0) + 1,
+      ...current, readCards: new Set(), problemStamps: new Map(), resetVersion: (current.resetVersion ?? 0) + 1,
     } : current);
   }, []);
 
@@ -91,16 +101,17 @@ export function useReadCards() {
       const serialized = JSON.stringify({
         readCards: [...readCards],
         savedFrames: Object.fromEntries(savedFrames),
+        problemStamps: Object.fromEntries(problemStamps),
       });
       if (localStorage.getItem(storageKey) !== serialized) localStorage.setItem(storageKey, serialized);
     } catch {
       // Read marks still work for the current visit.
     }
-  }, [readCards, savedFrames]);
+  }, [readCards, savedFrames, problemStamps]);
 
   const readLessons = useMemo(() => new Set([...lessonCards]
     .filter(([, ids]) => ids.length && ids.every((id) => readCards.has(id)))
     .map(([id]) => id)), [readCards]);
 
-  return { readCards, savedFrames, toggleRead, resetRead, readLessons, resetVersion };
+  return { readCards, savedFrames, problemStamps, toggleRead, resetRead, readLessons, resetVersion };
 }
