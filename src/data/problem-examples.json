@@ -60,37 +60,7 @@
   "200": [
     {
       "input": "grid = [[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"0\",\"0\"]]",
-      "output": "1",
-      "code": [
-        "def count_islands(grid):",
-        "    if not grid:",
-        "        return 0",
-        "    rows, cols = len(grid), len(grid[0])",
-        "    steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]",
-        "    seen = set()",
-        "    islands = 0",
-        "    for start_row in range(rows):",
-        "        for start_col in range(cols):",
-        "            start = (start_row, start_col)",
-        "            if grid[start_row][start_col] != \"1\" or start in seen:",
-        "                continue",
-        "            islands += 1",
-        "            seen.add(start)",
-        "            pending = [start]",
-        "            while pending:",
-        "                row, col = pending.pop()",
-        "                for dr, dc in steps:",
-        "                    r, c = row + dr, col + dc",
-        "                    if not (0 <= r < rows and 0 <= c < cols):",
-        "                        continue",
-        "                    cell = (r, c)",
-        "                    if grid[r][c] == \"1\" and cell not in seen:",
-        "                        seen.add(cell)",
-        "                        pending.append(cell)",
-        "    return islands",
-        "",
-        "print(count_islands(grid))"
-      ]
+      "output": "1"
     },
     {
       "input": "grid = [[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]",

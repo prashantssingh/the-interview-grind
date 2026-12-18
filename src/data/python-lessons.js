@@ -199,17 +199,15 @@ print(fast.value if fast else None)`, 'A\nC')],
       passages: [
         {
           title: 'Keep the indices whose answer is still open',
-          text: 'Here each index waits for a strictly larger value to its right. Read the list one value at a time. When a larger value arrives, pop every waiting index it can answer. Both copies of 4 wait for the 6 at index 4, and their distances are different.',
-          examples: [example('Record the distance to the next larger value', `values = [4, 2, 4, 3, 6]
-waiting = []
-distance = [0] * len(values)
-for index, value in enumerate(values):
-    while waiting and values[waiting[-1]] < value:
-        old = waiting.pop()
-        distance[old] = index - old
-    waiting.append(index)
-
-print(distance)`, '[4, 1, 2, 1, 0]')],
+          text: 'Pause just before reading the 6 at index 4. The indices 0, 2, and 3 are still waiting for a strictly larger value. Pop each one the new value can answer and print its distance from index 4. Both copies of 4 are resolved now, but their distances differ.',
+          examples: [example('Resolve waiting indices in one step', `values = [4, 2, 4, 3, 6]
+waiting = [0, 2, 3]
+index = 4
+while waiting and values[waiting[-1]] < values[index]:
+    old = waiting.pop()
+    print(old, index - old)
+waiting.append(index)
+print(waiting)`, '3 1\n2 2\n0 4\n[4]')],
           why: ['Values at the waiting indices are nonincreasing from bottom to top. Equal values can stay because the comparison asks for a strictly larger value.'],
         },
       ],
@@ -425,23 +423,21 @@ for right, char in enumerate(text):
         {
           id: 'window-collections-idea-1',
           title: 'Keep only candidates that could still win',
-          text: 'Store indices in a deque. Drop an expired index from the front. From the back, drop every candidate whose value is at most the incoming value. The incoming value is at least as large and will stay in the window longer. The front now points to the maximum.',
-          examples: [example('Read the maximum in each pair', `from collections import deque
+          text: 'Start with the two-item window containing 4 and 2. Store both indices in the deque, then slide the window one position to admit 5. Drop the expired index from the front and any smaller candidate from the back. The new candidate will remain in the window longer. Read the maximum from the front after the update.',
+          examples: [example('Update candidates for one window shift', `from collections import deque
 
 values = [4, 2, 5, 3, 1]
 width = 2
-candidates = deque()
-largest = []
-for right, value in enumerate(values):
-    if candidates and candidates[0] <= right - width:
-        candidates.popleft()
-    while candidates and values[candidates[-1]] <= value:
-        candidates.pop()
-    candidates.append(right)
-    if right + 1 >= width:
-        largest.append(values[candidates[0]])
-
-print(largest)`, '[4, 5, 5, 3]')],
+candidates = deque([0, 1])
+right = 2
+if candidates and candidates[0] <= right - width:
+    candidates.popleft()
+print(list(candidates))
+while candidates and values[candidates[-1]] <= values[right]:
+    candidates.pop()
+candidates.append(right)
+print(list(candidates))
+print(values[candidates[0]])`, '[1]\n[2]\n5')],
           why: ['The values at the queued indices decrease from front to back. The indices tell you when an item has left the window.'],
         },
       ],

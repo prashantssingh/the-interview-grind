@@ -8,11 +8,11 @@ import { ProblemDiagram } from './problem-diagram.jsx';
 import { ReadCard } from './read-card.jsx';
 import { CardHeading, ReaderSection, RichText } from './ui.jsx';
 
-export function ProblemExample({ input, output, code }) {
+export function ProblemExample({ input, output }) {
   const example = `Input: ${input}\nOutput: ${output}`;
   return <div className="problem-example">
     <p className="lesson-label">Example</p>
-    <pre><code>{code ? `${example}\n\n${code.join('\n')}` : example}</code></pre>
+    <pre><code>{example}</code></pre>
   </div>;
 }
 
@@ -32,10 +32,10 @@ function Nudges({ help, staged }) {
   </>;
 }
 
-function DifficultyStars({ count, label, explanation, id }) {
+function DifficultyStars({ count, label, level, id }) {
   const gradient = `${id}-gold`;
   return <span className="problem-stars" role="img" aria-label={`Difficulty: ${count} out of 5 stars, ${label}`}
-    title={explanation}>
+    title={level && `LeetCode ${level}`}>
     {Array.from({ length: 5 }, (_, index) => <svg key={index} viewBox="0 0 17 17" aria-hidden="true">
       {index === 0 && <defs>
         <linearGradient id={gradient} x2="0%" y2="100%">
@@ -55,7 +55,7 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
   const { num, title, slug, desc, help, boss, practiceSlug } = problem;
   const examples = problemExamples[num] ?? problem.examples ?? [];
   const diagram = problemDiagrams[num];
-  const { stars, label, acceptance, level, reason } = getProblemRating(problem);
+  const { stars, label, acceptance, level } = getProblemRating(problem);
   const headingId = problemCardId(prefix, num);
   const exampleCards = (firstExample ? examples.slice(0, 1) : examples)
     .map((example, index) => <ProblemExample key={index} {...example} />);
@@ -67,7 +67,7 @@ function ProblemCard({ problem, prefix, firstExample, official, compact }) {
       <header className="problem-card-head">
         <div className="problem-tag-row">
           <p className="lesson-label">{boss ? 'Boss problem' : 'Problem'}</p>
-          <DifficultyStars count={stars} label={label} id={headingId} explanation={reason && `LeetCode ${level}. ${reason}`} />
+          <DifficultyStars count={stars} label={label} id={headingId} level={level} />
         </div>
         <CardHeading as="h3" id={headingId} tabIndex={-1}><span>#{num}</span> {title}</CardHeading>
         <p className="problem-rating-note">{label}{acceptance != null && ` · ${acceptance}% accepted on LeetCode`}</p>

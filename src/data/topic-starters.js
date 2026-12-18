@@ -205,23 +205,19 @@ if heap:
   },
   'meeting-side': {
     id: 'meeting-side-merge-intervals',
-    title: 'Sort and merge overlapping intervals',
-    text: 'Sort by start time. Compare each new interval with the last merged interval. When they overlap, extend the end to the later of the two ends. This example takes nonempty, half-open intervals <code>[start, end)</code>, so touching intervals stay separate. For closed intervals, start a new interval only when <code>start &gt; last_end</code>.',
+    title: 'Compare two intervals before merging',
+    text: 'Sort two intervals by start time and compare the second start with the first end. When they overlap, the combined interval ends at the later of the two ends. This example uses nonempty, half-open intervals <code>[start, end)</code>, so touching intervals stay separate. Decide how you would repeat the comparison over a longer list.',
     examples: [{
-      title: 'Merge half-open intervals',
-      code: `def merge_intervals(intervals):
-    merged = []
-    for start, end in sorted(intervals):
-        if not merged or start >= merged[-1][1]:
-            merged.append((start, end))
-        else:
-            first, last = merged[-1]
-            merged[-1] = (first, max(last, end))
-    return merged
+      title: 'Check overlap and touching endpoints',
+      code: `def merge_pair(first, second):
+    (start, end), (next_start, next_end) = sorted([first, second])
+    if next_start < end:
+        return [(start, max(end, next_end))]
+    return [(start, end), (next_start, next_end)]
 
-meetings = [(10, 12), (9, 11), (12, 13)]
-print(merge_intervals(meetings))`,
-      output: '[(9, 12), (12, 13)]',
+print(merge_pair((10, 12), (9, 11)))
+print(merge_pair((9, 10), (10, 12)))`,
+      output: '[(9, 12)]\n[(9, 10), (10, 12)]',
     }],
   },
   'search-pitfall': {
@@ -290,68 +286,56 @@ print(window_sums([2, 1, 5, 4], 5))`,
   'undo-pitfall': {
     id: 'undo-pitfall-backtracking-basics',
     title: 'Choose, explore, and undo',
-    text: 'Build a path one choice at a time. Each recursive call explores what is possible from that path. Save a copy when the current path is an answer, then undo the last choice so the next branch starts from the same state. For subsets, the next index moves forward so each combination of positions is visited once.',
+    text: 'Build a path one choice at a time. Here choose a color and then a size. Each recursive call explores the choices at the next depth. Save a copy once both choices are made, then undo the last choice so the next branch starts from the same state.',
     notes: [
-      'The empty path is a valid subset. Save it before trying the first choice.',
-      'Follow the first branch from <code>[1]</code> to <code>[1, 2]</code>. The two returning calls remove 2 and then 1, so the next branch can start with <code>[2]</code>.',
+      'The empty path holds no choices yet. Only save it when all the groups have supplied a choice.',
+      'Follow the first branch from <code>["red"]</code> to <code>["red", "S"]</code>. Undo S before trying M, then undo red before choosing blue.',
     ],
     examples: [{
-      title: 'Generate all subsets of distinct items',
-      code: `def subsets(nums):
+      title: 'Choose one item from each group',
+      code: `def outfits(groups):
     answers = []
     path = []
 
-    def visit(start):
-        answers.append(path.copy())
-        for index in range(start, len(nums)):
-            path.append(nums[index])
-            visit(index + 1)
+    def visit(depth):
+        if depth == len(groups):
+            answers.append(path.copy())
+            return
+        for item in groups[depth]:
+            path.append(item)
+            visit(depth + 1)
             path.pop()
 
     visit(0)
     return answers
 
-print(subsets([1, 2]))`,
-      output: '[[], [1], [1, 2], [2]]',
+print(outfits([["red", "blue"], ["S", "M"]]))`,
+      output: "[['red', 'S'], ['red', 'M'], ['blue', 'S'], ['blue', 'M']]",
     }],
   },
   cache: {
     id: 'cache-get-and-put',
-    title: 'Implement an LRU cache',
-    text: 'A least-recently-used cache gives fast lookup by key and keeps keys ordered by access. On a hit or write, move the key to the front. If the cache exceeds capacity, remove the last key. This example uses an <code>OrderedDict</code> for both lookup and order, and returns <code>-1</code> on a miss.',
+    title: 'Move a key and remove the oldest entry',
+    text: 'A least-recently-used cache needs fast lookup by key and an order of access. Start with an <code>OrderedDict</code> holding two entries. Read a known key, move it to the front, and try inserting a third key. These operations are the building blocks for a cache that can handle arbitrary reads and writes.',
     notes: [
-      'After writing A and then B, B is most recent, so the order is <code>[B, A]</code>.',
+      'Start with B as the most recent entry, so the order is <code>[B, A]</code>.',
       'Reading A returns 10 and moves A to the front. Now B is the oldest entry.',
-      'Writing C would leave three entries in a cache with room for two. The write evicts B, so the final lookup returns <code>-1</code>.',
+      'Inserting C would leave three entries in a cache with room for two. Removing the last entry evicts B.',
     ],
     examples: [{
-      title: 'Update recency on reads and writes',
+      title: 'Read, move, insert, and evict',
       code: `from collections import OrderedDict
 
-class LRUCache:
-    def __init__(self, capacity):
-        self.capacity = capacity
-        self.values = OrderedDict()
+values = OrderedDict([("B", 20), ("A", 10)])
+print(values["A"])
+values.move_to_end("A", last=False)
+print(list(values))
 
-    def get(self, key):
-        if key not in self.values:
-            return -1
-        self.values.move_to_end(key, last=False)
-        return self.values[key]
-
-    def put(self, key, value):
-        self.values[key] = value
-        self.values.move_to_end(key, last=False)
-        if len(self.values) > self.capacity:
-            self.values.popitem()
-
-cache = LRUCache(2)
-cache.put("A", 10)
-cache.put("B", 20)
-print(cache.get("A"))
-cache.put("C", 30)
-print(cache.get("B"))`,
-      output: '10\n-1',
+values["C"] = 30
+values.move_to_end("C", last=False)
+print(values.popitem())
+print(list(values))`,
+      output: "10\n['A', 'B']\n('B', 20)\n['C', 'A']",
     }],
   },
 };

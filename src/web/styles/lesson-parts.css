@@ -446,7 +446,7 @@
 .lesson-code-lines li > span {
   padding-inline-end: var(--space-1);
   border-inline-end: 1px solid var(--editor-line);
-  color: var(--label);
+  color: var(--editor-label);
   text-align: end;
   font-variant-numeric: tabular-nums;
   user-select: none;
@@ -634,7 +634,6 @@
 .problem-stars .star-empty { fill: #E0D7BE; stroke: var(--line); }
 .problem-statement { color: var(--muted); margin-block: var(--space-3) var(--space-4); overflow-wrap: anywhere; }
 .problem-example { padding: 12px 13px; border: var(--panel-border); border-radius: var(--radius-stage); background: var(--surface); }
-.problem-statement + .problem-example { margin-block-start: auto; }
 .problem-card .problem-example + .problem-example { margin-block-start: 8px; }
 .problem-examples--two-up { display: flex; flex-wrap: wrap; gap: 8px; }
 .problem-examples--two-up > .problem-example {
@@ -642,10 +641,6 @@
   min-inline-size: min(8rem, 100%);
 }
 .problem-examples--two-up > .problem-example + .problem-example { margin-block-start: 0; }
-/* Keep the neighboring example with its statement when the row contains two-up examples. */
-.problem-card:nth-child(odd):not([data-folded]):has(.problem-examples--two-up) + .problem-card .problem-statement + .problem-example {
-  margin-block-start: 0;
-}
 .quest-examples summary {
   width: fit-content;
   color: var(--control-ink);

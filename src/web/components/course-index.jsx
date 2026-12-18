@@ -37,7 +37,7 @@ function ChapterLinks({ stop, current }) {
   return <ol className="index-branches" aria-label={`${stop.name} lessons`} role="list">
     {groups.map(({ id, title, concepts }) => <li key={id}>
       <a className="index-section" {...linkProps(id)}>
-        <IndexLabel read={concepts.length > 0 && concepts.every(({ id, optional }) => optional || readLessons.has(id))}>
+        <IndexLabel read={concepts.length > 0 && concepts.every(({ id }) => readLessons.has(id))}>
           {title}
         </IndexLabel>
       </a>

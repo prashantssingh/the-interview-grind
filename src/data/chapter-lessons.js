@@ -161,20 +161,13 @@ print(dummy.next.value, dummy.next.next.value)`, 'B A')],
       },
       {
         title: 'Look for two pointers on the same node',
-        text: 'The sample cycle has a short tail before it loops. Follow the slow pointer one link at a time and the fast pointer two links at a time. The meeting shows a cycle exists. Starting one pointer at the head and advancing both one link at a time finds the entry.',
-        examples: [example('Follow a cycle by index', `next_node = [1, 2, 3, 1]
+        text: 'The sample cycle has a short tail before it loops. Follow the slow pointer one link at a time and the fast pointer two links at a time for three moves. They reach the same node on the third move. The next lesson shows how to guard a two-step move on a chain that can end.',
+        examples: [example('Trace three two-pointer moves', `next_node = [1, 2, 3, 1]
 slow = fast = 0
-while True:
+for _ in range(3):
     slow = next_node[slow]
     fast = next_node[next_node[fast]]
-    if slow == fast:
-        break
-
-entry = 0
-while entry != slow:
-    entry = next_node[entry]
-    slow = next_node[slow]
-print(entry)`, '1')],
+    print(slow, fast)`, '1 2\n2 1\n3 3')],
       },
     ],
     takeaway: 'Keep a reference to every piece you still need, and compare pointer identity when the question is about the chain.',
@@ -254,25 +247,19 @@ print(visited)`, "['A', 'B', 'C']")],
     passages: [
       {
         title: 'Finish one level before starting the next',
-        text: 'Reuse the queue from the earlier example. At the start of a level, its size tells you how many nodes belong to that level. Take exactly that many, appending children as usual, and save the last value you took. D appears in the result because it is alone at its depth.',
-        examples: [example('Take the last node at each depth', `from collections import deque
-
-def right_side_view(root):
-    if root is None:
-        return []
-    visible = []
-    pending = deque([root])
-    while pending:
-        for _ in range(len(pending)):
-            node = pending.popleft()
-            for child in (node.left, node.right):
-                if child is not None:
-                    pending.append(child)
-        visible.append(node.value)
-    return visible
+        text: 'Reuse the queue from the earlier example. After visiting A, the queue contains B and C. Its size tells you how many nodes belong to this level. Take exactly that many, appending children as usual. C is the last node taken at this depth, and D is waiting at the next depth.',
+        examples: [example('Process one level of the tree', `from collections import deque
 
 ${treeSetup}
-print(right_side_view(root))`, "['A', 'C', 'D']")],
+pending = deque([root.left, root.right])
+level_size = len(pending)
+for _ in range(level_size):
+    node = pending.popleft()
+    for child in (node.left, node.right):
+        if child is not None:
+            pending.append(child)
+print(node.value)
+print([child.value for child in pending])`, "C\n['D']")],
       },
     ],
     takeaway: 'Keep the boundary between depths clear. A tree’s rightmost child and the rightmost node at a depth can be different nodes.',
@@ -310,7 +297,8 @@ print(right_side_view(root))`, "['A', 'C', 'D']")],
     return seen
 
 grid = [[1, 1, 0], [1, 1, 0]]
-print(sorted(reachable_cells(grid)))`, '[(0, 0), (0, 1), (1, 0), (1, 1)]')],
+print(sorted(reachable_cells(grid)))
+print(sorted(reachable_cells([["1", "0", "1"]])))`, '[(0, 0), (0, 1), (1, 0), (1, 1)]\n[(0, 0)]')],
       },
     ],
     takeaway: 'A visited mark means the work is already scheduled. Put the mark where the work enters the stack or queue.',
@@ -445,7 +433,7 @@ print(n.bit_count())`, '3'),
     passages: [
       {
         title: 'Save a snapshot and then undo the choice',
-        text: 'Zoom in on two sibling branches from the subset example. Both start at the same path. Save the left branch with a slice, undo its last choice, then try the right branch. If you saved the list itself, the second branch would change the first answer too.',
+        text: 'Zoom in on two sibling branches from the previous choice example. Both start at the same path. Save the left branch with a slice, undo its last choice, then try the right branch. If you saved the list itself, the second branch would change the first answer too.',
         examples: [example('Build two independent paths', `answers = []
 path = ["start"]
 for choice in ["left", "right"]:

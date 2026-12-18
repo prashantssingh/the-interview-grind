@@ -404,7 +404,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--control-ink);
   inset-block-start: calc(var(--index-row-center) - 1px);
 }
 /* Each lesson owns the segment from its junction to the next one.
-   Its row height includes all wrapped lines. */
+   Only the node earned from read marks fills that segment. */
 :where(.index-branches > li:not(:last-child)) > .index-lesson::before {
   content: '';
   position: absolute;
