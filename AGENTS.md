@@ -33,7 +33,7 @@
 - Open each chapter with a short introduction, **Things to know**, and landmark art. Connect each example to the idea it teaches and the one that follows. Give readers a runnable template before variants. Teach exact-match binary search before boundary search and basic `heapq` before top-k. End chapter lessons with a Takeaway.
 - Show DFS and BFS side by side in the first tree passage. Selecting a Python tab plays that traversal and tracks its pending nodes and visit order. Reduced motion shows the completed order. Tree and graph templates explain stack and queue order and why graphs track visited nodes. In Chainwood, trace the linked list from the head through `None`.
 - Use the shared React token for walkthrough inputs, results, and moving values. Size standard tiles at 1.5 em of body text with smaller glyphs. Give dictionary key–count pairs extra width and a visible separator. Keep one set of controls and synchronize the stage, caption, live values, and code pointer. Show output at the final step and clear it on reset. Preserve keyboard stepping, off-screen pause, and reduced motion.
-- Lay out problem cards in two columns with white example insets. Use one shared rating per LeetCode problem number and show its acceptance snapshot. Give every problem an input/output example. Quest examples open on demand. Keep illustrated examples available offline with Escape handling and focus restoration.
+- Lay out problem cards in two columns with white example insets. Use one shared rating per LeetCode problem number and show its acceptance snapshot. Keep problem examples limited to inputs and outputs, with solving guidance behind the existing hint reveal. Difficulty-star tooltips describe the difficulty. Teach reusable operations with runnable lesson examples and preserve the reader's chance to assemble a complete solution to an assigned problem. Quest examples open on demand. Keep illustrated examples available offline with Escape handling and focus restoration.
 - Use two examples per row only for **#20 Valid Parentheses**, including when its quest examples are expanded. Stack them when space is tight. Give **#155 Min Stack** a full-width example directly below its statement when it shares the row in Chainwood.
 - Place **Mark as read** at the lower left. It folds the card and **Undo** reopens it. Keep card IDs and saved walkthrough steps stable. The sticky header’s **Reset read progress** clears read marks across the course and quests while keeping saved steps.
 
@@ -61,7 +61,7 @@
 ## Course index progress follow-up
 
 - Extract the guide, filled node, name check, and fill animation into a reusable React component. Keep completion derived from actual read marks. Do not make a separately maintained progress counter.
-- Extend the green guide to the currently selected lesson, including Strings when it is selected. The selection may illuminate its path without adding a completion check or changing saved progress. Keep the dark selection pill.
+- Fill the green guide only from actual read marks. Keep the dark selection pill as the current-location indicator. A section is complete when all its subsections are marked, including the optional warm-up in Foundations.
 - Preserve the existing filesystem-tree layout, label wrapping, keyboard order, pale upcoming branches, and the 220 ms completion animation. Verify selection changes separately from completion changes in Chrome.
 
 - The chapter-ending artwork and bag sequence landed in `68c5c40` and `92063e5`. The latter also added the Valid Parentheses layout in the shared problem card.
@@ -92,7 +92,7 @@
 ## Grid data type audit handoff
 
 - The [Isles starter](src/data/chapter-lessons.js#L292) shows integer and string land checks in its existing passage. Before the fix, `[["1","0","1"]]` reached all three cells because Python treats `"0"` as true.
-- The [shared #200 example override](src/data/problem-examples.json) checks starts and neighbors against `"1"` and scans the whole grid with one visited set shared across traversals. The existing example inset shows the same code in Isles, Blind 75, and NeetCode 150. The frozen source, card IDs, hash destinations, and saved steps were preserved.
+- The [shared #200 example override](src/data/problem-examples.json) provides string-grid inputs and expected outputs in Isles, Blind 75, and NeetCode 150. The [Isles lesson](src/data/chapter-lessons.js) demonstrates one traversal with an explicit land check, including a string-water cell. The complete island-counting implementation was removed from the practice examples during the cold-problem review. The frozen source, card IDs, hash destinations, and saved steps were preserved.
 - Python verified that the left traversal reaches one cell, the full scan counts two islands, and an all-water grid counts zero. The existing #200 examples returned `1` and `3`, and all 92 rendered Python editor examples matched their declared outputs during the grid fix. `npm run build` passed for both editions. Chrome verified the three #200 routes at 1100, 1440, and 1920 px, including keyboard expansion, history, and focus.
 - The grid fix landed in `6e4cc65`. **P0 · Grid data type** is marked **DONE**. [Reader audit](docs/reader-audit-2026-12-15.md#1-fix-these-first)
 
